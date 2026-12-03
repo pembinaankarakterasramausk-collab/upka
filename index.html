@@ -303,6 +303,17 @@
     const opt = (a, v = x => x, t = x => x) => a.map(x => `<option value="${e(v(x))}">${e(t(x))}</option>`).join('');
     const BL_LIST = BL.map(b => b + ' ' + new Date().getFullYear());
     const bulanOpt = opt(BL_LIST);
+    const LAP_BL_LIST = [
+      'Agustus 2026', 'September 2026', 'Oktober 2026', 'November 2026', 'Desember 2026',
+      'Januari 2027', 'Februari 2027', 'Maret 2027', 'April 2027', 'Mei 2027', 'Juni 2027'
+    ];
+    const lapBulanOpt = opt(LAP_BL_LIST);
+    const getLapBulan = l => {
+      if (l.bulan) return l.bulan;
+      if (!l.tgl) return '';
+      const [y, m] = l.tgl.split('-');
+      return (BL[parseInt(m, 10) - 1] || '') + ' ' + y;
+    };
     const F = (fn, body, btn = 'Simpan') => `<form class="card" onsubmit="return false" onkeydown="if(event.key=='Enter'&&event.target.tagName!='TEXTAREA'){event.preventDefault();H(this,'${fn}')}">${body}<p><button type="button" onclick="H(this.form,'${fn}')">${btn}</button></p></form>`;
     const inp = (n, l, t = 'text', x = '') => `<div><label>${l}</label><input name="${n}" type="${t}" ${x} required></div>`;
     const sel = (n, l, o) => `<div><label>${l}</label><select name="${n}">${o}</select></div>`;
@@ -471,7 +482,18 @@
       return flt + (list.slice().reverse().map(a => `<div class="card"><span class="tag y">${e(a.bulan)}</span> <span class="tag">${e(a.program || 'Umum')}</span> <b>${e(mn(a.mid))}</b> ${S.role == 'admin' ? del('absen', a.id) : ''}${att(a.foto)}${T(['Mahasiswa', 'Hadir', 'Izin', 'Alpa'], a.rows.filter(r => !npm || r.npm == npm).map(r => [e(sn(r.npm)), r.hadir, r.izin, r.alpa]))}</div>`).join('') || '<p class="muted">Belum ada rekap absen untuk filter ini.</p>');
     };
 
-    const gajiT = (r, dl) => T(['Bulan', 'Mentor', 'Jumlah', 'Status', ''], r.map(g => [g.bulan, e(mn(g.mid)), rp(g.jumlah), '<span class="tag y">Dicairkan ' + g.tgl + '</span>', dl ? `<button class="s" onclick="inv(${g.id})">Unduh invoice PDF</button>` : del('gaji', g.id)]));
+    const gajiT = (r, dl) => T(
+      ['Bulan', 'Mentor', 'Jumlah', 'Status', 'Aksi'],
+      r.slice().reverse().map(g => [
+        g.bulan,
+        e(mn(g.mid)),
+        rp(g.jumlah),
+        '<span class="tag y">Dicairkan ' + g.tgl + '</span>',
+        dl
+          ? `<button class="s" onclick="inv(${g.id})">Unduh invoice PDF</button>`
+          : `<button class="s" onclick="edGajiFn(${g.id})">Ubah</button> <button class="s r" onclick="rm('gaji',${g.id})">Hapus</button> <button class="s y" onclick="inv(${g.id})">PDF</button>`
+      ])
+    );
     function pdf(L) {
       let y = 780, c = '0.98 0.8 0.08 rg 55 805 485 6 re f\n0 g\n';
       L.forEach(([z, t]) => { c += `BT /F1 ${z} Tf 55 ${y} Td (${String(t).replace(/[^\x20-\x7e]/g, '?').replace(/[\\()]/g, '\\$&')}) Tj ET\n`; y -= z + 11; });
@@ -497,7 +519,7 @@
       mhs: {
         bio: () => { const s = me(); return `<div class="card">${[['Nama', s.nama], ['NPM', s.npm], ['Prodi', s.prodi], ['Gedung', s.gedung], ['Kamar', s.kamar], ['Jalur masuk', s.jalur], ['Jenis kelamin', s.jk], ['Mentor', mn(s.mentor)], ['No. HP orang tua', s.hpOrtu], ['No. HP mahasiswa', s.hp]].map(x => `<p><b>${x[0]}</b><br>${e(x[1] || '-')}</p>`).join('')}</div><p><button onclick="ed('student','${s.npm}')">Ubah biodata</button></p>`; },
         info: () => progList(me().gedung) + '<h3>Formulir Online</h3>' + (D.form.map(f => `<div class="card">${e(f.judul)} <button class="s" onclick="isiForm(${f.id})">Isi</button></div>`).join('') || '<p class="muted">Tidak ada formulir.</p>') + '<h3>Dokumen</h3>' + (D.dok.map(d => `<p><a href="${e(d.url)}" target="_blank" rel="noopener">${e(d.judul)}</a></p>`).join('') || '<p class="muted">Tidak ada dokumen.</p>'),
-        panggil: () => D.panggil.filter(p => p.npm == S.u).reverse().map(p => `<div class="card" style="border-left:5px solid #b91c1c"><span class="tag y">SURAT PEMANGGILAN</span> <small class="muted">${p.tgl}</small><h3>Perihal: ${e(p.judul)}</h3>${att(p.file)}<p class="muted">Diterbitkan oleh ${e(D.admin.nama)}, Pejabat Swakelola UPKM KIPK</p></div>`).join('') || '<p class="muted">Tidak ada pemanggilan atau pelanggaran.</p>',
+        panggil: () => D.panggil.filter(p => p.npm == S.u).reverse().map(p => `<div class="card" style="border-left:5px solid #b91c1c"><span class="tag y">SURAT PEMANGGILAN</span> <small class="muted">${p.tgl}</small><h3>Perihal: ${e(p.judul)}</h3>${att(p.file)}</div>`).join('') || '<p class="muted">Tidak ada pemanggilan atau pelanggaran.</p>',
         absen: () => absC(D.absen.filter(a => a.mid == me().mentor && a.rows.some(r => r.npm == S.u)), S.u),
         jadwal: () => jdw(me().gedung),
         lapor: () => F('izinMhs', `<div class="row">${sel('jenis', 'Jenis', '<option>Izin</option><option>Pengaduan</option>')}</div>${ta('isi', 'Keterangan')}`, 'Kirim') + T(['Tanggal', 'Jenis', 'Isi', 'Status'], D.izin.filter(i => i.npm == S.u).map(i => [i.tgl, i.jenis, e(i.isi), i.status])),
@@ -509,7 +531,7 @@
         jadwal: () => jdwForm(mine().gedung) + jdw(mine().gedung),
         absen: () => absF() + absC(D.absen.filter(a => a.mid == S.u)),
         gaji: () => `<p>Honor tetap: <b>${rp(mine().gaji)}</b>/bulan</p>` + gajiT(D.gaji.filter(g => g.mid == S.u), 1),
-        lapor: () => F('laporan', `<div class="row">${sel('npm', 'Mahasiswa', opt(mys(), s => s.npm, s => s.nama))}</div>${ta('isi', 'Uraian masalah')}`, 'Kirim ke admin') + T(['Tanggal', 'Mahasiswa', 'Isi', 'Status'], D.laporan.filter(l => l.mid == S.u).map(l => [l.tgl, e(sn(l.npm)), e(l.isi), l.status])),
+        lapor: () => F('laporan', `<div class="row">${sel('bulan', 'Bulan Pelaporan', lapBulanOpt)}${sel('npm', 'Mahasiswa', opt(mys(), s => s.npm, s => s.nama))}</div>${ta('isi', 'Uraian masalah')}`, 'Kirim ke admin') + T(['Bulan', 'Tanggal', 'Mahasiswa', 'Uraian Masalah', 'Status'], D.laporan.filter(l => l.mid == S.u).map(l => [e(getLapBulan(l)), l.tgl, e(sn(l.npm)), e(l.isi), l.status])),
         izin: () => T(['Tanggal', 'Mahasiswa', 'Jenis', 'Isi', 'Status', ''], D.izin.filter(i => mys().some(s => s.npm == i.npm)).map(i => [i.tgl, e(sn(i.npm)), i.jenis, e(i.isi), i.status, i.status == 'Menunggu' ? `<button class="s" onclick="stat(${i.id},'Disetujui')">Setujui</button> <button class="s r" onclick="stat(${i.id},'Ditolak')">Tolak</button>` : ''])),
         akun: () => akun('mentor')
       },
@@ -524,9 +546,76 @@
         },
         mentor: () => T(['Nama', 'NPM', 'Username', 'Prodi', 'Gedung', 'No. HP', 'Rekening BSI', 'Honor', ''], D.mentors.map(m => [e(m.nama), e(m.npm || '-'), e(m.username || m.nama), e(m.prodi), m.gedung, e(m.hp), e(m.rek), rp(m.gaji), `<button class="s" onclick="ed('mentor',${m.id})">Ubah</button> <button class="s r" onclick="rmM(${m.id})">Hapus</button>`])) + '<h3>Tambah mentor</h3>' + F('mentorAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM (Identitas)')}${sel('gedung', 'Gedung', opt(G))}${inp('prodi', 'Prodi')}${inp('hp', 'No. HP', 'tel')}${inp('rek', 'No. rekening BSI')}${inp('gaji', 'Honor/bulan', 'number')}</div><p class="muted">Login awal mentor menggunakan <b>Nama</b> dan password default <b>123</b> (NPM disimpan sebagai identitas).</p>`),
         program: () => F('program', inp('judul', 'Judul') + PF() + ta('isi', 'Isi') + sel('gedung', 'Tujuan', opt(['Semua', ...G])), 'Publikasikan') + D.program.map(p => `<div class="card"><span class="tag y">${e(p.gedung)}</span> <span class="tag">${e(p.bulan || '')} - ${e(p.program || '')}</span> <b>${e(p.judul)}</b> ${del('program', p.id)}<br>${e(p.isi)}${att(p.file)}</div>`).join(''),
-        lapor: () => T(['Tanggal', 'Mentor', 'Mahasiswa', 'Isi', 'Status', ''], D.laporan.map(l => [l.tgl, e(mn(l.mid)), e(sn(l.npm)), e(l.isi), l.status, `<button class="s y" onclick="pre('${l.npm}',${l.id})">Terbitkan surat</button>`])) + '<h3>Surat pemanggilan manual</h3>' + F('surat', `<input type="hidden" name="lid" value="${S.lid || ''}">${sel('npm', 'Mahasiswa', D.students.map(s => `<option value="${s.npm}" ${S.sp == s.npm ? 'selected' : ''}>${e(s.nama)} (${s.gedung})</option>`).join(''))}${inp('judul', 'Perihal')}${fil('file', 'Isi surat (file PDF, Word, atau gambar)', 1)}`, 'Terbitkan'),
+        lapor: () => {
+          const curB = S.lapB || '';
+          const filtered = D.laporan.filter(l => !curB || getLapBulan(l) == curB);
+          const editLap = S.edLap ? D.laporan.find(x => x.id == S.edLap) : null;
+          const bermasalahNpms = Array.from(new Set(filtered.map(l => l.npm)));
+          const bermasalahList = bermasalahNpms.map(npm => D.students.find(s => s.npm == npm) || { npm, nama: sn(npm), gedung: '-' });
+
+          return `<h3>Rekap Laporan Pelanggaran & Masalah per Bulan</h3>
+            <div class="card">
+              <div class="row" style="align-items:end">
+                <div>
+                  <label>Filter Bulan (Agustus 2026 - Juni 2027)</label>
+                  <select onchange="S.lapB=this.value;render()">
+                    <option value="">Semua Bulan</option>
+                    ${LAP_BL_LIST.map(b => `<option value="${e(b)}" ${curB == b ? 'selected' : ''}>${e(b)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <button type="button" onclick="unduhRekapLapor()">Unduh Spreadsheet</button>
+                </div>
+              </div>
+              <p class="muted" style="margin:.5rem 0 0">Menampilkan <b>${filtered.length}</b> laporan${curB ? ' untuk periode <b>' + e(curB) + '</b>' : ''}.</p>
+            </div>`
+            + T(['Bulan', 'Tanggal', 'Nama Mentor', 'Nama Mahasiswa', 'Uraian Masalah', 'Status', 'Aksi'], filtered.map(l => [
+                e(getLapBulan(l)),
+                l.tgl,
+                e(mn(l.mid)),
+                e(sn(l.npm)),
+                e(l.isi),
+                l.status == 'Surat terbit' ? '<span class="tag y">Surat terbit</span>' : e(l.status),
+                `<button class="s" onclick="edLapFn(${l.id})">Ubah</button> <button class="s r" onclick="rm('laporan',${l.id})">Hapus</button>`
+              ]))
+            + (editLap ? `<h3>Ubah Data Laporan</h3>
+              ${F('lapEdit', `<input type="hidden" name="id" value="${editLap.id}">
+                <div class="row">
+                  ${sel('bulan', 'Bulan', so(LAP_BL_LIST, getLapBulan(editLap), x => x, x => x))}
+                  ${sel('mid', 'Mentor', so(D.mentors, editLap.mid, m => m.id, m => m.nama))}
+                  ${sel('npm', 'Mahasiswa', so(D.students, editLap.npm, s => s.npm, s => s.nama + ' (' + s.gedung + ')'))}
+                  ${sel('status', 'Status', so(['Baru', 'Diproses', 'Surat terbit'], editLap.status, x => x, x => x))}
+                </div>
+                <div><label>Uraian Masalah</label><textarea name="isi" rows="3" required>${e(editLap.isi)}</textarea></div>`, 'Simpan Perubahan')}
+              <p><button type="button" class="y" onclick="S.edLap=null;render()">Batal Ubah</button></p>` : '')
+            + `<h3>Tambah Laporan Bermasalah (Manual Admin)</h3>`
+            + F('lapAdminAdd', `<div class="row">
+                ${sel('bulan', 'Bulan', lapBulanOpt)}
+                ${sel('mid', 'Mentor Pelapor', opt(D.mentors, m => m.id, m => m.nama))}
+                ${sel('npm', 'Mahasiswa', opt(D.students, s => s.npm, s => s.nama + ' (' + s.gedung + ')'))}
+              </div>${ta('isi', 'Uraian masalah')}`, 'Tambah ke Daftar Bermasalah')
+            + `<h3>Upload & Terbitkan Surat Pemanggilan (Semua di Daftar Bermasalah${curB ? ' - ' + e(curB) : ''})</h3>`
+            + (bermasalahList.length
+                ? F('surat', `<p class="muted" style="margin-top:0">Surat akan otomatis diterbitkan ke seluruh <b>${bermasalahList.length} mahasiswa</b> di daftar bermasalah${curB ? ' periode <b>' + e(curB) + '</b>' : ''}:<br>${bermasalahList.map(s => `<span class="tag" style="margin:2px 4px 2px 0">${e(s.nama)} (${e(s.gedung)})</span>`).join('')}</p>${inp('judul', 'Perihal Surat')}${fil('file', 'Upload File Surat Pemanggilan (PDF, Word, atau Gambar)', 1)}`, 'Terbitkan')
+                : '<div class="card"><p class="muted">Belum ada mahasiswa di daftar bermasalah pada periode ini. Tambahkan laporan terlebih dahulu agar surat pemanggilan dapat diterbitkan.</p></div>')
+            + (D.panggil.length ? `<h3>Riwayat Surat Pemanggilan Terkirim</h3>` + T(['Tanggal', 'Mahasiswa', 'Perihal', 'Lampiran', ''], D.panggil.slice().reverse().map(p => [p.tgl, e(sn(p.npm)), e(p.judul), p.file ? `<a href="${p.file.d}" download="${e(p.file.n)}">${e(p.file.n)}</a>` : '-', del('panggil', p.id)])) : '');
+        },
         absen: () => absC(D.absen),
-        gaji: () => F('gaji', `<div class="row">${sel('mid', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', bulanOpt)}${inp('jumlah', 'Jumlah (Rp)', 'number')}</div>`, 'Cairkan') + gajiT(D.gaji, 0),
+        gaji: () => {
+          const editGaji = S.edGaji ? D.gaji.find(x => x.id == S.edGaji) : null;
+          return (editGaji
+            ? `<h3>Ubah Data Pencairan Gaji</h3>
+              ${F('gajiEdit', `<input type="hidden" name="id" value="${editGaji.id}">
+                <div class="row">
+                  ${sel('mid', 'Mentor', so(D.mentors, editGaji.mid, m => m.id, m => m.nama))}
+                  ${sel('bulan', 'Bulan', so(BL_LIST, editGaji.bulan, x => x, x => x))}
+                  <div><label>Jumlah (Rp)</label><input name="jumlah" type="number" value="${editGaji.jumlah}" required></div>
+                  <div><label>Tanggal Cair</label><input name="tgl" type="date" value="${editGaji.tgl}" required></div>
+                </div>`, 'Simpan Perubahan')}
+              <p><button type="button" class="y" onclick="S.edGaji=null;render()">Batal Ubah</button></p>`
+            : F('gaji', `<div class="row">${sel('mid', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', bulanOpt)}${inp('jumlah', 'Jumlah (Rp)', 'number')}</div>`, 'Cairkan'))
+            + gajiT(D.gaji, 0);
+        },
         galeri: () => F('galeri', `<div class="row">${inp('judul', 'Judul kegiatan')}${inp('url', 'URL gambar', 'url')}</div>`, 'Tambah') + `<div class="gal">${D.galeri.map(g => `<div><img src="${e(g.url)}" alt="${e(g.judul)}"><small>${e(g.judul)}</small> ${del('galeri', g.id)}</div>`).join('')}</div>`,
         dok: () => F('dok', `<div class="row">${inp('judul', 'Nama dokumen')}${inp('url', 'Tautan dokumen', 'url')}</div>`, 'Upload') + T(['Dokumen', ''], D.dok.map(d => [`<a href="${e(d.url)}" target="_blank" rel="noopener">${e(d.judul)}</a>`, del('dok', d.id)])),
         form: () => F('form', inp('judul', 'Judul formulir') + ta('q', 'Pertanyaan (satu per baris)'), 'Buat formulir') + D.form.map(f => `<div class="card"><b>${e(f.judul)}</b> ${del('form', f.id)}<br><span class="muted">${f.q.length} pertanyaan, ${f.res.length} jawaban</span>${f.res.map(r => `<hr><b>${e(sn(r.npm))}</b>: ${r.a.map(e).join(' | ')}`).join('')}</div>`).join(''),
@@ -553,11 +642,46 @@
         msg(`Absen program ${o.program} bulan ${o.bulan} berhasil diunggah.`);
       },
       izinMhs: o => D.izin.push({ id: nid(D.izin), npm: S.u, ...o, tgl: today(), status: 'Menunggu' }),
-      laporan: o => D.laporan.push({ id: nid(D.laporan), ...o, mid: S.u, tgl: today(), status: 'Baru' }),
+      laporan: o => D.laporan.push({ id: nid(D.laporan), bulan: o.bulan, npm: o.npm, isi: o.isi, mid: S.u, tgl: today(), status: 'Baru' }),
+      lapAdminAdd: o => { D.laporan.push({ id: nid(D.laporan), bulan: o.bulan, mid: +o.mid, npm: o.npm, isi: o.isi, tgl: today(), status: 'Baru' }); msg('Data laporan berhasil ditambahkan ke daftar.'); },
+      lapEdit: o => {
+        const l = D.laporan.find(x => x.id == o.id);
+        if (l) { l.bulan = o.bulan; l.mid = +o.mid; l.npm = o.npm; l.isi = o.isi; l.status = o.status; }
+        S.edLap = null;
+        msg('Data laporan berhasil diperbarui.');
+      },
       mhsAdd: o => D.students.push({ ...o, mentor: +o.mentor }),
       mentorAdd: o => D.mentors.push({ id: nid(D.mentors), ...o, username: o.nama.toLowerCase(), password: '123', gaji: +o.gaji }),
-      surat: o => { D.panggil.push({ id: nid(D.panggil), npm: o.npm, judul: o.judul, file: o.file, tgl: today() }); if (o.lid) { const l = D.laporan.find(x => x.id == o.lid); if (l) l.status = 'Surat terbit'; } S.sp = S.lid = null; },
-      gaji: o => D.gaji.push({ id: nid(D.gaji), mid: +o.mid, bulan: o.bulan, jumlah: +o.jumlah, tgl: today() }),
+      surat: o => {
+        const curB = S.lapB || '';
+        const targetLaps = D.laporan.filter(l => !curB || getLapBulan(l) == curB);
+        const targetNpms = Array.from(new Set(targetLaps.map(l => l.npm)));
+        if (!targetNpms.length) return msg('Tidak ada mahasiswa dalam daftar bermasalah.');
+        let baseId = nid(D.panggil);
+        targetNpms.forEach((npm, idx) => {
+          D.panggil.push({
+            id: baseId + idx,
+            npm,
+            judul: o.judul,
+            file: o.file,
+            tgl: today()
+          });
+        });
+        targetLaps.forEach(l => { l.status = 'Surat terbit'; });
+        msg(`Surat pemanggilan berhasil diterbitkan ke ${targetNpms.length} mahasiswa.`);
+      },
+      gaji: o => { D.gaji.push({ id: nid(D.gaji), mid: +o.mid, bulan: o.bulan, jumlah: +o.jumlah, tgl: today() }); msg('Pencairan gaji berhasil dicatat.'); },
+      gajiEdit: o => {
+        const g = D.gaji.find(x => x.id == o.id);
+        if (g) {
+          g.mid = +o.mid;
+          g.bulan = o.bulan;
+          g.jumlah = +o.jumlah;
+          if (o.tgl) g.tgl = o.tgl;
+        }
+        S.edGaji = null;
+        msg('Data pencairan gaji berhasil diperbarui.');
+      },
       galeri: o => D.galeri.push({ id: nid(D.galeri), ...o }),
       dok: o => D.dok.push({ id: nid(D.dok), ...o }),
       form: o => D.form.push({ id: nid(D.form), judul: o.judul, q: o.q.split('\n').map(x => x.trim()).filter(Boolean), res: [] }),
@@ -568,7 +692,71 @@
 
     function stat(id, s) { D.izin.find(i => i.id == id).status = s; sv(); render(); }
     function rmS(n) { ask('Hapus mahasiswa ini?', () => { D.students = D.students.filter(s => s.npm != n); sv(); render(); }); }
-    function pre(n, id) { S.sp = n; S.lid = id; render(); const f = document.querySelectorAll('main form'); f[f.length - 1].scrollIntoView(); }
+    function edLapFn(id) { S.edLap = id; render(); }
+    function edGajiFn(id) { S.edGaji = id; render(); window.scrollTo(0, 0); }
+    function unduhRekapLapor() {
+      const curB = S.lapB || '';
+      const filtered = D.laporan.filter(l => !curB || getLapBulan(l) == curB);
+      const judulPeriode = curB ? curB.toUpperCase() : 'SEMUA PERIODE (AGUSTUS 2026 - JUNI 2027)';
+      const rowsHtml = filtered.length
+        ? filtered.map((l, idx) => {
+            const mhs = D.students.find(s => s.npm == l.npm) || {};
+            return `<tr>
+              <td style="text-align:center">${idx + 1}</td>
+              <td>${e(getLapBulan(l))}</td>
+              <td>${e(l.tgl)}</td>
+              <td>${e(mn(l.mid))}</td>
+              <td>${e(sn(l.npm))}</td>
+              <td>${e(mhs.gedung || '-')}</td>
+              <td>${e(l.isi)}</td>
+              <td>${e(l.status)}</td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="8" style="text-align:center">Tidak ada data laporan pada periode ini.</td></tr>`;
+
+      const htmlDoc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8">
+<style>
+  body, table, th, td { font-family: "Times New Roman", Times, serif; font-size: 12pt; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #000000; padding: 6px 8px; vertical-align: top; }
+  th { background-color: #e3f6e8; font-weight: bold; text-align: center; }
+  .title { font-weight: bold; font-size: 12pt; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <div class="title">REKAP LAPORAN PEMBINAAN &amp; PEMANGGILAN MAHASISWA KIP-K ASRAMA USK</div>
+  <div class="title">PERIODE: ${e(judulPeriode)}</div>
+  <br>
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Bulan</th>
+        <th>Tanggal</th>
+        <th>Nama Mentor</th>
+        <th>Nama Mahasiswa</th>
+        <th>Gedung</th>
+        <th>Uraian Masalah</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+    </tbody>
+  </table>
+</body>
+</html>`;
+
+      const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const slug = curB ? curB.toLowerCase().replace(/\s+/g, '-') : 'semua-bulan';
+      a.download = `rekap-laporan-kipk-${slug}.xls`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      msg('Spreadsheet rekap laporan berhasil diunduh.');
+    }
     function isiForm(id) {
       const f = D.form.find(x => x.id == id), d = ov(`<form class="card" onsubmit="return false" style="max-width:420px;width:92%;max-height:90vh;overflow:auto"><h3>${e(f.judul)}</h3>${f.q.map((q, i) => `<label>${e(q)}</label><input name="q${i}">`).join('')}<p><button type="button" id="ok">Kirim</button> <button type="button" class="y" id="no">Batal</button></p></form>`);
       d.querySelector('#no').onclick = () => d.remove();
