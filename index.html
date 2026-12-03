@@ -445,23 +445,30 @@
     function landing() {
       $('out').style.display = 'none';
       $('root').innerHTML = `<div class="hero"><div><h1>Membina karakter, menyiapkan pemimpin.</h1><p class="muted">Portal terpadu mahasiswa penerima KIP-K, mentor Unit Pembinaan Karakter Mahasiswa KIPK, UPT.Pendidikan Agama dan Pembinaan Karakter Universitas Syiah Kuala.</p></div>
-<form class="card login" onsubmit="return false" onkeydown="if(event.key=='Enter'){event.preventDefault();doLogin(this)}"><h3>Masuk</h3>${inp('u', 'Nama / Username', 'text', 'autocomplete="username"')}${inp('p', 'NPM / Password', 'password', 'autocomplete="current-password"')}<p><button type="button" onclick="doLogin(this.form)">Masuk</button></p></form></div>
+<form class="card login" onsubmit="return false" onkeydown="if(event.key=='Enter'){event.preventDefault();doLogin(this)}"><h3>Masuk</h3>${inp('u', 'Nama / Username', 'text', 'autocomplete="username" autocapitalize="none" autocorrect="off"')}${inp('p', 'NPM / Password', 'password', 'autocomplete="current-password"')}<p><button type="button" id="btnLogin" onclick="doLogin(this.form)">Masuk</button></p><small id="syncInfo" class="muted">${REF ? 'Terhubung ke server' : (window.syncErr ? 'Offline: ' + e(window.syncErr) : 'Menghubungkan ke server...')}</small></form></div>
 <div style="max-width:1000px;margin:auto;padding:0 1.5rem 2rem"><h3>Galeri Kegiatan</h3><div class="gal">${D.galeri.map(g => `<div><img src="${e(g.url)}" alt="${e(g.judul)}"><small>${e(g.judul)}</small></div>`).join('') || '<p class="muted">Belum ada foto kegiatan.</p>'}</div></div>`;
     }
-    function doLogin(fm) {
+    function checkAuth(u, p) {
+      if (u == D.admin.u.trim().toLowerCase() && p == D.admin.p.trim()) return { role: 'admin', page: 'dash' };
+      const m = D.mentors.find(m => (((m.username || m.nama).trim().toLowerCase().replace(/\s+/g, ' ') == u) && String(m.password || '123').trim() == p));
+      if (m) return { role: 'mentor', u: m.id, page: 'bio' };
+      const s = D.students.find(s => (s.nama.trim().toLowerCase().replace(/\s+/g, ' ') == u && String(s.npm).trim() == p));
+      if (s) return { role: 'mhs', u: s.npm, page: 'bio' };
+      return null;
+    }
+    async function doLogin(fm) {
       if (!fm.reportValidity()) return;
       const f = Object.fromEntries(new FormData(fm)), u = f.u.trim().toLowerCase().replace(/\s+/g, ' '), p = f.p.trim();
-      if (u == D.admin.u.toLowerCase() && p == D.admin.p) S = { role: 'admin', page: 'dash' };
-      else {
-        const m = D.mentors.find(m => ((m.username || m.nama).toLowerCase() == u && (m.password || '123') == p));
-        if (m) S = { role: 'mentor', u: m.id, page: 'bio' };
-        else {
-          const s = D.students.find(s => s.nama.toLowerCase() == u && s.npm == p);
-          if (s) S = { role: 'mhs', u: s.npm, page: 'bio' };
-          else { msg('Nama/username atau password salah.'); return; }
-        }
+      let res = checkAuth(u, p);
+      if (!res && window.syncNow) {
+        const btn = $('btnLogin');
+        if (btn) btn.textContent = 'Memeriksa server...';
+        await window.syncNow();
+        if (btn) btn.textContent = 'Masuk';
+        res = checkAuth(u, p);
       }
-      render();
+      if (res) { S = res; render(); }
+      else { msg('Nama/username atau password salah.'); }
     }
     function logout() { S = { role: null }; landing(); }
 
@@ -562,7 +569,7 @@
         akun: () => akun('mentor')
       },
       admin: {
-        dash: () => `<div class="grid">${[['Mahasiswa', D.students.length], ['Mentor', D.mentors.length], ['Laporan baru', D.laporan.filter(l => l.status == 'Baru').length], ['Surat terbit', D.panggil.length]].map(x => `<div class="card stat"><span class="muted">${x[0]}</span><br><b>${x[1]}</b></div>`).join('')}</div><p>Selamat datang, <b>${D.admin.nama}</b>.</p>`,
+        dash: () => `<div class="grid">${[['Mahasiswa', D.students.length], ['Mentor', D.mentors.length], ['Laporan baru', D.laporan.filter(l => l.status == 'Baru').length], ['Surat terbit', D.panggil.length]].map(x => `<div class="card stat"><span class="muted">${x[0]}</span><br><b>${x[1]}</b></div>`).join('')}</div><p>Selamat datang, <b>${D.admin.nama}</b>.</p><div class="card"><b>Status Database Cloud:</b> ${REF ? '<span class="tag y">Terhubung ke server</span>' : '<span class="tag" style="background:#fee2e2;color:#991b1b">Belum terhubung (' + e(window.syncErr || 'menghubungkan') + ')</span>'}<p class="muted" style="margin:.4rem 0">Jika Anda baru saja mengimpor/mengubah data di perangkat ini dan ingin memastikan semua data terkirim ke server agar bisa dibuka di HP, klik tombol di bawah:</p><button type="button" onclick="paksaSync()">Kirim Semua Data Perangkat Ini ke Server</button></div>`,
         mhs: () => {
           const q = (S.q || '').toLowerCase(), L = D.students.filter(s => (!S.g || s.gedung == S.g) && (!q || (s.nama + ' ' + s.npm + ' ' + s.prodi).toLowerCase().includes(q)));
           return `<div class="card"><div class="row"><div><label>Filter gedung</label><select onchange="S.g=this.value;render()"><option value="">Semua gedung</option>${G.map(g => `<option ${S.g == g ? 'selected' : ''}>${g}</option>`).join('')}</select></div><div><label>Cari nama, NPM, atau prodi</label><input value="${e(S.q || '')}" onchange="S.q=this.value;render()"></div></div><p class="muted">${L.length} mahasiswa${L.length > 200 ? ' (menampilkan 200 pertama, gunakan filter)' : ''}</p></div>`
@@ -827,11 +834,44 @@
         const ref = F.doc(db, 'artifacts', 'upka-1a010', 'public', 'data', 'master_data_2026_2027');
         setDocFn = F.setDoc;
 
+        window.syncNow = async () => {
+          try {
+            const s = await F.getDoc(ref);
+            if (s.exists()) {
+              D = normalizeData(s.data());
+              persist();
+            }
+          } catch (e) {}
+        };
+
+        window.paksaSync = async () => {
+          if (!REF || !setDocFn) return msg('Server belum terhubung: ' + (window.syncErr || 'Periksa koneksi/Firebase'));
+          try {
+            await setDocFn(REF, JSON.parse(JSON.stringify(D)));
+            msg('Berhasil! Seluruh data perangkat ini sudah tersimpan ke server.');
+          } catch (err) {
+            msg('Gagal mengirim ke server: ' + err.message);
+          }
+        };
+
         const snap = await F.getDoc(ref);
         if (!snap.exists()) {
           await F.setDoc(ref, JSON.parse(JSON.stringify(D)));
+        } else {
+          const remote = normalizeData(snap.data());
+          const localHasRealData = D.students.some(x => !x.demo) || D.mentors.some(x => !x.demo);
+          const remoteHasRealData = remote.students.some(x => !x.demo) || remote.mentors.some(x => !x.demo);
+          if (localHasRealData && !remoteHasRealData) {
+            await F.setDoc(ref, JSON.parse(JSON.stringify(D)));
+          } else {
+            D = remote;
+            persist();
+          }
         }
         REF = ref;
+        window.syncErr = null;
+        if ($('syncInfo')) $('syncInfo').textContent = 'Terhubung ke server';
+        if (S.role == 'admin' && S.page == 'dash') render();
 
         F.onSnapshot(ref, d => {
           if (!d.exists()) return;
@@ -845,9 +885,12 @@
           }
         }, err => {
           console.warn('Listener database:', err.message);
+          window.syncErr = err.code || err.message;
         });
       } catch (err) {
         console.warn('Mode lokal:', err.message);
+        window.syncErr = err.code || err.message;
+        if ($('syncInfo')) $('syncInfo').textContent = 'Offline: ' + window.syncErr;
       }
     })();
 
