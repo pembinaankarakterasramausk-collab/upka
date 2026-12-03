@@ -230,6 +230,7 @@
     let D, S = { role: null, u: null, p: null };
     let DB = null, FS = null, IS_SYNCING_UP = false, dirty = false, hasModal = false;
     let LAST_DATA_SNAP = {}, LAST_ITEM_SNAP = {};
+    let CSV_CACHE = null, csvReadyPromise = null;
 
     // Koleksi terpisah di Firestore agar kapasitas penyimpanan mencapai 1 GB penuh
     const ITEM_COLS = ['students', 'mentors', 'program', 'panggil', 'absen', 'galeri'];
@@ -335,6 +336,9 @@
       });
 
       const norm = normalizeData(next);
+      if (CSV_CACHE) {
+        mergeCsvRecordsInto(norm, CSV_CACHE);
+      }
       recordSyncedState(norm);
       return norm;
     }
@@ -501,38 +505,144 @@
       if (!h) return '';
       return h.startsWith('62') ? '0' + h.slice(2) : h[0] != '0' ? '0' + h : h;
     }
-    function fl(i) { const f = i.files[0]; if (!f) return; const R = new FileReader(); R.onload = () => document.getElementById('imp').value = R.result; R.readAsText(f); }
-    function impor() {
-      const t = document.getElementById('imp').value;
-      let n = 0, bad = 0, nm = 0, cur = null;
-      for (const ln of t.split(/\r?\n/)) {
-        const c = ln.includes('\t') ? ln.split('\t') : ln.includes(';') ? ln.split(';') : ln.split(',');
+    function parseCsvRow(ln) {
+      if (ln.includes('\t')) return ln.split('\t').map(s => s.trim());
+      const sep = (ln.split(';').length > ln.split(',').length) ? ';' : ',';
+      const out = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < ln.length; i++) {
+        const ch = ln[i];
+        if (ch === '"') {
+          if (inQ && ln[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === sep && !inQ) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+    function mergeCsvRecordsInto(target, parsed) {
+      if (!parsed || !parsed.students.length) return;
+      target.students = target.students.filter(x => !x.demo);
+      target.mentors = target.mentors.filter(x => !x.demo);
+      const mentorIdMap = {};
+      for (const pm of parsed.mentors) {
+        let m = target.mentors.find(x => x.nama.toLowerCase() == pm.nama.toLowerCase());
+        if (!m) {
+          m = { ...pm, id: nid(target.mentors) };
+          target.mentors.push(m);
+        } else if (!m.gedung && pm.gedung) {
+          m.gedung = pm.gedung;
+        }
+        mentorIdMap[pm.tempId] = m.id;
+      }
+      for (const ps of parsed.students) {
+        const realMentorId = ps.tempMentorId ? (mentorIdMap[ps.tempMentorId] || null) : null;
+        const o = {
+          nama: ps.nama,
+          npm: ps.npm,
+          jk: ps.jk,
+          prodi: ps.prodi,
+          jalur: ps.jalur,
+          gedung: ps.gedung,
+          hp: ps.hp,
+          kamar: ps.kamar,
+          mentor: realMentorId,
+          hpOrtu: ''
+        };
+        const idx = target.students.findIndex(x => x.npm == ps.npm);
+        if (idx >= 0) {
+          const old = target.students[idx];
+          target.students[idx] = {
+            ...old,
+            ...o,
+            mentor: realMentorId ?? old.mentor,
+            hp: ps.hp || old.hp || '',
+            kamar: ps.kamar || old.kamar || '',
+            hpOrtu: old.hpOrtu || ''
+          };
+        } else {
+          target.students.push(o);
+        }
+      }
+    }
+    function parseCsvText(t) {
+      const clean = String(t || '').replace(/^\uFEFF/, '');
+      let bad = 0, cur = null;
+      const mentors = [], students = [];
+      for (const ln of clean.split(/\r?\n/)) {
+        if (!ln.trim()) continue;
+        const c = parseCsvRow(ln);
         const npm = (c[1] || '').trim();
         if (!/^\d{10,}$/.test(npm)) continue;
         const mc = (c[9] || '').trim();
         if (/[a-z]{2}/i.test(mc)) {
           const q = mc.match(/\(([^)]+)\)/), name = tc((q ? q[1] : mc).replace(/\s+/g, ' ').trim());
-          let m = D.mentors.find(x => x.nama.toLowerCase() == name.toLowerCase() && !x.demo);
+          let m = mentors.find(x => x.nama.toLowerCase() == name.toLowerCase());
           if (!m) {
-            m = { id: nid(D.mentors), nama: name, npm: '', username: name.toLowerCase(), password: '123', prodi: '', gedung: gd(c[6]), hp: '', rek: '', gaji: 0 };
-            D.mentors.push(m);
-            nm++;
+            m = { tempId: mentors.length + 1, nama: name, npm: '', username: name.toLowerCase(), password: '123', prodi: '', gedung: gd(c[6]), hp: '', rek: '', gaji: 0 };
+            mentors.push(m);
           }
-          cur = m.id;
+          cur = m.tempId;
         }
         const k7 = (c[7] || '').trim(), k8 = (c[8] || '').trim(), sw = /^\d{1,4}$/.test(k7), raw = sw ? k8 : k7, kamar = sw ? k7 : k8, hp = nh(raw);
         if (!hp && raw) bad++;
-        const o = { nama: (c[2] || '').trim().replace(/\s+/g, ' '), npm, jk: (c[3] || '').trim(), prodi: (c[4] || '').trim(), jalur: (c[5] || '').trim(), gedung: gd(c[6]), hp, kamar, mentor: cur, hpOrtu: '' };
-        const i = D.students.findIndex(x => x.npm == npm);
-        if (i >= 0) {
-          const old = D.students[i];
-          D.students[i] = { ...old, ...o, mentor: cur ?? old.mentor, hp: hp || old.hp || '', hpOrtu: old.hpOrtu || '' };
-        } else D.students.push(o);
-        n++;
+        students.push({
+          nama: (c[2] || '').trim().replace(/\s+/g, ' '),
+          npm,
+          jk: (c[3] || '').trim(),
+          prodi: (c[4] || '').trim(),
+          jalur: (c[5] || '').trim(),
+          gedung: gd(c[6]),
+          hp,
+          kamar,
+          tempMentorId: cur
+        });
       }
-      if (!n) return msg('Tidak ada baris data yang terbaca. Pastikan kolom NPM ada di kolom kedua.');
+      return { mentors, students, bad };
+    }
+    async function loadCsvFile(manual = false) {
+      try {
+        const res = await fetch('data.asrama.csv?v=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) {
+          if (manual) msg('File data.asrama.csv belum ditemukan di server.');
+          return false;
+        }
+        const txt = await res.text();
+        const parsed = parseCsvText(txt);
+        if (!parsed.students.length) {
+          if (manual) msg('File data.asrama.csv terbaca, tetapi tidak ada baris data NPM yang valid.');
+          return false;
+        }
+        CSV_CACHE = parsed;
+        mergeCsvRecordsInto(D, parsed);
+        persist();
+        render();
+        if (manual) {
+          msg('Berhasil memuat ' + parsed.students.length + ' mahasiswa & ' + parsed.mentors.length + ' mentor dari data.asrama.csv.');
+          sv(true, true);
+        }
+        return true;
+      } catch (err) {
+        if (manual) msg('Gagal memuat data.asrama.csv: ' + err.message);
+        return false;
+      }
+    }
+    function fl(i) { const f = i.files[0]; if (!f) return; const R = new FileReader(); R.onload = () => document.getElementById('imp').value = R.result; R.readAsText(f); }
+    function impor() {
+      const t = document.getElementById('imp').value;
+      const parsed = parseCsvText(t);
+      if (!parsed.students.length) return msg('Tidak ada baris data yang terbaca. Pastikan kolom NPM ada di kolom kedua.');
+      const beforeM = D.mentors.filter(x => !x.demo).length;
+      mergeCsvRecordsInto(D, parsed);
+      const afterM = D.mentors.filter(x => !x.demo).length;
+      const nm = Math.max(0, afterM - beforeM);
       render();
-      msg(n + ' mahasiswa diimpor (' + nm + ' mentor baru), sedang menyinkronkan ke server...');
+      msg(parsed.students.length + ' mahasiswa diimpor (' + nm + ' mentor baru), ' + parsed.bad + ' nomor HP rusak dikosongkan.');
       sv(true, true);
     }
 
@@ -561,6 +671,7 @@
     }
     async function doLogin(fm) {
       if (!fm.reportValidity()) return;
+      if (csvReadyPromise) await csvReadyPromise;
       const f = Object.fromEntries(new FormData(fm)), u = f.u.trim().toLowerCase().replace(/\s+/g, ' '), p = f.p.trim();
       const checkCreds = () => {
         if (u == D.admin.u.toLowerCase() && p == D.admin.p) { S = { role: 'admin', page: 'dash' }; return true; }
@@ -686,7 +797,7 @@
           const q = (S.q || '').toLowerCase(), L = D.students.filter(s => (!S.g || s.gedung == S.g) && (!q || (s.nama + ' ' + s.npm + ' ' + s.prodi).toLowerCase().includes(q)));
           return `<div class="card"><div class="row"><div><label>Filter gedung</label><select onchange="S.g=this.value;render()"><option value="">Semua gedung</option>${G.map(g => `<option ${S.g == g ? 'selected' : ''}>${g}</option>`).join('')}</select></div><div><label>Cari nama, NPM, atau prodi</label><input value="${e(S.q || '')}" onchange="S.q=this.value;render()"></div></div><p class="muted">${L.length} mahasiswa${L.length > 200 ? ' (menampilkan 200 pertama, gunakan filter)' : ''}</p></div>`
             + T(['Foto', 'Nama', 'NPM', 'Prodi', 'Gedung', 'Kamar', 'Mentor', 'HP', ''], L.slice(0, 200).map(s => [avImg(s, 1), e(s.nama), s.npm, e(s.prodi), s.gedung, e(s.kamar), e(mn(s.mentor)), e(s.hp), `<button class="s" onclick="ed('student','${s.npm}')">Ubah</button> <button class="s r" onclick="rmS('${s.npm}')">Hapus</button>`]))
-            + `<h3>Impor data mahasiswa</h3><div class="card"><p class="muted">Tempel tabel dari Excel (kolom: No, NPM, Nama, JK, Prodi, Jalur, Gedung, No. HP dan No. Kamar dalam urutan bebas, Mentor) atau pilih file CSV/TSV. Akun mentor dibuat otomatis dengan password awal 123.</p><input type="file" accept=".csv,.tsv,.txt" onchange="fl(this)"><label>Data</label><textarea id="imp" rows="6"></textarea><p><button type="button" onclick="impor()">Impor data</button> <button type="button" class="r" onclick="hapusContoh()">Hapus data contoh</button></p></div><h3>Tambah mahasiswa</h3>`
+            + `<h3>Impor data mahasiswa</h3><div class="card"><p class="muted">Sistem otomatis membaca file <b>data.asrama.csv</b> yang sejajar dengan <b>index.html</b>. Anda juga dapat menempel tabel dari Excel (kolom: No, NPM, Nama, JK, Prodi, Jalur, Gedung, No. HP dan No. Kamar dalam urutan bebas, Mentor) atau memilih file CSV/TSV secara manual. Akun mentor dibuat otomatis dengan password awal 123.</p><input type="file" accept=".csv,.tsv,.txt" onchange="fl(this)"><label>Data</label><textarea id="imp" rows="6"></textarea><p><button type="button" onclick="impor()">Impor data</button> <button type="button" class="y" onclick="loadCsvFile(true)">Muat ulang data.asrama.csv</button> <button type="button" class="r" onclick="hapusContoh()">Hapus data contoh</button></p></div><h3>Tambah mahasiswa</h3>`
             + F('mhsAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM')}${sel('gedung', 'Gedung', opt(G))}${sel('mentor', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${inp('prodi', 'Prodi')}${inp('hpOrtu', 'HP orang tua', 'tel')}${inp('hp', 'HP mahasiswa', 'tel')}<div><label>Foto Profil (opsional)</label><input type="file" name="foto" accept="image/*"></div></div>`);
         },
         mentor: () => T(['Foto', 'Nama', 'NPM', 'Username', 'Prodi', 'Gedung', 'No. HP', 'Rekening BSI', 'Honor', ''], D.mentors.map(m => [avImg(m, 1), e(m.nama), e(m.npm || '-'), e(m.username || m.nama), e(m.prodi), m.gedung, e(m.hp), e(m.rek), rp(m.gaji), `<button class="s" onclick="ed('mentor',${m.id})">Ubah</button> <button class="s r" onclick="rmM(${m.id})">Hapus</button>`])) + '<h3>Tambah mentor</h3>' + F('mentorAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM (Identitas)')}${sel('gedung', 'Gedung', opt(G))}${inp('prodi', 'Prodi')}${inp('hp', 'No. HP', 'tel')}${inp('rek', 'No. rekening BSI')}${inp('gaji', 'Honor/bulan', 'number')}<div><label>Foto Profil (opsional)</label><input type="file" name="foto" accept="image/*"></div></div><p class="muted">Login awal mentor menggunakan <b>Nama</b> dan password default <b>123</b> (NPM disimpan sebagai identitas).</p>`),
@@ -917,6 +1028,7 @@
 
     load();
     landing();
+    csvReadyPromise = loadCsvFile(false);
 
     // Konfigurasi Firebase (upka-1a010)
     const firebaseConfig = {
