@@ -632,19 +632,6 @@
         return false;
       }
     }
-    function fl(i) { const f = i.files[0]; if (!f) return; const R = new FileReader(); R.onload = () => document.getElementById('imp').value = R.result; R.readAsText(f); }
-    function impor() {
-      const t = document.getElementById('imp').value;
-      const parsed = parseCsvText(t);
-      if (!parsed.students.length) return msg('Tidak ada baris data yang terbaca. Pastikan kolom NPM ada di kolom kedua.');
-      const beforeM = D.mentors.filter(x => !x.demo).length;
-      mergeCsvRecordsInto(D, parsed);
-      const afterM = D.mentors.filter(x => !x.demo).length;
-      const nm = Math.max(0, afterM - beforeM);
-      render();
-      msg(parsed.students.length + ' mahasiswa diimpor (' + nm + ' mentor baru), ' + parsed.bad + ' nomor HP rusak dikosongkan.');
-      sv(true, true);
-    }
 
     function hapusContoh() { ask('Hapus semua data contoh?', () => { D.students = D.students.filter(x => !x.demo); D.mentors = D.mentors.filter(x => !x.demo); sv(); render(); }); }
     const so = (a, cur, vf, tf) => a.map(x => `<option value="${e(vf(x))}" ${vf(x) == cur ? 'selected' : ''}>${e(tf(x))}</option>`).join('');
@@ -795,10 +782,10 @@
         dash: () => `<div class="grid">${[['Mahasiswa', D.students.length], ['Mentor', D.mentors.length], ['Laporan baru', D.laporan.filter(l => l.status == 'Baru').length], ['Surat terbit', D.panggil.length]].map(x => `<div class="card stat"><span class="muted">${x[0]}</span><br><b>${x[1]}</b></div>`).join('')}</div><p>Selamat datang, <b>${D.admin.nama}</b>.</p>`,
         mhs: () => {
           const q = (S.q || '').toLowerCase(), L = D.students.filter(s => (!S.g || s.gedung == S.g) && (!q || (s.nama + ' ' + s.npm + ' ' + s.prodi).toLowerCase().includes(q)));
+          const hasDemo = D.students.some(x => x.demo) || D.mentors.some(x => x.demo);
           return `<div class="card"><div class="row"><div><label>Filter gedung</label><select onchange="S.g=this.value;render()"><option value="">Semua gedung</option>${G.map(g => `<option ${S.g == g ? 'selected' : ''}>${g}</option>`).join('')}</select></div><div><label>Cari nama, NPM, atau prodi</label><input value="${e(S.q || '')}" onchange="S.q=this.value;render()"></div></div><p class="muted">${L.length} mahasiswa${L.length > 200 ? ' (menampilkan 200 pertama, gunakan filter)' : ''}</p></div>`
             + T(['Foto', 'Nama', 'NPM', 'Prodi', 'Gedung', 'Kamar', 'Mentor', 'HP', ''], L.slice(0, 200).map(s => [avImg(s, 1), e(s.nama), s.npm, e(s.prodi), s.gedung, e(s.kamar), e(mn(s.mentor)), e(s.hp), `<button class="s" onclick="ed('student','${s.npm}')">Ubah</button> <button class="s r" onclick="rmS('${s.npm}')">Hapus</button>`]))
-            + `<h3>Impor data mahasiswa</h3><div class="card"><p class="muted">Sistem otomatis membaca file <b>data.asrama.csv</b> yang sejajar dengan <b>index.html</b>. Anda juga dapat menempel tabel dari Excel (kolom: No, NPM, Nama, JK, Prodi, Jalur, Gedung, No. HP dan No. Kamar dalam urutan bebas, Mentor) atau memilih file CSV/TSV secara manual. Akun mentor dibuat otomatis dengan password awal 123.</p><input type="file" accept=".csv,.tsv,.txt" onchange="fl(this)"><label>Data</label><textarea id="imp" rows="6"></textarea><p><button type="button" onclick="impor()">Impor data</button> <button type="button" class="y" onclick="loadCsvFile(true)">Muat ulang data.asrama.csv</button> <button type="button" class="r" onclick="hapusContoh()">Hapus data contoh</button></p></div><h3>Tambah mahasiswa</h3>`
-            + F('mhsAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM')}${sel('gedung', 'Gedung', opt(G))}${sel('mentor', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${inp('prodi', 'Prodi')}${inp('hpOrtu', 'HP orang tua', 'tel')}${inp('hp', 'HP mahasiswa', 'tel')}<div><label>Foto Profil (opsional)</label><input type="file" name="foto" accept="image/*"></div></div>`);
+            + `<h3>Sumber Data Mahasiswa</h3><div class="card"><p class="muted" style="margin-top:0">Seluruh data mahasiswa dan akun mentor otomatis dimuat dari file <b>data.asrama.csv</b> yang sejajar dengan <b>index.html</b> agar tidak terjadi tumpang tindih data.</p><p style="margin-bottom:0"><button type="button" class="y" onclick="loadCsvFile(true)">Muat ulang data.asrama.csv</button>${hasDemo ? ` <button type="button" class="r" onclick="hapusContoh()">Hapus data contoh</button>` : ''}</p></div>`;
         },
         mentor: () => T(['Foto', 'Nama', 'NPM', 'Username', 'Prodi', 'Gedung', 'No. HP', 'Rekening BSI', 'Honor', ''], D.mentors.map(m => [avImg(m, 1), e(m.nama), e(m.npm || '-'), e(m.username || m.nama), e(m.prodi), m.gedung, e(m.hp), e(m.rek), rp(m.gaji), `<button class="s" onclick="ed('mentor',${m.id})">Ubah</button> <button class="s r" onclick="rmM(${m.id})">Hapus</button>`])) + '<h3>Tambah mentor</h3>' + F('mentorAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM (Identitas)')}${sel('gedung', 'Gedung', opt(G))}${inp('prodi', 'Prodi')}${inp('hp', 'No. HP', 'tel')}${inp('rek', 'No. rekening BSI')}${inp('gaji', 'Honor/bulan', 'number')}<div><label>Foto Profil (opsional)</label><input type="file" name="foto" accept="image/*"></div></div><p class="muted">Login awal mentor menggunakan <b>Nama</b> dan password default <b>123</b> (NPM disimpan sebagai identitas).</p>`),
         program: () => F('program', inp('judul', 'Judul') + PF() + ta('isi', 'Isi') + sel('gedung', 'Tujuan', opt(['Semua', ...G])), 'Publikasikan') + D.program.map(p => `<div class="card"><span class="tag y">${e(p.gedung)}</span> <span class="tag">${e(p.bulan || '')} - ${e(p.program || '')}</span> <b>${e(p.judul)}</b> ${del('program', p.id)}<br>${e(p.isi)}${att(p.file)}</div>`).join(''),
@@ -907,7 +894,6 @@
         S.edLap = null;
         msg('Data laporan berhasil diperbarui.');
       },
-      mhsAdd: o => D.students.push({ ...o, mentor: +o.mentor }),
       mentorAdd: o => D.mentors.push({ id: nid(D.mentors), ...o, username: o.nama.toLowerCase(), password: '123', gaji: +o.gaji }),
       surat: o => {
         const curB = S.lapB || '';
