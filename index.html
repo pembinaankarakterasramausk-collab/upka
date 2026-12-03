@@ -390,7 +390,7 @@
           }
         });
 
-        // Eksekusi dalam batch maksimal 400 operasi per batch agar aman saat impor ratusan data
+        // Eksekusi dalam batch maksimal 400 operasi per batch
         for (let i = 0; i < ops.length; i += 400) {
           const batch = FS.writeBatch(DB);
           ops.slice(i, i + 400).forEach(op => {
@@ -633,6 +633,42 @@
       }
     }
 
+    function resetDataToCsv() {
+      ask('Hapus seluruh data mahasiswa & mentor lama di database lalu muat ulang bersih dari data.asrama.csv?', async () => {
+        D.students = [];
+        D.mentors = [];
+        localStorage.removeItem(K);
+        if (DB && FS) {
+          try {
+            const snap = await FS.getDocs(FS.collection(DB, 'upka_items'));
+            const toDel = [];
+            snap.forEach(docSnap => {
+              const v = docSnap.data();
+              if (v && (v._col === 'students' || v._col === 'mentors')) {
+                toDel.push(docSnap.ref);
+              }
+            });
+            for (let i = 0; i < toDel.length; i += 400) {
+              const b = FS.writeBatch(DB);
+              toDel.slice(i, i + 400).forEach(r => b.delete(r));
+              await b.commit();
+            }
+            LAST_ITEM_SNAP = {};
+          } catch (err) {
+            console.warn('Bersihkan Firestore:', err.message);
+          }
+        }
+        const ok = await loadCsvFile(false);
+        await sv(true, false);
+        render();
+        if (ok) {
+          msg('Data lama dihapus. Berhasil memuat bersih ' + D.students.length + ' mahasiswa & ' + D.mentors.length + ' mentor dari data.asrama.csv.');
+        } else {
+          msg('Data mahasiswa & mentor lama berhasil dikosongkan. Pastikan file data.asrama.csv sudah ada di server.');
+        }
+      });
+    }
+
     function hapusContoh() { ask('Hapus semua data contoh?', () => { D.students = D.students.filter(x => !x.demo); D.mentors = D.mentors.filter(x => !x.demo); sv(); render(); }); }
     const so = (a, cur, vf, tf) => a.map(x => `<option value="${e(vf(x))}" ${vf(x) == cur ? 'selected' : ''}>${e(tf(x))}</option>`).join('');
     function ed(t, id) { S.ed = { t, id }; render(); window.scrollTo(0, 0); }
@@ -658,26 +694,30 @@
     }
     async function doLogin(fm) {
       if (!fm.reportValidity()) return;
-      if (csvReadyPromise) await csvReadyPromise;
-      const f = Object.fromEntries(new FormData(fm)), u = f.u.trim().toLowerCase().replace(/\s+/g, ' '), p = f.p.trim();
-      const checkCreds = () => {
-        if (u == D.admin.u.toLowerCase() && p == D.admin.p) { S = { role: 'admin', page: 'dash' }; return true; }
-        const m = D.mentors.find(m => (((m.username || '').toLowerCase().trim() == u || (m.nama || '').toLowerCase().trim() == u) && (m.password || '123').trim() == p));
-        if (m) { S = { role: 'mentor', u: m.id, page: 'bio' }; return true; }
-        const s = D.students.find(s => (s.nama || '').toLowerCase().replace(/\s+/g, ' ').trim() == u && String(s.npm).trim() == p);
-        if (s) { S = { role: 'mhs', u: s.npm, page: 'bio' }; return true; }
-        return false;
-      };
-      if (!checkCreds()) {
-        if (window.syncNow) {
-          msg('Mengambil data terbaru dari server...');
-          await window.syncNow();
-        }
-        if (!checkCreds()) {
-          msg('Nama/username atau password salah.');
-          return;
-        }
+      if (csvReadyPromise) {
+        try { await csvReadyPromise; } catch (x) {}
       }
+      const f = Object.fromEntries(new FormData(fm));
+      const u = f.u.trim().toLowerCase().replace(/\s+/g, ' ');
+      const p = f.p.trim();
+      const matchAccount = () => {
+        if (u == D.admin.u.toLowerCase() && p == D.admin.p) return { role: 'admin', page: 'dash' };
+        const m = D.mentors.find(m => ((m.username || m.nama).trim().toLowerCase().replace(/\s+/g, ' ') == u && String(m.password || '123').trim() == p));
+        if (m) return { role: 'mentor', u: m.id, page: 'bio' };
+        const s = D.students.find(s => s.nama.trim().toLowerCase().replace(/\s+/g, ' ') == u && String(s.npm).trim() == p);
+        if (s) return { role: 'mhs', u: s.npm, page: 'bio' };
+        return null;
+      };
+      let found = matchAccount();
+      if (!found && window.syncNow) {
+        await window.syncNow();
+        found = matchAccount();
+      }
+      if (!found) {
+        msg('Nama/username atau password salah.');
+        return;
+      }
+      S = found;
       render();
     }
     function logout() { S = { role: null }; landing(); }
@@ -785,7 +825,7 @@
           const hasDemo = D.students.some(x => x.demo) || D.mentors.some(x => x.demo);
           return `<div class="card"><div class="row"><div><label>Filter gedung</label><select onchange="S.g=this.value;render()"><option value="">Semua gedung</option>${G.map(g => `<option ${S.g == g ? 'selected' : ''}>${g}</option>`).join('')}</select></div><div><label>Cari nama, NPM, atau prodi</label><input value="${e(S.q || '')}" onchange="S.q=this.value;render()"></div></div><p class="muted">${L.length} mahasiswa${L.length > 200 ? ' (menampilkan 200 pertama, gunakan filter)' : ''}</p></div>`
             + T(['Foto', 'Nama', 'NPM', 'Prodi', 'Gedung', 'Kamar', 'Mentor', 'HP', ''], L.slice(0, 200).map(s => [avImg(s, 1), e(s.nama), s.npm, e(s.prodi), s.gedung, e(s.kamar), e(mn(s.mentor)), e(s.hp), `<button class="s" onclick="ed('student','${s.npm}')">Ubah</button> <button class="s r" onclick="rmS('${s.npm}')">Hapus</button>`]))
-            + `<h3>Sumber Data Mahasiswa</h3><div class="card"><p class="muted" style="margin-top:0">Seluruh data mahasiswa dan akun mentor otomatis dimuat dari file <b>data.asrama.csv</b> yang sejajar dengan <b>index.html</b> agar tidak terjadi tumpang tindih data.</p><p style="margin-bottom:0"><button type="button" class="y" onclick="loadCsvFile(true)">Muat ulang data.asrama.csv</button>${hasDemo ? ` <button type="button" class="r" onclick="hapusContoh()">Hapus data contoh</button>` : ''}</p></div>`;
+            + `<h3>Sumber Data Mahasiswa</h3><div class="card"><p class="muted" style="margin-top:0">Seluruh data mahasiswa dan akun mentor otomatis dimuat dari file <b>data.asrama.csv</b> yang sejajar dengan <b>index.html</b> agar tidak terjadi tumpang tindih data.</p><p style="margin-bottom:0"><button type="button" class="y" onclick="loadCsvFile(true)">Muat ulang data.asrama.csv</button> <button type="button" class="r" onclick="resetDataToCsv()">Hapus Data Lama &amp; Reset ke CSV</button>${hasDemo ? ` <button type="button" class="r" onclick="hapusContoh()">Hapus data contoh</button>` : ''}</p></div>`;
         },
         mentor: () => T(['Foto', 'Nama', 'NPM', 'Username', 'Prodi', 'Gedung', 'No. HP', 'Rekening BSI', 'Honor', ''], D.mentors.map(m => [avImg(m, 1), e(m.nama), e(m.npm || '-'), e(m.username || m.nama), e(m.prodi), m.gedung, e(m.hp), e(m.rek), rp(m.gaji), `<button class="s" onclick="ed('mentor',${m.id})">Ubah</button> <button class="s r" onclick="rmM(${m.id})">Hapus</button>`])) + '<h3>Tambah mentor</h3>' + F('mentorAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM (Identitas)')}${sel('gedung', 'Gedung', opt(G))}${inp('prodi', 'Prodi')}${inp('hp', 'No. HP', 'tel')}${inp('rek', 'No. rekening BSI')}${inp('gaji', 'Honor/bulan', 'number')}<div><label>Foto Profil (opsional)</label><input type="file" name="foto" accept="image/*"></div></div><p class="muted">Login awal mentor menggunakan <b>Nama</b> dan password default <b>123</b> (NPM disimpan sebagai identitas).</p>`),
         program: () => F('program', inp('judul', 'Judul') + PF() + ta('isi', 'Isi') + sel('gedung', 'Tujuan', opt(['Semua', ...G])), 'Publikasikan') + D.program.map(p => `<div class="card"><span class="tag y">${e(p.gedung)}</span> <span class="tag">${e(p.bulan || '')} - ${e(p.program || '')}</span> <b>${e(p.judul)}</b> ${del('program', p.id)}<br>${e(p.isi)}${att(p.file)}</div>`).join(''),
