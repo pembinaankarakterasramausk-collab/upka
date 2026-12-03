@@ -306,6 +306,11 @@
     const opt = (a, v = x => x, t = x => x) => a.map(x => `<option value="${e(v(x))}">${e(t(x))}</option>`).join('');
     const BL_LIST = BL.map(b => b + ' ' + new Date().getFullYear());
     const bulanOpt = opt(BL_LIST);
+    const GAJI_BL_LIST = [
+      ...BL.map(b => b + ' 2026'),
+      ...BL.map(b => b + ' 2027')
+    ];
+    const gajiBulanOpt = opt(GAJI_BL_LIST);
     const LAP_BL_LIST = [
       'Agustus 2026', 'September 2026', 'Oktober 2026', 'November 2026', 'Desember 2026',
       'Januari 2027', 'Februari 2027', 'Maret 2027', 'April 2027', 'Mei 2027', 'Juni 2027'
@@ -619,12 +624,12 @@
               ${F('gajiEdit', `<input type="hidden" name="id" value="${editGaji.id}">
                 <div class="row">
                   ${sel('mid', 'Mentor', so(D.mentors, editGaji.mid, m => m.id, m => m.nama))}
-                  ${sel('bulan', 'Bulan', so(BL_LIST, editGaji.bulan, x => x, x => x))}
+                  ${sel('bulan', 'Bulan', so(GAJI_BL_LIST, editGaji.bulan, x => x, x => x))}
                   <div><label>Jumlah (Rp)</label><input name="jumlah" type="number" value="${editGaji.jumlah}" required></div>
                   <div><label>Tanggal Cair</label><input name="tgl" type="date" value="${editGaji.tgl}" required></div>
                 </div>`, 'Simpan Perubahan')}
               <p><button type="button" class="y" onclick="S.edGaji=null;render()">Batal Ubah</button></p>`
-            : F('gaji', `<div class="row">${sel('mid', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', bulanOpt)}${inp('jumlah', 'Jumlah (Rp)', 'number')}</div>`, 'Cairkan'))
+            : F('gaji', `<div class="row">${sel('mid', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', gajiBulanOpt)}${inp('jumlah', 'Jumlah (Rp)', 'number')}</div>`, 'Cairkan'))
             + gajiT(D.gaji, 0);
         },
         galeri: () => F('galeri', `<div class="row">${inp('judul', 'Judul kegiatan')}${inp('url', 'URL gambar', 'url')}</div>`, 'Tambah') + `<div class="gal">${D.galeri.map(g => `<div><img src="${e(g.url)}" alt="${e(g.judul)}"><small>${e(g.judul)}</small> ${del('galeri', g.id)}</div>`).join('')}</div>`,
