@@ -231,10 +231,11 @@
     let DB = null, FS = null, IS_SYNCING_UP = false, dirty = false, hasModal = false;
     let LAST_DATA_SNAP = {}, LAST_ITEM_SNAP = {};
 
-    // Daftar koleksi yang disimpan terpisah per dokumen di Firestore (kapasitas total 1 GB)
+    // Koleksi terpisah di Firestore agar kapasitas penyimpanan mencapai 1 GB penuh
     const ITEM_COLS = ['students', 'mentors', 'program', 'panggil', 'absen', 'galeri'];
     const DATA_DOCS = ['jadwal', 'laporan', 'izin', 'gaji', 'dok', 'form'];
-    const itemKey = (col, item) => col === 'students' ? `student_${item.npm}` : `${col}_${item.id}`;
+    const safeId = v => String(v ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+    const itemKey = (col, item) => col === 'students' ? `student_${safeId(item.npm)}` : `${col}_${safeId(item.id)}`;
 
     // Inisialisasi data awal (seed)
     function seed() {
@@ -274,8 +275,8 @@
       ['mentors', 'students', 'program', 'panggil', 'absen', 'jadwal', 'laporan', 'izin', 'gaji', 'galeri', 'dok', 'form'].forEach(k => {
         if (!Array.isArray(merged[k])) merged[k] = df[k];
       });
-      merged.absen = merged.absen.filter(a => a && a.rows);
-      merged.mentors = merged.mentors.filter(m => m && /[a-z]/i.test(m.nama));
+      merged.absen = merged.absen.filter(a => a.rows);
+      merged.mentors = merged.mentors.filter(m => /[a-z]/i.test(m.nama));
       merged.mentors.forEach(m => {
         if (!m.password) m.password = '123';
         if (!m.username) m.username = m.nama.toLowerCase();
@@ -295,55 +296,92 @@
       try { localStorage.setItem(K, JSON.stringify(D)); } catch (x) {}
     }
 
-    // Mencatat snapshot state terakhir yang sudah sinkron dengan Firestore
     function recordSyncedState(state) {
-      const nextData = { config: JSON.stringify(state.admin) };
-      DATA_DOCS.forEach(k => { nextData[k] = JSON.stringify(state[k] || []); });
-      const nextItems = {};
+      const dSnap = {};
+      DATA_DOCS.forEach(col => { dSnap[col] = JSON.stringify({ items: state[col] || [] }); });
+      dSnap.admin = JSON.stringify(state.admin || {});
+      LAST_DATA_SNAP = dSnap;
+
+      const iSnap = {};
       ITEM_COLS.forEach(col => {
         (state[col] || []).forEach(item => {
-          const docId = itemKey(col, item);
-          nextItems[docId] = JSON.stringify({ _type: col, ...item });
+          const id = itemKey(col, item);
+          if (id) iSnap[id] = JSON.stringify({ _col: col, ...item });
         });
       });
-      LAST_DATA_SNAP = nextData;
-      LAST_ITEM_SNAP = nextItems;
+      LAST_ITEM_SNAP = iSnap;
     }
 
-    // Menyimpan perubahan ke Firestore secara terpisah per dokumen (total kapasitas 1 GB)
-    async function sv(forceAll = false) {
+    function buildFromSnapshots(dSnap, iSnap) {
+      const next = seed();
+      DATA_DOCS.forEach(col => { next[col] = []; });
+      ITEM_COLS.forEach(col => { next[col] = []; });
+
+      dSnap.forEach(docSnap => {
+        const val = docSnap.data();
+        if (docSnap.id === 'admin' && val && val.u) {
+          next.admin = { u: val.u, p: val.p, nama: val.nama };
+        } else if (DATA_DOCS.includes(docSnap.id) && val && Array.isArray(val.items)) {
+          next[docSnap.id] = val.items;
+        }
+      });
+
+      iSnap.forEach(docSnap => {
+        const val = docSnap.data();
+        if (!val || !val._col || !ITEM_COLS.includes(val._col)) return;
+        const copy = { ...val };
+        delete copy._col;
+        next[val._col].push(copy);
+      });
+
+      const norm = normalizeData(next);
+      recordSyncedState(norm);
+      return norm;
+    }
+
+    // Menyimpan perubahan ke Firestore secara terpisah per dokumen (kapasitas total 1 GB)
+    async function sv(forceAll = false, notifySuccess = false) {
       persist();
-      if (!DB || !FS) return;
+      if (!DB || !FS) {
+        msg('Koneksi ke server belum siap. Periksa internet Anda.');
+        return false;
+      }
       IS_SYNCING_UP = true;
       try {
         const ops = [];
-        const cfgStr = JSON.stringify(D.admin);
-        if (forceAll || cfgStr !== LAST_DATA_SNAP.config) {
-          ops.push({ type: 'set', ref: FS.doc(DB, 'upka_data', 'config'), data: JSON.parse(cfgStr) });
+        const cleanState = JSON.parse(JSON.stringify(D));
+
+        // 1. Cek dokumen data list & admin di koleksi upka_data
+        const adminJson = JSON.stringify(cleanState.admin);
+        if (forceAll || LAST_DATA_SNAP.admin !== adminJson) {
+          ops.push({ type: 'set', ref: FS.doc(DB, 'upka_data', 'admin'), data: cleanState.admin });
         }
-        DATA_DOCS.forEach(k => {
-          const arr = D[k] || [];
-          const arrStr = JSON.stringify(arr);
-          if (forceAll || arrStr !== LAST_DATA_SNAP[k]) {
-            ops.push({ type: 'set', ref: FS.doc(DB, 'upka_data', k), data: { items: JSON.parse(arrStr) } });
+        DATA_DOCS.forEach(col => {
+          const payload = { items: cleanState[col] || [] };
+          const json = JSON.stringify(payload);
+          if (forceAll || LAST_DATA_SNAP[col] !== json) {
+            ops.push({ type: 'set', ref: FS.doc(DB, 'upka_data', col), data: payload });
           }
         });
 
-        const currentKeys = new Set();
+        // 2. Cek dokumen item individual di koleksi upka_items
+        const nextItemKeys = new Set();
         ITEM_COLS.forEach(col => {
-          (D[col] || []).forEach(item => {
-            const docId = itemKey(col, item);
-            currentKeys.add(docId);
-            const payloadObj = { _type: col, ...item };
-            const payloadStr = JSON.stringify(payloadObj);
-            if (forceAll || payloadStr !== LAST_ITEM_SNAP[docId]) {
-              ops.push({ type: 'set', ref: FS.doc(DB, 'upka_items', docId), data: JSON.parse(payloadStr) });
+          (cleanState[col] || []).forEach(item => {
+            const id = itemKey(col, item);
+            if (!id) return;
+            nextItemKeys.add(id);
+            const payload = { _col: col, ...item };
+            const json = JSON.stringify(payload);
+            if (forceAll || LAST_ITEM_SNAP[id] !== json) {
+              ops.push({ type: 'set', ref: FS.doc(DB, 'upka_items', id), data: payload });
             }
           });
         });
 
+        // 3. Hapus dokumen yang sudah dihapus dari aplikasi
         Object.keys(LAST_ITEM_SNAP).forEach(oldId => {
-          if (!currentKeys.has(oldId)) {
+          if (!nextItemKeys.has(oldId)) {
             ops.push({ type: 'del', ref: FS.doc(DB, 'upka_items', oldId) });
           }
         });
@@ -358,9 +396,12 @@
           await batch.commit();
         }
         recordSyncedState(D);
+        if (notifySuccess) msg('Semua data berhasil disinkronkan ke server cloud (siap diakses dari HP).');
+        return true;
       } catch (x) {
         console.warn('Sinkronisasi cloud gagal:', x.message);
-        msg('Tersimpan di perangkat, namun gagal ke server (' + (x.code || x.message) + ').');
+        msg('Gagal kirim ke server (' + (x.code || x.message) + '). Pastikan Rules Firebase sudah dipublikasikan.');
+        return false;
       } finally {
         IS_SYNCING_UP = false;
       }
@@ -380,11 +421,17 @@
     const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
     const T = (h, r) => `<div class="tw"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.length ? r.map(x => `<tr>${x.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${h.length}" class="muted">Belum ada data.</td></tr>`}</table></div>`;
     const opt = (a, v = x => x, t = x => x) => a.map(x => `<option value="${e(v(x))}">${e(t(x))}</option>`).join('');
-    const BL_LIST = BL.map(b => b + ' ' + new Date().getFullYear());
+
+    // Daftar bulan tahun berjalan & daftar periode lengkap sampai Desember 2027 untuk pencairan gaji
+    const CUR_YEAR = new Date().getFullYear();
+    const BL_LIST = BL.map(b => b + ' ' + CUR_YEAR);
     const bulanOpt = opt(BL_LIST);
-    const GAJI_YEARS = Array.from(new Set([new Date().getFullYear(), 2027])).sort();
-    const GAJI_BL_LIST = GAJI_YEARS.flatMap(y => BL.map(b => b + ' ' + y));
+    const GAJI_BL_LIST = [
+      ...BL.map(b => b + ' 2026'),
+      ...BL.map(b => b + ' 2027')
+    ];
     const gajiBulanOpt = opt(GAJI_BL_LIST);
+
     const LAP_BL_LIST = [
       'Agustus 2026', 'September 2026', 'Oktober 2026', 'November 2026', 'Desember 2026',
       'Januari 2027', 'Februari 2027', 'Maret 2027', 'April 2027', 'Mei 2027', 'Juni 2027'
@@ -424,11 +471,11 @@
               c.width = im.width * k;
               c.height = im.height * k;
               c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-              ok({ n: f.name.replace(/\.\w+$/, '') + '.jpg', d: c.toDataURL('image/jpeg', .6) });
+              ok({ n: f.name.replace(/\.\w+$/, '') + '.jpg', d: c.toDataURL('image/jpeg', .65) });
             };
             im.onerror = () => no('Gambar tidak valid');
             im.src = R.result;
-          } else if (f.size > 500000) no('File dokumen maksimal 500 KB');
+          } else if (f.size > 600000) no('File dokumen maksimal 600 KB');
           else ok({ n: f.name, d: R.result });
         };
         R.readAsDataURL(f);
@@ -484,9 +531,9 @@
         n++;
       }
       if (!n) return msg('Tidak ada baris data yang terbaca. Pastikan kolom NPM ada di kolom kedua.');
-      sv();
       render();
-      msg(n + ' mahasiswa diimpor, ' + nm + ' mentor baru (password awal 123), ' + bad + ' nomor HP rusak dikosongkan.');
+      msg(n + ' mahasiswa diimpor (' + nm + ' mentor baru), sedang menyinkronkan ke server...');
+      sv(true, true);
     }
 
     function hapusContoh() { ask('Hapus semua data contoh?', () => { D.students = D.students.filter(x => !x.demo); D.mentors = D.mentors.filter(x => !x.demo); sv(); render(); }); }
@@ -517,15 +564,15 @@
       const f = Object.fromEntries(new FormData(fm)), u = f.u.trim().toLowerCase().replace(/\s+/g, ' '), p = f.p.trim();
       const checkCreds = () => {
         if (u == D.admin.u.toLowerCase() && p == D.admin.p) { S = { role: 'admin', page: 'dash' }; return true; }
-        const m = D.mentors.find(m => ((m.username || m.nama).toLowerCase().trim() == u && (m.password || '123').trim() == p));
+        const m = D.mentors.find(m => (((m.username || '').toLowerCase().trim() == u || (m.nama || '').toLowerCase().trim() == u) && (m.password || '123').trim() == p));
         if (m) { S = { role: 'mentor', u: m.id, page: 'bio' }; return true; }
-        const s = D.students.find(s => s.nama.toLowerCase().trim() == u && String(s.npm).trim() == p);
+        const s = D.students.find(s => (s.nama || '').toLowerCase().replace(/\s+/g, ' ').trim() == u && String(s.npm).trim() == p);
         if (s) { S = { role: 'mhs', u: s.npm, page: 'bio' }; return true; }
         return false;
       };
       if (!checkCreds()) {
         if (window.syncNow) {
-          msg('Memeriksa data terbaru dari server...');
+          msg('Mengambil data terbaru dari server...');
           await window.syncNow();
         }
         if (!checkCreds()) {
@@ -711,7 +758,7 @@
                   <div><label>Tanggal Cair</label><input name="tgl" type="date" value="${editGaji.tgl}" required></div>
                 </div>`, 'Simpan Perubahan')}
               <p><button type="button" class="y" onclick="S.edGaji=null;render()">Batal Ubah</button></p>`
-            : F('gaji', `<div class="row">${sel('mid', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', gajiBulanOpt)}${inp('jumlah', 'Jumlah (Rp)', 'number')}</div>`, 'Cairkan'))
+            : F('gaji', `<div class="row">${sel('mid', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan (s.d. Desember 2027)', gajiBulanOpt)}${inp('jumlah', 'Jumlah (Rp)', 'number')}</div>`, 'Cairkan'))
             + gajiT(D.gaji, 0);
         },
         galeri: () => F('galeri', `<div class="row">${inp('judul', 'Judul kegiatan')}${inp('url', 'URL gambar', 'url')}</div>`, 'Tambah') + `<div class="gal">${D.galeri.map(g => `<div><img src="${e(g.url)}" alt="${e(g.judul)}"><small>${e(g.judul)}</small> ${del('galeri', g.id)}</div>`).join('')}</div>`,
@@ -881,59 +928,36 @@
       appId: "1:565602076730:web:cbbb793de562f98f644d03"
     };
 
-    // Sinkronisasi Real-Time Multi-Dokumen Cloud Firestore (Kapasitas 1 GB)
+    // Sinkronisasi Cloud Firestore Multi-Dokumen (Kapasitas Penuh 1 GB, Lintas Perangkat HP & Laptop)
     (async () => {
       try {
         const V = '11.6.1', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
-        const [{ initializeApp }, FSMod] = await Promise.all([
+        const [{ initializeApp }, { getAuth, signInAnonymously }, firestoreMod] = await Promise.all([
           import(B + 'firebase-app.js'),
+          import(B + 'firebase-auth.js'),
           import(B + 'firebase-firestore.js')
         ]);
 
         const app = initializeApp(firebaseConfig);
-        const db = FSMod.getFirestore(app);
+        try {
+          const auth = getAuth(app);
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          console.warn('Auth anonim dilewati:', authErr.message);
+        }
+
+        const db = firestoreMod.getFirestore(app);
         DB = db;
-        FS = FSMod;
+        FS = firestoreMod;
 
         const dataCol = FS.collection(db, 'upka_data');
         const itemsCol = FS.collection(db, 'upka_items');
 
-        const buildFromSnapshots = (dataSnap, itemsSnap) => {
-          const base = normalizeData({});
-          base.mentors = [];
-          base.students = [];
-          base.program = [];
-          base.panggil = [];
-          base.absen = [];
-          base.galeri = [];
-
-          dataSnap.forEach(docSnap => {
-            const d = docSnap.data() || {};
-            if (docSnap.id === 'config' && d.u) base.admin = d;
-            else if (DATA_DOCS.includes(docSnap.id) && Array.isArray(d.items)) base[docSnap.id] = d.items;
-          });
-
-          itemsSnap.forEach(docSnap => {
-            const raw = docSnap.data();
-            if (!raw || !raw._type) return;
-            const { _type, ...cleanItem } = raw;
-            if (ITEM_COLS.includes(_type)) base[_type].push(cleanItem);
-          });
-
-          ITEM_COLS.forEach(col => {
-            if (col !== 'students') base[col].sort((a, b) => (a.id || 0) - (b.id || 0));
-          });
-
-          const normalized = normalizeData(base);
-          recordSyncedState(normalized);
-          return normalized;
-        };
-
         window.syncNow = async () => {
           try {
-            const [dSnap, iSnap] = await Promise.all([FS.getDocs(dataCol), FS.getDocs(itemsCol)]);
-            if (!dSnap.empty || !iSnap.empty) {
-              D = buildFromSnapshots(dSnap, iSnap);
+            const [dS, iS] = await Promise.all([FS.getDocs(dataCol), FS.getDocs(itemsCol)]);
+            if (!dS.empty || !iS.empty) {
+              D = buildFromSnapshots(dS, iS);
               persist();
             }
           } catch (err) {
@@ -953,9 +977,9 @@
               const oSnap = await FS.getDoc(oRef);
               if (oSnap.exists()) {
                 const oldData = normalizeData(oSnap.data());
-                const oldReal = oldData.students.some(x => !x.demo) || oldData.mentors.some(x => !x.demo);
-                const locReal = D.students.some(x => !x.demo) || D.mentors.some(x => !x.demo);
-                if (oldReal || !locReal) D = oldData;
+                const oldReal = oldData.students.filter(x => !x.demo).length + oldData.mentors.filter(x => !x.demo).length;
+                const locReal = D.students.filter(x => !x.demo).length + D.mentors.filter(x => !x.demo).length;
+                if (oldReal > locReal) D = oldData;
                 break;
               }
             }
@@ -963,9 +987,9 @@
           await sv(true);
         } else {
           const remote = buildFromSnapshots(dSnap, iSnap);
-          const localHasReal = D.students.some(x => !x.demo) || D.mentors.some(x => !x.demo);
-          const remoteHasReal = remote.students.some(x => !x.demo) || remote.mentors.some(x => !x.demo);
-          if (localHasReal && !remoteHasReal) {
+          const localRealCount = D.students.filter(x => !x.demo).length + D.mentors.filter(x => !x.demo).length;
+          const remoteRealCount = remote.students.filter(x => !x.demo).length + remote.mentors.filter(x => !x.demo).length;
+          if (localRealCount > remoteRealCount) {
             await sv(true);
           } else {
             D = remote;
@@ -975,28 +999,28 @@
 
         if (!S.role) landing();
 
-        const handleLiveUpdate = async () => {
+        let lastDataSnap = dSnap, lastItemSnap = iSnap;
+        const applyRealtime = () => {
           if (IS_SYNCING_UP) return;
-          try {
-            const [liveD, liveI] = await Promise.all([FS.getDocs(dataCol), FS.getDocs(itemsCol)]);
-            if (liveD.empty && liveI.empty) return;
-            D = buildFromSnapshots(liveD, liveI);
-            persist();
-            const a = document.activeElement;
-            if (hasModal || (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) {
-              dirty = true;
-            } else {
-              render();
-            }
-          } catch (err) {
-            console.warn('Pembaruan realtime:', err.message);
+          D = buildFromSnapshots(lastDataSnap, lastItemSnap);
+          persist();
+          const a = document.activeElement;
+          if (hasModal || (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) {
+            dirty = true;
+          } else {
+            render();
           }
         };
 
-        FS.onSnapshot(dataCol, handleLiveUpdate, err => console.warn('Listener data:', err.message));
-        FS.onSnapshot(itemsCol, handleLiveUpdate, err => console.warn('Listener items:', err.message));
+        FS.onSnapshot(dataCol, s => { lastDataSnap = s; applyRealtime(); }, err => {
+          console.warn('Listener data:', err.message);
+        });
+        FS.onSnapshot(itemsCol, s => { lastItemSnap = s; applyRealtime(); }, err => {
+          console.warn('Listener items:', err.message);
+        });
       } catch (err) {
         console.warn('Koneksi database:', err.message);
+        msg('Gagal terhubung ke database (' + (err.code || err.message) + ').');
       }
     })();
 
