@@ -178,6 +178,9 @@
     .tag.y { background: var(--y); color: #1c1a05; }
     .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .9rem; }
     .gal img { width: 100%; height: 150px; object-fit: cover; border-radius: 18px; }
+    .av { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--y); background: var(--gl); display: block; }
+    .av-sm { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--y); background: var(--gl); vertical-align: middle; }
+    .bio-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; padding-bottom: .9rem; border-bottom: 1px solid var(--b); }
     .muted { color: var(--m); }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .7rem; }
     @media (max-width: 800px) {
@@ -320,6 +323,12 @@
     const ta = (n, l) => `<div><label>${l}</label><textarea name="${n}" rows="3" required></textarea></div>`;
     const att = x => x ? (x.d.startsWith('data:image') ? `<p><img src="${x.d}" alt="" style="max-width:100%;max-height:220px;border-radius:8px"></p>` : '') + `<p><a class="btn" style="display:inline-block;text-decoration:none" href="${x.d}" download="${e(x.n)}">Unduh ${e(x.n)}</a></p>` : '';
     const fil = (n, l, q) => `<div><label>${l}</label><input type="file" name="${n}" ${q ? 'required' : ''} accept="image/*,.pdf,.doc,.docx"></div>`;
+    const avImg = (x, sm = 0) => {
+      const ini = encodeURIComponent((x?.nama || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?');
+      const fb = `https://placehold.co/${sm ? '80x80' : '168x168'}/e3f6e8/14532d?text=${ini}`;
+      const src = x?.foto?.d || x?.foto || fb;
+      return `<img class="${sm ? 'av-sm' : 'av'}" src="${e(src)}" alt="${e(x?.nama || 'Foto')}" onerror="this.onerror=null;this.src='${fb}'">`;
+    };
     const PRG_LIST = ['Subuh', 'Maghrib', 'Isya'];
     const PRG = opt(PRG_LIST);
     const PF = () => `<div class="row">${sel('bulan', 'Bulan', bulanOpt)}${sel('program', 'Program', PRG)}</div>${fil('file', 'Gambar atau file (opsional)', 0)}`;
@@ -409,17 +418,18 @@
       const t = S.ed.t, o = t == 'student' ? D.students.find(x => x.npm == S.ed.id) : D.mentors.find(x => x.id == S.ed.id);
       if (!o) { S.ed = null; return ''; }
       const v = (n, l, ty = 'text', x = '') => `<div><label>${l}</label><input name="${n}" type="${ty}" value="${e(o[n] ?? '')}" ${x}></div>`;
-      let f = v('nama', 'Nama', 'text', 'required') + (t == 'mentor' ? v('npm', 'NPM (Identitas)') : '') + v('prodi', 'Prodi');
+      const fotoField = `<div><label>Foto Profil (opsional, gambar)</label><input type="file" name="foto" accept="image/*"></div>`;
+      let f = v('nama', 'Nama', 'text', 'required') + (t == 'mentor' ? v('npm', 'NPM (Identitas)') : '') + v('prodi', 'Prodi') + fotoField;
       if (t == 'student') f += v('kamar', 'Kamar') + v('hpOrtu', 'HP orang tua', 'tel') + v('hp', 'HP mahasiswa', 'tel') + (S.role == 'admin' ? sel('gedung', 'Gedung', so(G, o.gedung, x => x, x => x)) + sel('mentor', 'Mentor', so(D.mentors, o.mentor, m => m.id, m => m.nama)) : '');
-      else f += sel('gedung', 'Gedung', so(G, o.gedung, x => x, x => x)) + v('hp', 'No. HP', 'tel') + v('rek', 'Rekening BSI') + v('gaji', 'Honor per bulan', 'number') + '<div><label>Reset password (kosongkan jika tidak diubah)</label><input name="pw"></div>';
-      return `<div>${F('edit', `<h3>Ubah biodata: ${e(o.nama)}</h3><input type="hidden" name="t" value="${t}"><input type="hidden" name="id" value="${e(S.ed.id)}"><div class="row">${f}</div>`, 'Simpan perubahan')}<p><button type="button" class="y" onclick="S.ed=null;render()">Batal</button></p></div>`;
+      else f += (S.role == 'admin' ? sel('gedung', 'Gedung', so(G, o.gedung, x => x, x => x)) : '') + v('hp', 'No. HP', 'tel') + v('rek', 'Rekening BSI') + (S.role == 'admin' ? v('gaji', 'Honor per bulan', 'number') + '<div><label>Reset password (kosongkan jika tidak diubah)</label><input name="pw"></div>' : '');
+      return `<div>${F('edit', `<h3>Ubah biodata: ${e(o.nama)}</h3><div class="bio-head">${avImg(o)}<div><b>${e(o.nama)}</b><br><small class="muted">${e(o.npm || '-')} • ${e(o.gedung || '-')}</small></div></div><input type="hidden" name="t" value="${t}"><input type="hidden" name="id" value="${e(S.ed.id)}"><div class="row">${f}</div>`, 'Simpan perubahan')}<p><button type="button" class="y" onclick="S.ed=null;render()">Batal</button></p></div>`;
     }
     function me() { return S.role == 'mentor' ? D.mentors.find(m => m.id == S.u) : S.role == 'mhs' ? D.students.find(s => s.npm == S.u) : D.admin; }
 
     // ---------- LOGIN ----------
     function landing() {
       $('out').style.display = 'none';
-      $('root').innerHTML = `<div class="hero"><div><h1>Membina karakter, menyiapkan pemimpin.</h1><p class="muted">Portal terpadu mahasiswa penerima KIP-K, mentor, dan pengelola asrama Universitas Syiah Kuala: absensi, jadwal, pemanggilan, perizinan, dan penggajian dalam satu tempat.</p></div>
+      $('root').innerHTML = `<div class="hero"><div><h1>Membina karakter, menyiapkan pemimpin.</h1><p class="muted">Portal terpadu mahasiswa penerima KIP-K, mentor Unit Pembinaan Karakter Mahasiswa KIPK, UPT.Pendidikan Agama dan Pembinaan Karakter Universitas Syiah Kuala.</p></div>
 <form class="card login" onsubmit="return false" onkeydown="if(event.key=='Enter'){event.preventDefault();doLogin(this)}"><h3>Masuk</h3>${inp('u', 'Nama / Username', 'text', 'autocomplete="username"')}${inp('p', 'NPM / Password', 'password', 'autocomplete="current-password"')}<p><button type="button" onclick="doLogin(this.form)">Masuk</button></p></form></div>
 <div style="max-width:1000px;margin:auto;padding:0 1.5rem 2rem"><h3>Galeri Kegiatan</h3><div class="gal">${D.galeri.map(g => `<div><img src="${e(g.url)}" alt="${e(g.judul)}"><small>${e(g.judul)}</small></div>`).join('') || '<p class="muted">Belum ada foto kegiatan.</p>'}</div></div>`;
     }
@@ -429,7 +439,7 @@
       if (u == D.admin.u.toLowerCase() && p == D.admin.p) S = { role: 'admin', page: 'dash' };
       else {
         const m = D.mentors.find(m => ((m.username || m.nama).toLowerCase() == u && (m.password || '123') == p));
-        if (m) S = { role: 'mentor', u: m.id, page: 'mhs' };
+        if (m) S = { role: 'mentor', u: m.id, page: 'bio' };
         else {
           const s = D.students.find(s => s.nama.toLowerCase() == u && s.npm == p);
           if (s) S = { role: 'mhs', u: s.npm, page: 'bio' };
@@ -443,7 +453,7 @@
     // ---------- MENUS ----------
     const MENU = {
       mhs: [['bio', 'Biodata'], ['info', 'Informasi Program'], ['panggil', 'Pemanggilan & Pelanggaran'], ['absen', 'Rekap Absen'], ['jadwal', 'Piket & Kultum'], ['lapor', 'Pelaporan & Perizinan'], ['akun', 'Akun']],
-      mentor: [['mhs', 'Biodata Mahasiswa'], ['program', 'Upload Informasi Program'], ['jadwal', 'Kultum & Piket'], ['absen', 'Upload Absen'], ['gaji', 'Informasi Gaji'], ['lapor', 'Laporan Mahasiswa'], ['izin', 'Pengaduan & Perizinan'], ['akun', 'Ganti Username/Password']],
+      mentor: [['bio', 'Biodata Mentor'], ['mhs', 'Biodata Mahasiswa'], ['program', 'Upload Informasi Program'], ['jadwal', 'Kultum & Piket'], ['absen', 'Upload Absen'], ['gaji', 'Informasi Gaji'], ['lapor', 'Laporan Mahasiswa'], ['izin', 'Pengaduan & Perizinan'], ['akun', 'Ganti Username/Password']],
       admin: [['dash', 'Beranda'], ['mhs', 'Data Mahasiswa'], ['mentor', 'Mentor'], ['program', 'Informasi Website'], ['lapor', 'Laporan & Surat Pemanggilan'], ['absen', 'Rekap Absen'], ['gaji', 'Pencairan Gaji'], ['galeri', 'Galeri'], ['dok', 'Dokumen'], ['form', 'Formulir Online'], ['akun', 'Ganti Password']]
     };
     function render() {
@@ -517,7 +527,7 @@
     // ---------- PAGES ----------
     const P = {
       mhs: {
-        bio: () => { const s = me(); return `<div class="card">${[['Nama', s.nama], ['NPM', s.npm], ['Prodi', s.prodi], ['Gedung', s.gedung], ['Kamar', s.kamar], ['Jalur masuk', s.jalur], ['Jenis kelamin', s.jk], ['Mentor', mn(s.mentor)], ['No. HP orang tua', s.hpOrtu], ['No. HP mahasiswa', s.hp]].map(x => `<p><b>${x[0]}</b><br>${e(x[1] || '-')}</p>`).join('')}</div><p><button onclick="ed('student','${s.npm}')">Ubah biodata</button></p>`; },
+        bio: () => { const s = me(); return `<div class="card"><div class="bio-head">${avImg(s)}<div><h3 style="margin:0">${e(s.nama)}</h3><span class="tag y">${e(s.gedung || '-')}</span> <span class="tag">Kamar ${e(s.kamar || '-')}</span></div></div>${[['Nama', s.nama], ['NPM', s.npm], ['Prodi', s.prodi], ['Gedung', s.gedung], ['Kamar', s.kamar], ['Jalur masuk', s.jalur], ['Jenis kelamin', s.jk], ['Mentor', mn(s.mentor)], ['No. HP orang tua', s.hpOrtu], ['No. HP mahasiswa', s.hp]].map(x => `<p><b>${x[0]}</b><br>${e(x[1] || '-')}</p>`).join('')}</div><p><button onclick="ed('student','${s.npm}')">Ubah biodata</button></p>`; },
         info: () => progList(me().gedung) + '<h3>Formulir Online</h3>' + (D.form.map(f => `<div class="card">${e(f.judul)} <button class="s" onclick="isiForm(${f.id})">Isi</button></div>`).join('') || '<p class="muted">Tidak ada formulir.</p>') + '<h3>Dokumen</h3>' + (D.dok.map(d => `<p><a href="${e(d.url)}" target="_blank" rel="noopener">${e(d.judul)}</a></p>`).join('') || '<p class="muted">Tidak ada dokumen.</p>'),
         panggil: () => D.panggil.filter(p => p.npm == S.u).reverse().map(p => `<div class="card" style="border-left:5px solid #b91c1c"><span class="tag y">SURAT PEMANGGILAN</span> <small class="muted">${p.tgl}</small><h3>Perihal: ${e(p.judul)}</h3>${att(p.file)}</div>`).join('') || '<p class="muted">Tidak ada pemanggilan atau pelanggaran.</p>',
         absen: () => absC(D.absen.filter(a => a.mid == me().mentor && a.rows.some(r => r.npm == S.u)), S.u),
@@ -526,7 +536,8 @@
         akun: () => akun('mhs')
       },
       mentor: {
-        mhs: () => T(['Nama', 'NPM', 'Prodi', 'Gedung', 'Kamar', 'Jalur', 'HP orang tua', 'HP mahasiswa', ''], mys().map(s => [e(s.nama), s.npm, e(s.prodi), s.gedung, e(s.kamar), e(s.jalur), e(s.hpOrtu), e(s.hp), `<button class="s" onclick="ed('student','${s.npm}')">Ubah</button>`])),
+        bio: () => { const m = me(); return `<div class="card"><div class="bio-head">${avImg(m)}<div><h3 style="margin:0">${e(m.nama)}</h3><span class="tag y">Mentor ${e(m.gedung || '-')}</span> <span class="tag">${e(m.prodi || '-')}</span></div></div>${[['Nama', m.nama], ['NPM (Identitas)', m.npm], ['Username Login', m.username || m.nama], ['Prodi', m.prodi], ['Gedung Binaan', m.gedung], ['No. HP', m.hp], ['Rekening BSI', m.rek], ['Honor per Bulan', rp(m.gaji || 0)]].map(x => `<p><b>${x[0]}</b><br>${e(x[1] || '-')}</p>`).join('')}</div><p><button onclick="ed('mentor',${m.id})">Ubah biodata</button></p>`; },
+        mhs: () => T(['Foto', 'Nama', 'NPM', 'Prodi', 'Gedung', 'Kamar', 'Jalur', 'HP orang tua', 'HP mahasiswa', ''], mys().map(s => [avImg(s, 1), e(s.nama), s.npm, e(s.prodi), s.gedung, e(s.kamar), e(s.jalur), e(s.hpOrtu), e(s.hp), `<button class="s" onclick="ed('student','${s.npm}')">Ubah</button>`])),
         program: () => F('program', inp('judul', 'Judul') + PF() + ta('isi', 'Isi informasi') + `<input type="hidden" name="gedung" value="${mine().gedung}">`, 'Upload') + D.program.filter(p => p.by == S.u).map(p => `<div class="card"><span class="tag">${e(p.bulan || '')} - ${e(p.program || '')}</span> <b>${e(p.judul)}</b> ${del('program', p.id)}<br>${e(p.isi)}${att(p.file)}</div>`).join(''),
         jadwal: () => jdwForm(mine().gedung) + jdw(mine().gedung),
         absen: () => absF() + absC(D.absen.filter(a => a.mid == S.u)),
@@ -540,11 +551,11 @@
         mhs: () => {
           const q = (S.q || '').toLowerCase(), L = D.students.filter(s => (!S.g || s.gedung == S.g) && (!q || (s.nama + ' ' + s.npm + ' ' + s.prodi).toLowerCase().includes(q)));
           return `<div class="card"><div class="row"><div><label>Filter gedung</label><select onchange="S.g=this.value;render()"><option value="">Semua gedung</option>${G.map(g => `<option ${S.g == g ? 'selected' : ''}>${g}</option>`).join('')}</select></div><div><label>Cari nama, NPM, atau prodi</label><input value="${e(S.q || '')}" onchange="S.q=this.value;render()"></div></div><p class="muted">${L.length} mahasiswa${L.length > 200 ? ' (menampilkan 200 pertama, gunakan filter)' : ''}</p></div>`
-            + T(['Nama', 'NPM', 'Prodi', 'Gedung', 'Kamar', 'Mentor', 'HP', ''], L.slice(0, 200).map(s => [e(s.nama), s.npm, e(s.prodi), s.gedung, e(s.kamar), e(mn(s.mentor)), e(s.hp), `<button class="s" onclick="ed('student','${s.npm}')">Ubah</button> <button class="s r" onclick="rmS('${s.npm}')">Hapus</button>`]))
+            + T(['Foto', 'Nama', 'NPM', 'Prodi', 'Gedung', 'Kamar', 'Mentor', 'HP', ''], L.slice(0, 200).map(s => [avImg(s, 1), e(s.nama), s.npm, e(s.prodi), s.gedung, e(s.kamar), e(mn(s.mentor)), e(s.hp), `<button class="s" onclick="ed('student','${s.npm}')">Ubah</button> <button class="s r" onclick="rmS('${s.npm}')">Hapus</button>`]))
             + `<h3>Impor data mahasiswa</h3><div class="card"><p class="muted">Tempel tabel dari Excel (kolom: No, NPM, Nama, JK, Prodi, Jalur, Gedung, No. HP dan No. Kamar dalam urutan bebas, Mentor) atau pilih file CSV/TSV. Akun mentor dibuat otomatis dengan password awal 123.</p><input type="file" accept=".csv,.tsv,.txt" onchange="fl(this)"><label>Data</label><textarea id="imp" rows="6"></textarea><p><button type="button" onclick="impor()">Impor data</button> <button type="button" class="r" onclick="hapusContoh()">Hapus data contoh</button></p></div><h3>Tambah mahasiswa</h3>`
-            + F('mhsAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM')}${sel('gedung', 'Gedung', opt(G))}${sel('mentor', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${inp('prodi', 'Prodi')}${inp('hpOrtu', 'HP orang tua', 'tel')}${inp('hp', 'HP mahasiswa', 'tel')}</div>`);
+            + F('mhsAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM')}${sel('gedung', 'Gedung', opt(G))}${sel('mentor', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${inp('prodi', 'Prodi')}${inp('hpOrtu', 'HP orang tua', 'tel')}${inp('hp', 'HP mahasiswa', 'tel')}<div><label>Foto Profil (opsional)</label><input type="file" name="foto" accept="image/*"></div></div>`);
         },
-        mentor: () => T(['Nama', 'NPM', 'Username', 'Prodi', 'Gedung', 'No. HP', 'Rekening BSI', 'Honor', ''], D.mentors.map(m => [e(m.nama), e(m.npm || '-'), e(m.username || m.nama), e(m.prodi), m.gedung, e(m.hp), e(m.rek), rp(m.gaji), `<button class="s" onclick="ed('mentor',${m.id})">Ubah</button> <button class="s r" onclick="rmM(${m.id})">Hapus</button>`])) + '<h3>Tambah mentor</h3>' + F('mentorAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM (Identitas)')}${sel('gedung', 'Gedung', opt(G))}${inp('prodi', 'Prodi')}${inp('hp', 'No. HP', 'tel')}${inp('rek', 'No. rekening BSI')}${inp('gaji', 'Honor/bulan', 'number')}</div><p class="muted">Login awal mentor menggunakan <b>Nama</b> dan password default <b>123</b> (NPM disimpan sebagai identitas).</p>`),
+        mentor: () => T(['Foto', 'Nama', 'NPM', 'Username', 'Prodi', 'Gedung', 'No. HP', 'Rekening BSI', 'Honor', ''], D.mentors.map(m => [avImg(m, 1), e(m.nama), e(m.npm || '-'), e(m.username || m.nama), e(m.prodi), m.gedung, e(m.hp), e(m.rek), rp(m.gaji), `<button class="s" onclick="ed('mentor',${m.id})">Ubah</button> <button class="s r" onclick="rmM(${m.id})">Hapus</button>`])) + '<h3>Tambah mentor</h3>' + F('mentorAdd', `<div class="row">${inp('nama', 'Nama')}${inp('npm', 'NPM (Identitas)')}${sel('gedung', 'Gedung', opt(G))}${inp('prodi', 'Prodi')}${inp('hp', 'No. HP', 'tel')}${inp('rek', 'No. rekening BSI')}${inp('gaji', 'Honor/bulan', 'number')}<div><label>Foto Profil (opsional)</label><input type="file" name="foto" accept="image/*"></div></div><p class="muted">Login awal mentor menggunakan <b>Nama</b> dan password default <b>123</b> (NPM disimpan sebagai identitas).</p>`),
         program: () => F('program', inp('judul', 'Judul') + PF() + ta('isi', 'Isi') + sel('gedung', 'Tujuan', opt(['Semua', ...G])), 'Publikasikan') + D.program.map(p => `<div class="card"><span class="tag y">${e(p.gedung)}</span> <span class="tag">${e(p.bulan || '')} - ${e(p.program || '')}</span> <b>${e(p.judul)}</b> ${del('program', p.id)}<br>${e(p.isi)}${att(p.file)}</div>`).join(''),
         lapor: () => {
           const curB = S.lapB || '';
@@ -629,6 +640,7 @@
         const x = o.t == 'student' ? D.students.find(s => s.npm == o.id) : D.mentors.find(m => m.id == o.id);
         if (!x) return;
         ['nama', 'npm', 'prodi', 'kamar', 'hpOrtu', 'hp', 'rek'].forEach(k => { if (k in o) x[k] = o[k].trim().replace(/\s+/g, ' '); });
+        if (o.foto) x.foto = o.foto;
         if (S.role == 'admin') { if (o.gedung) x.gedung = o.gedung; if (o.mentor) x.mentor = +o.mentor; if ('gaji' in o) x.gaji = +o.gaji || 0; }
         if (o.t == 'mentor' && o.pw) { x.password = o.pw; x.username = x.username || x.nama.toLowerCase(); }
         S.ed = null;
