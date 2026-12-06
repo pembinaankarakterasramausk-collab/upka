@@ -723,6 +723,11 @@
     const $ = i => document.getElementById(i), nid = a => Math.max(0, ...a.map(x => x.id || 0)) + 1;
     const mn = id => (D.mentors.find(m => m.id == id) || {}).nama || '-', sn = n => (D.students.find(s => s.npm == n) || {}).nama || n;
     const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const calcHonor = brut => {
+      const b = Number(brut || 0);
+      const pajak = Math.round(b * 0.05);
+      return { bruto: b, pajak, bersih: b - pajak };
+    };
     const T = (h, r) => `<div class="tw"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.length ? r.map(x => `<tr>${x.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${h.length}" class="muted">Belum ada data.</td></tr>`}</table></div>`;
     const opt = (a, v = x => x, t = x => x) => a.map(x => `<option value="${e(v(x))}">${e(t(x))}</option>`).join('');
 
@@ -1380,6 +1385,7 @@
       const g = (D.gaji || []).find(x => x.id == gajiId);
       if (!g) return msg('Data honor tidak ditemukan.');
       const mentor = D.mentors.find(m => m.id == g.mentor) || { nama: '-', npm: '-', gedung: '-', rek: '-', hp: '-' };
+      const { bruto, pajak, bersih } = calcHonor(g.nominal);
       const win = window.open('', '_blank', 'width=850,height=720');
       if (!win) return msg('Izinkan pop-up browser untuk mengunduh invoice.');
 
@@ -1431,13 +1437,19 @@
     <tbody>
       <tr>
         <td style="text-align:center">1</td>
-        <td>Honorarium Pembinaan Karakter Mahasiswa KIP-K Asrama USK (Subuh, Maghrib, dan Isya)</td>
+        <td>Honorarium Pembinaan Karakter Mahasiswa KIP-K Asrama USK (Bruto)</td>
         <td>${e(g.bulan)}</td>
-        <td class="right"><strong>${e(rp(g.nominal))}</strong></td>
+        <td class="right">${e(rp(bruto))}</td>
       </tr>
       <tr>
-        <td colspan="3" class="right"><strong>TOTAL DITERIMA</strong></td>
-        <td class="right"><strong>${e(rp(g.nominal))}</strong></td>
+        <td style="text-align:center">2</td>
+        <td>Potongan Pajak Penghasilan (PPh Pasal 21 - 5%)</td>
+        <td>${e(g.bulan)}</td>
+        <td class="right">- ${e(rp(pajak))}</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="right"><strong>TOTAL DITERIMA BERSIH (NETTO)</strong></td>
+        <td class="right"><strong>${e(rp(bersih))}</strong></td>
       </tr>
     </tbody>
   </table>
@@ -2067,22 +2079,30 @@
       } else if (S.p === 'honor_saya' && isMentor) {
         const mCur = me();
         const myGaji = (D.gaji || []).filter(g => String(g.mentor) === String(mCur?.id));
-        const totalCair = myGaji.filter(g => g.status === 'Sudah Dicairkan').reduce((acc, x) => acc + Number(x.nominal || 0), 0);
+        const totalCairBersih = myGaji
+          .filter(g => g.status === 'Sudah Dicairkan')
+          .reduce((acc, x) => acc + calcHonor(x.nominal).bersih, 0);
+        const honorTetap = calcHonor(mCur?.gaji || 0);
         content = `<div class="anim-in"><h2>Rekap Honorarium Saya</h2>
           <div class="grid">
-            <div class="card stat"><small class="muted">Honor Tetap / Bulan</small><br><b style="font-size:1.5rem">${rp(mCur?.gaji || 0)}</b></div>
-            <div class="card stat"><small class="muted">Total Honor Dicairkan</small><br><b style="font-size:1.5rem">${rp(totalCair)}</b></div>
+            <div class="card stat"><small class="muted">Honor Tetap / Bulan (Bruto)</small><br><b style="font-size:1.5rem">${rp(honorTetap.bruto)}</b><br><small class="muted">Bersih: ${rp(honorTetap.bersih)} (PPh 5%)</small></div>
+            <div class="card stat"><small class="muted">Total Diterima Bersih</small><br><b style="font-size:1.5rem">${rp(totalCairBersih)}</b></div>
             <div class="card stat"><small class="muted">Rekening BSI Terdaftar</small><br><b style="font-size:1.25rem">${e(mCur?.rek || '-')}</b></div>
           </div>
           <div class="card">
-            <h3>Riwayat Pencairan Honor</h3>
-            ${T(['Tanggal', 'Periode Bulan', 'Nominal Honor', 'Status', 'Invoice'], myGaji.map(g => [
-              e(g.tgl),
-              `<b>${e(g.bulan)}</b>`,
-              `<b>${rp(g.nominal)}</b>`,
-              `<span class="tag ${g.status === 'Sudah Dicairkan' ? 'ok' : 'y'}">${e(g.status)}</span>`,
-              `<button type="button" class="s b" onclick="printInvoiceHonor(${g.id})">Download Invoice</button>`
-            ]))}
+            <h3>Riwayat Pencairan Honor (Potongan PPh 5%)</h3>
+            ${T(['Tanggal', 'Periode Bulan', 'Honor Bruto', 'Pajak (5%)', 'Terima Bersih', 'Status', 'Invoice'], myGaji.map(g => {
+              const h = calcHonor(g.nominal);
+              return [
+                e(g.tgl),
+                `<b>${e(g.bulan)}</b>`,
+                rp(h.bruto),
+                `<span class="muted">- ${rp(h.pajak)}</span>`,
+                `<b>${rp(h.bersih)}</b>`,
+                `<span class="tag ${g.status === 'Sudah Dicairkan' ? 'ok' : 'y'}">${e(g.status)}</span>`,
+                `<button type="button" class="s b" onclick="printInvoiceHonor(${g.id})">Download Invoice</button>`
+              ];
+            }))}
           </div>
         </div>`;
       } else if (S.p === 'izin') {
@@ -2102,18 +2122,26 @@
         const edG = (S.edType === 'gaji' && S.ed) ? D.gaji.find(x => x.id == S.ed) : null;
         content = `<div class="anim-in"><h2>Pencairan Honorarium Mentor</h2>
           ${edG
-            ? `${F('saveGaji', `<h3>Edit Pencairan Honor</h3><input type="hidden" name="id" value="${edG.id}"><div class="row">${sel('mentor', 'Mentor', so(D.mentors, edG.mentor, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', so(GAJI_BL_LIST, edG.bulan, x => x, x => x))}<div><label>Nominal (Rp)</label><input name="nominal" type="number" value="${edG.nominal}" required></div>${sel('status', 'Status', so(['Sudah Dicairkan', 'Proses Transfer'], edG.status, x => x, x => x))}</div>`, 'Simpan Perubahan')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal Edit</button></p>`
-            : F('saveGaji', `<h3>Catat Pencairan Honor</h3><div class="row">${sel('mentor', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', gajiBulanOpt)}${inp('nominal', 'Nominal (Rp)', 'number', 'value="1500000"')}${sel('status', 'Status', opt(['Sudah Dicairkan', 'Proses Transfer']))}</div>`)
+            ? `${F('saveGaji', `<h3>Edit Pencairan Honor (Otomatis Potong PPh 5%)</h3><input type="hidden" name="id" value="${edG.id}"><div class="row">${sel('mentor', 'Mentor', so(D.mentors, edG.mentor, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', so(GAJI_BL_LIST, edG.bulan, x => x, x => x))}<div><label>Nominal Bruto (Rp)</label><input name="nominal" type="number" value="${edG.nominal}" required></div>${sel('status', 'Status', so(['Sudah Dicairkan', 'Proses Transfer'], edG.status, x => x, x => x))}</div>`, 'Simpan Perubahan')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal Edit</button></p>`
+            : F('saveGaji', `<h3>Catat Pencairan Honor (Otomatis Potong PPh 5%)</h3><p class="muted" style="font-size:13.5px">Contoh: Input Bruto <b>Rp 300.000</b> &rarr; Potongan Pajak 5% <b>Rp 15.000</b> &rarr; Terima Bersih <b>Rp 285.000</b>.</p><div class="row">${sel('mentor', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', gajiBulanOpt)}${inp('nominal', 'Nominal Bruto (Rp)', 'number', 'value="300000"')}${sel('status', 'Status', opt(['Sudah Dicairkan', 'Proses Transfer']))}</div>`)
           }
-          ${T(['Tanggal', 'Mentor', 'Periode', 'Nominal', 'Status', 'Aksi'], D.gaji.map(g => [
-            e(g.tgl), e(mn(g.mentor)), e(g.bulan), rp(g.nominal),
-            `<span class="tag ok">${e(g.status)}</span>`,
-            `<div style="display:flex;gap:4px;flex-wrap:wrap">
-              <button type="button" class="s b" onclick="printInvoiceHonor(${g.id})">Download Invoice</button>
-              <button type="button" class="s y" onclick="editRecord('gaji',${g.id})">Edit</button>
-              <button type="button" class="s r" onclick="rmItem('gaji',${g.id})">Hapus</button>
-            </div>`
-          ]))}
+          ${T(['Tanggal', 'Mentor', 'Periode', 'Bruto', 'Pajak (5%)', 'Terima Bersih', 'Status', 'Aksi'], D.gaji.map(g => {
+            const h = calcHonor(g.nominal);
+            return [
+              e(g.tgl),
+              e(mn(g.mentor)),
+              e(g.bulan),
+              rp(h.bruto),
+              `<span class="muted">- ${rp(h.pajak)}</span>`,
+              `<b>${rp(h.bersih)}</b>`,
+              `<span class="tag ok">${e(g.status)}</span>`,
+              `<div style="display:flex;gap:4px;flex-wrap:wrap">
+                <button type="button" class="s b" onclick="printInvoiceHonor(${g.id})">Download Invoice</button>
+                <button type="button" class="s y" onclick="editRecord('gaji',${g.id})">Edit</button>
+                <button type="button" class="s r" onclick="rmItem('gaji',${g.id})">Hapus</button>
+              </div>`
+            ];
+          }))}
         </div>`;
       } else if (S.p === 'absen_saya' && isMhs) {
         const myNpm = me()?.npm;
