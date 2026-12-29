@@ -131,7 +131,7 @@
     // =========================================================
     // 1. KONFIGURASI EMAIL, LOGO, & SUPABASE
     // =========================================================
-    const SENDER_EMAIL = 'email-github-anda@gmail.com';
+    const SENDER_EMAIL = 'pembinaankarakterasramausk@gmail.com';
     const LOGO_URLS = {
       asrama: 'logo asrama usk.jpg',
       papk: 'logo upt papk usk.jpg',
@@ -587,7 +587,7 @@
       const sent = await sendRealVerificationEmail(email, nama, otp, 'Verifikasi Pendaftaran');
       pendingAuth = { type: 'register', role, nama, npm, email, password, otp };
       if (sent) {
-        showToast('OTP terkirim ke email Anda via FormSubmit!');
+        showToast('Kode OTP Anda telah dikirim ke email yang didaftarkan.');
       } else {
         showToast('Email tidak terkirim (cek konfigurasi SENDER_EMAIL).', 'info');
       }
