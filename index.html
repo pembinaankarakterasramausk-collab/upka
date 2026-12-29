@@ -1,2264 +1,1413 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>UPKM KIPK Asrama USK - Universitas Syiah Kuala</title>
-  <meta name="description" content="Portal resmi Unit Pembinaan Karakter Mahasiswa KIP-K, UPT. Pendidikan Agama dan Pembinaan Karakter Universitas Syiah Kuala.">
-  <meta name="keywords" content="UPKM KIPK, Asrama USK, Universitas Syiah Kuala, KIP-K USK, Pembinaan Karakter Mahasiswa">
-  <meta name="author" content="UPKM KIPK Asrama USK">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pembinaan KIP-K Asrama USK</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              usk: {
+                green: '#0ea5e9',       // Biru muda cerah
+                navy: '#0f294a',        // Biru tua tegas
+                gold: '#facc15',        // Kuning emas segar
+                goldHover: '#0284c7',   // Biru muda hover
+                dark: '#0f294a',        // Tombol aksi biru tua
+                bg: '#f0f9ff'           // Latar biru muda sangat lembut
+              }
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRCode.js untuk QR Code Persegi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- html2canvas untuk Download Kartu ke PNG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
-    :root {
-      --g: #14532d;
-      --g2: #166534;
-      --gl: #e3f6e8;
-      --y: #facc15;
-      --yd: #ca8a04;
-      --bg: #fbfcf6;
-      --t: #1c2a1f;
-      --m: #5f6f63;
-      --b: #e1e8da;
-      --sh: 0 8px 24px rgba(20, 83, 45, .09);
-      --pg: linear-gradient(160deg, #eef8e6, #fff8d6);
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #16231a;
-        --t: #ecf3ea;
-        --m: #a6b6a9;
-        --b: #2a4332;
-        --gl: #1b4a2c;
-        --sh: 0 8px 24px rgba(0, 0, 0, .35);
-        --pg: linear-gradient(160deg, #0f1a13, #1a2312);
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font: 15px/1.6 Nunito, "Segoe UI", system-ui, sans-serif;
-      background: var(--pg) fixed;
-      color: var(--t);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    h1, h2, h3, h4 { margin: 0 0 .55rem; line-height: 1.25; font-weight: 800; }
-    a { color: inherit; }
-
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(14px); }
+      from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes floatLogo {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
     }
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
+    @keyframes kenBurns {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
     }
-
-    .anim-in { animation: fadeSlideUp .38s cubic-bezier(.22, 1, .36, 1) both; }
-
-    /* Header & Navigasi Titik Tiga */
-    .top {
-      background: linear-gradient(110deg, #14532d, #2c8a45);
-      color: #fff;
-      padding: .85rem 1.4rem;
-      display: flex;
-      align-items: center;
-      gap: .85rem;
-      border-radius: 0 0 26px 26px;
-      box-shadow: 0 6px 18px rgba(20, 83, 45, .25);
-      position: sticky;
-      top: 0;
-      z-index: 15;
+    .animate-kenburns {
+      animation: kenBurns 18s ease-in-out infinite;
     }
-    .logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fef08a, var(--y));
-      color: var(--g);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, .18), 0 0 0 4px rgba(250, 204, 21, .35);
-      flex-shrink: 0;
-      overflow: hidden;
-      cursor: pointer;
-      animation: floatLogo 3.6s ease-in-out infinite;
+    .hero-animated-bg {
+      background: linear-gradient(135deg, #0f294a 0%, #0284c7 55%, #38bdf8 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 8s ease infinite;
     }
-    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand { cursor: pointer; }
-    .brand b { display: block; font-size: 1.02rem; }
-    .brand small { opacity: .88; display: block; }
-    .top-right { margin-left: auto; display: flex; align-items: center; gap: .6rem; position: relative; }
-
-    /* Tombol Titik Tiga */
-    .dots-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, .16);
-      color: #fff;
-      border: 1.5px solid rgba(250, 204, 21, .55);
-      display: grid;
-      place-items: center;
-      padding: 0;
-      cursor: pointer;
-      font-size: 20px;
-      line-height: 1;
-      transition: background .15s, transform .15s;
+    .animate-fade-up { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .card-interactive {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
     }
-    .dots-btn:hover { background: var(--y); color: #1c1a05; transform: scale(1.05); }
-    .dots-menu {
-      position: absolute;
-      right: 0;
-      top: 52px;
-      width: 225px;
-      background: var(--bg);
-      color: var(--t);
-      border: 1.5px solid var(--b);
-      border-top: 5px solid var(--y);
-      border-radius: 18px;
-      padding: .45rem;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, .25);
-      display: none;
-      z-index: 30;
-      animation: fadeSlideUp .2s ease both;
+    .card-interactive:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -14px rgba(47, 91, 234, 0.16);
     }
-    .dots-menu.open { display: block; }
-    .dots-menu a {
-      display: flex;
-      align-items: center;
-      gap: .6rem;
-      padding: .6rem .85rem;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background .15s, padding-left .15s;
+    .btn-formal { transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn-formal:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(47, 91, 234, 0.32); }
+    .btn-formal:active { transform: translateY(0) scale(0.98); }
+    .bg-texture {
+      background-color: #f8fbff;
+      background-image:
+        radial-gradient(rgba(15, 41, 74, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
     }
-    .dots-menu a:hover { background: var(--gl); padding-left: 1.05rem; }
-    .dots-menu a.on { background: var(--y); color: #1c1a05; }
-    .dots-sep { height: 1px; background: var(--b); margin: .35rem .5rem; }
-
-    /* Running Text */
-    .ticker-wrap { max-width: 1200px; width: 100%; margin: .65rem auto 0; padding: 0 1.2rem; }
-    .ticker {
-      background: var(--bg);
-      border: 1px solid var(--b);
-      border-left: 5px solid var(--y);
-      border-radius: 999px;
-      padding: .38rem .9rem;
-      display: flex;
-      align-items: center;
-      gap: .65rem;
-      overflow: hidden;
-      box-shadow: var(--sh);
-    }
-    .ticker-tag {
-      background: var(--g2);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: .15rem .65rem;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .ticker-track { overflow: hidden; white-space: nowrap; flex: 1; }
-    .ticker-move {
-      display: inline-block;
-      white-space: nowrap;
-      padding-left: 100%;
-      animation: marqueeScroll 30s linear infinite;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--g2);
-    }
-    @media (prefers-color-scheme: dark) { .ticker-move { color: var(--y); } }
-    .ticker:hover .ticker-move { animation-play-state: paused; }
-
-    /* Layout Publik & Dashboard */
-    .wrap { max-width: 1200px; width: 100%; margin: 0 auto; padding: 1.2rem; flex: 1; }
-    .hero-banner {
-      background: linear-gradient(125deg, #14532d 0%, #1e6b3b 65%, #2f8548 100%);
-      color: #fff;
-      border-radius: 26px;
-      padding: 2.2rem 2rem;
-      margin-bottom: 1.3rem;
-      box-shadow: var(--sh);
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 1.5rem;
-      align-items: center;
-      border-bottom: 6px solid var(--y);
-    }
-    .hero-banner h1 { font-size: 2.05rem; color: #fff; }
-    .hero-banner p { opacity: .92; margin: .4rem 0 1.1rem; }
-    .hero-box {
-      background: rgba(255, 255, 255, .11);
-      border: 1px solid rgba(255, 255, 255, .22);
-      border-radius: 20px;
-      padding: 1.1rem;
-      backdrop-filter: blur(4px);
-    }
-
-    .card {
-      background: var(--bg);
-      border: 1px solid var(--b);
-      border-radius: 20px;
-      padding: 1.15rem 1.25rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--sh);
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-    .card:hover { box-shadow: 0 12px 28px rgba(20, 83, 45, .13); }
-    .login-card { max-width: 440px; margin: 1.5rem auto; border-top: 6px solid var(--y); }
-
-    label { display: block; font-weight: 700; margin: .6rem 0 .25rem; font-size: 13px; }
-    input, select, textarea {
-      width: 100%;
-      padding: .58rem .82rem;
-      border: 1.5px solid var(--b);
-      border-radius: 14px;
-      background: var(--bg);
-      color: var(--t);
-      font: inherit;
-      transition: border-color .15s, box-shadow .15s;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 0;
-      border-color: var(--yd);
-      box-shadow: 0 0 0 4px rgba(250, 204, 21, .3);
-    }
-    button, .btn {
-      background: var(--g2);
-      color: #fff;
-      border: 0;
-      padding: .55rem 1.15rem;
-      border-radius: 999px;
-      cursor: pointer;
-      font: inherit;
-      font-weight: 700;
-      transition: transform .15s, box-shadow .15s, background .15s;
-    }
-    button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(20, 83, 45, .25); }
-    button.y { background: var(--y); color: #1c1a05; }
-    button.r { background: #c2410c; }
-    button.b { background: #1d4ed8; }
-    button.s { padding: .24rem .74rem; font-size: 12px; }
-
-    /* Panel Dashboard Internal */
-    .app { display: flex; gap: 1.2rem; padding: 1.2rem; align-items: flex-start; max-width: 1260px; width: 100%; margin: auto; flex: 1; }
-    .side {
-      width: 245px;
-      flex: none;
-      background: linear-gradient(170deg, #14532d, #1f7a3d);
-      padding: .85rem;
-      border-radius: 24px;
-      box-shadow: var(--sh);
-      position: sticky;
-      top: 5rem;
-    }
-    .side a {
-      display: block;
-      color: #e8f5e9;
-      padding: .58rem .92rem;
-      border-radius: 999px;
-      text-decoration: none;
-      cursor: pointer;
-      margin-bottom: 3px;
-      font-size: 14px;
-      transition: background .15s, padding .15s, transform .15s;
-    }
-    .side a:hover { background: rgba(255, 255, 255, .14); padding-left: 1.2rem; }
-    .side a.on { background: var(--y); color: #1c1a05; font-weight: 800; transform: translateX(3px); }
-    .main { flex: 1; min-width: 0; }
-    .main h2 { color: var(--g2); font-size: 1.48rem; }
-    @media (prefers-color-scheme: dark) { .main h2 { color: var(--y); } }
-    .greet {
-      background: linear-gradient(100deg, var(--y), #c9e265);
-      color: #1c2a0a;
-      padding: .68rem 1.15rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-      display: inline-block;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(250, 204, 21, .28);
-    }
-
-    .tw { overflow-x: auto; border-radius: 16px; border: 1px solid var(--b); }
-    table { width: 100%; border-collapse: collapse; background: var(--bg); }
-    th, td { padding: .55rem .75rem; border-bottom: 1px solid var(--b); text-align: left; vertical-align: top; }
-    th { background: var(--gl); font-size: 13px; }
-    tr:hover td { background: rgba(250, 204, 21, .08); }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
-    .stat { background: linear-gradient(150deg, var(--bg), var(--gl)); }
-    .stat b { font-size: 1.95rem; color: var(--g2); }
-    @media (prefers-color-scheme: dark) { .stat b { color: var(--y); } }
-
-    .tag { display: inline-block; padding: .14rem .68rem; border-radius: 99px; background: var(--gl); font-size: 12px; font-weight: 700; }
-    .tag.y { background: var(--y); color: #1c1a05; }
-    .tag.ok { background: #dcfce7; color: #166534; }
-    .tag.iz { background: #fef9c3; color: #854d0e; }
-    .tag.sk { background: #dbeafe; color: #1e40af; }
-    .tag.al { background: #fee2e2; color: #991b1b; }
-
-    /* Timeline Kegiatan */
-    .timeline { position: relative; padding-left: 1.4rem; border-left: 3px solid var(--y); margin-left: .4rem; }
-    .tl-item { position: relative; margin-bottom: 1rem; padding-bottom: .4rem; }
-    .tl-item::before {
-      content: "";
-      position: absolute;
-      left: -1.78rem;
-      top: .35rem;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--g2);
-      border: 3px solid var(--y);
-    }
-
-    /* Galeri Foto */
-    .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
-    .gal-card {
-      background: var(--bg);
-      border: 1px solid var(--b);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: var(--sh);
-      display: flex;
-      flex-direction: column;
-      transition: transform .22s ease, box-shadow .22s ease;
-    }
-    .gal-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(20, 83, 45, .16); }
-    .gal-card img { width: 100%; height: 180px; object-fit: cover; display: block; cursor: pointer; background: var(--gl); }
-    .gal-body { padding: .85rem 1rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-
-    .av { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--y); background: var(--gl); display: block; }
-    .av-sm { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--y); background: var(--gl); vertical-align: middle; }
-    .bio-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; padding-bottom: .9rem; border-bottom: 1px solid var(--b); }
-    .muted { color: var(--m); }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; }
-
-    /* Footer Sekretariat */
-    footer.site-foot {
-      background: #14532d;
-      color: #e8f5e9;
-      text-align: center;
-      padding: 1.1rem 1rem;
-      margin-top: 2rem;
-      border-top: 4px solid var(--y);
-      font-size: 13.5px;
-    }
-
-    /* Modal */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 26, 19, .65);
-      backdrop-filter: blur(4px);
-      display: grid;
-      place-items: center;
-      z-index: 40;
-      padding: 1rem;
-    }
-    .modal-box {
-      background: var(--bg);
-      border: 1px solid var(--b);
-      border-top: 6px solid var(--y);
-      border-radius: 22px;
-      padding: 1.3rem;
-      max-width: 540px;
-      width: 100%;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, .35);
-      animation: fadeSlideUp .25s ease both;
-    }
-
-    @media (max-width: 820px) {
-      .hero-banner { grid-template-columns: 1fr; padding: 1.5rem 1.2rem; }
-      .app { flex-direction: column; }
-      .side { width: 100%; position: static; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; animation: none !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
     }
   </style>
 </head>
-<body onclick="if(!event.target.closest('.top-right'))closeDots()">
-  <!-- Header Utama -->
-  <div class="top">
-    <div class="logo" aria-label="Logo UPKM KIPK" onclick="navPub('beranda')">
-      <img src="logo.asrama.jpg" alt="Logo Asrama USK" onerror="this.onerror=null;this.src='https://placehold.co/96x96/facc15/14532d?text=USK'">
-    </div>
-    <div class="brand" onclick="navPub('beranda')">
-      <b>Unit Pembinaan Karakter Mahasiswa KIPK</b>
-      <small>UPT. Pendidikan Agama dan Pembinaan Karakter • Universitas Syiah Kuala</small>
-    </div>
-    <div class="top-right">
-      <button class="y s" id="portalBtn" style="display:none" onclick="S.pub='portal';render()">Ruang Kerja</button>
-      <button class="r s" id="out" style="display:none" onclick="logout()">Keluar</button>
-      <button type="button" class="dots-btn" aria-label="Menu Utama" title="Menu Navigasi" onclick="toggleDots(event)">&#8942;</button>
-      <div class="dots-menu" id="dotsMenu">
-        <a class="${S?.pub==='beranda'?'on':''}" onclick="navPub('beranda')">Dashboard</a>
-        <a onclick="navPub('berita')">Berita & Informasi</a>
-        <a onclick="navPub('galeri')">Galeri Kegiatan</a>
-        <a onclick="navPub('berkas')">Berkas & Dokumen</a>
-        <div class="dots-sep"></div>
-        <a id="menuLoginLink" onclick="navPub('login')">Login Portal</a>
-      </div>
-    </div>
-  </div>
+<body class="bg-texture text-[#0f294a] min-h-screen flex flex-col">
 
-  <!-- Running Text -->
-  <div class="ticker-wrap">
-    <div class="ticker">
-      <span class="ticker-tag">INFO TERKINI</span>
-      <div class="ticker-track">
-        <div class="ticker-move" id="tickerText">
-          Selamat datang di Portal Resmi UPKM KIP-K Asrama Universitas Syiah Kuala • Sekretariat: Jln. Syech Abdurrauf, Gelanggang Mahasiswa USK Lt.2 • Pembinaan Subuh, Maghrib, dan Isya membentuk karakter pemimpin berintegritas.
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 space-y-2 no-print"></div>
+
+  <!-- HEADER / NAVBAR -->
+  <header class="bg-white text-[#0f294a] shadow-sm border-b-4 border-sky-400 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- 3 LOGO GITHUB: Gunakan file lokal / raw GitHub Anda -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <img id="hdr-logo-1" src="logo asrama usk.jpg" onerror="this.src='https://placehold.co/40x40/0284c7/ffffff?text=ASR'" alt="Logo UPT Asrama" class="w-9 h-9 rounded-xl object-cover border border-sky-200 bg-white shadow-sm" title="UPT Asrama USK" />
+          <img id="hdr-logo-2" src="logo upt papk usk.jpg" onerror="this.src='https://placehold.co/40x40/0f294a/ffffff?text=PAPK'" alt="Logo UPT PAPK" class="w-9 h-9 rounded-xl object-cover border border-sky-200 bg-white shadow-sm" title="UPT PAPK USK" />
+          <img id="hdr-logo-3" src="logo upkm usk.jpg" onerror="this.src='https://placehold.co/40x40/38bdf8/0f294a?text=KIPK'" alt="Logo UPKM KIP-K" class="w-9 h-9 rounded-xl object-cover border border-sky-200 bg-white shadow-sm" title="UPKM KIP-K USK" />
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold text-[#0f294a] leading-tight truncate">Portal KIP-K Asrama USK</h1>
+          <p class="text-[11px] text-sky-600 font-medium truncate">Unit Pembinaan Karakter Mahasiswa</p>
         </div>
       </div>
+      <div id="header-actions" class="flex items-center gap-2 shrink-0"></div>
     </div>
-  </div>
+  </header>
 
-  <!-- Notifikasi Toast -->
-  <div id="msg" role="status" style="display:none;position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:45;background:#1c1a05;color:#facc15;padding:.6rem 1.1rem;border-radius:12px;border:2px solid #facc15;max-width:90%;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3)"></div>
+  <!-- MAIN APP CONTAINER -->
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
 
-  <!-- Modal Dinamis -->
-  <div id="modal"></div>
-
-  <!-- Kontainer Utama -->
-  <div id="root" style="flex:1;display:flex;flex-direction:column"></div>
-
-  <!-- Footer Resmi -->
-  <footer class="site-foot">
-    <b>Unit Pembinaan Karakter Mahasiswa KIP-K (UPKM KIP-K)</b><br>
-    UPT. Pendidikan Agama dan Pembinaan Karakter • Universitas Syiah Kuala<br>
-    Sekretariat: Jln. Syech Abdurrauf, Gelanggang Mahasiswa USK Lt.2, Darussalam, Banda Aceh
+  <!-- FOOTER -->
+  <footer class="bg-[#0f294a] border-t-2 border-sky-400 py-4 text-center text-xs text-sky-100 no-print">
+    &copy; 2026 UPKM KIP-K &amp; UPT Asrama Universitas Syiah Kuala. Hak cipta dilindungi.
   </footer>
 
+  <!-- MODAL CONTAINER -->
+  <div id="modal-root" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+    <div id="modal-box" class="bg-white rounded-[2rem] shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 animate-fade-up"></div>
+  </div>
+
   <script>
-    var K = 'kipk_usk_v4';
-    var SK = 'kipk_usk_session_v1';
-    var G = ['Kopma B', 'Kopma C', 'Kopma E', 'Arun A', 'Arun B', 'Kompas A', 'Kompas B', 'Rusunawa A', 'Rusunawa B', 'Kemenpera'];
-    var BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    var D = null;
-    var S = { pub: 'beranda', role: null, u: null, p: null, ed: null, edType: null, fGedung: '', fCari: '', fAbsTgl: '', fAbsGd: '', fAbsBl: '' };
-    var DB = null, FS = null, IS_SYNCING_UP = false, PENDING_SYNC = false, hasModal = false;
-    var SYNC_MODE = 'multi', SINGLE_DOC_REF = null;
-    var LAST_DATA_SNAP = {}, LAST_ITEM_SNAP = {};
-    var CSV_CACHE = null;
+    // =========================================================
+    // 1. KONFIGURASI EMAIL (FormSubmit) & 3 LOGO GITHUB
+    // =========================================================
+    // Ganti dengan alamat email Anda (misalnya email yang terhubung ke GitHub)
+    const SENDER_EMAIL = 'email-github-anda@gmail.com';
 
-    var ITEM_COLS = ['students', 'mentors', 'program', 'panggil', 'absen', 'galeri'];
-    var DATA_DOCS = ['jadwal', 'laporan', 'izin', 'gaji', 'dok', 'form', 'rekap_absen'];
-    const safeId = v => String(v ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-    const itemKey = (col, item) => col === 'students' ? `student_${safeId(item.npm)}` : `${col}_${safeId(item.id)}`;
+    // Ganti dengan tautan raw GitHub Anda untuk 3 logo (akan tampil di Header, Kartu Asrama, & Kartu Izin)
+    const LOGO_URLS = {
+      asrama: 'logo asrama usk.jpg',
+      papk: 'logo upt papk usk.jpg',
+      upkm: 'logo upkm usk.jpg'
+    };
 
-    function seed() {
-      const m = [
-        { id: 1, nama: 'Ibnu', npm: '2105101001', username: 'ibnu', password: '123', prodi: 'Teknik Informatika', gedung: 'Kopma B', hp: '081200000001', rek: '7123456789', gaji: 1500000 },
-        { id: 2, nama: 'Siti Aisyah', npm: '2105101002', username: 'siti aisyah', password: '123', prodi: 'Pendidikan Biologi', gedung: 'Arun A', hp: '081200000002', rek: '7123456790', gaji: 1500000 }
-      ];
-      const s = [
-        ['Farid', 'farid23', 'Kopma B', 1, 'Teknik Informatika'],
-        ['Nurul Huda', '2205101012', 'Kopma B', 1, 'Akuntansi'],
-        ['Cut Maulida', '2205101013', 'Arun A', 2, 'Kedokteran Hewan'],
-        ['Teuku Rizki', '2205101014', 'Arun A', 2, 'Teknik Sipil']
-      ].map(a => ({
-        nama: a[0], npm: a[1], gedung: a[2], mentor: a[3], prodi: a[4],
-        alamat: 'Asrama Mahasiswa USK, Darussalam', namaAyah: '-', namaIbu: '-', hpOrtu: '081300000000', hp: '081400000000'
-      }));
-      m.concat(s).forEach(x => x.demo = 1);
+    // Nama file foto latar belakang hero Anda
+    const HERO_BG_URL = 'foto asrama.jpg';
+
+    const GEDUNG_LIST = [
+      'Kopma B', 'Kopma C', 'Kopma D', 'Kopma E',
+      'Rusunawa A', 'Rusunawa B',
+      'Kompas A', 'Kompas B',
+      'Kemenpera',
+      'Arun A', 'Arun B'
+    ];
+
+    const STORE_KEY = 'usk_kipk_portal_v3';
+
+    function defaultDB() {
       return {
-        admin: { u: 'alwi', p: 'alwik', nama: 'Alwi Syukron Abdillah' },
-        mentors: m,
-        students: s,
-        program: [
-          { id: 1, judul: 'Pembinaan Karakter & Tahsin Al-Qur’an Rutin', isi: 'Pembinaan karakter mahasiswa penerima KIP-K dilaksanakan rutin pada waktu Subuh, Maghrib, dan Isya di masing-masing gedung asrama USK.', gedung: 'Semua', bulan: 'Agustus 2026', program: 'Subuh', tgl: '2026-08-01' },
-          { id: 2, judul: 'Orientasi & Penempatan Kamar Mahasiswa KIP-K', isi: 'Seluruh mahasiswa penerima KIP-K wajib melapor kepada mentor gedung masing-masing serta melengkapi biodata pada portal.', gedung: 'Semua', bulan: 'Agustus 2026', program: 'Maghrib', tgl: '2026-08-05' }
+        users: [
+          {
+            id: 'admin-1',
+            role: 'admin',
+            nama: 'Alwi Syukron',
+            username: 'alwi',
+            npm: 'ADMIN-USK',
+            email: 'alwi@usk.ac.id',
+            password: 'alwisyukron',
+            verified: true,
+            prodi: 'Pengelola UPKM',
+            gedung: 'Semua Gedung',
+            kamar: '-',
+            alamat: 'Banda Aceh',
+            namaAyah: '-',
+            namaIbu: '-',
+            kontakAyah: '-',
+            kontakIbu: '-',
+            foto: '',
+            rekeningBSI: '-',
+            instagram: '@upkmkipk_usk',
+            sertifikatTerbit: false
+          }
         ],
-        jadwal: [
-          { id: 1, waktu: 'Agustus 2026', judul: 'Penyambutan & Pembagian Kelompok Mentoring', ket: 'Penempatan mahasiswa binaan ke masing-masing mentor gedung.' },
-          { id: 2, waktu: 'September – Desember 2026', judul: 'Pembinaan Karakter Semester Ganjil', ket: 'Kajian adab, tahsin Al-Qur’an, shalat berjamaah Subuh, Maghrib, dan Isya.' },
-          { id: 3, waktu: 'Januari – Agustus 2027', judul: 'Penguatan Kepemimpinan & Evaluasi Tahunan', ket: 'Pelatihan kepemimpinan mahasiswa, evaluasi bulanan, dan pelaporan akhir.' }
-        ],
-        dok: [
-          { id: 1, judul: 'Panduan Tata Tertib Asrama & Pembinaan KIP-K USK', kategori: 'Pedoman', ket: 'Aturan wajib penghuni asrama dan ketentuan kehadiran pembinaan.', tgl: '2026-08-01', file: null }
-        ],
-        panggil: [],
-        absen: [],
-        rekap_absen: [],
-        laporan: [],
-        izin: [],
-        gaji: [],
-        galeri: [],
-        form: []
+        perizinan: [],   // { id, userId, role, nama, npm, gedung, tglIzin, tglKembali, keperluan, buktiNama, buktiUrl, status, returned, returnedAt, createdAt }
+        program: [],     // { id, mentorId, mentorNama, mahasiswaId, mahasiswaNama, npm, gedung, bulan, tipe: 'Kehadiran'|'Permasalahan', keterangan, createdAt }
+        gaji: [],        // { id, mentorId, mentorNama, npm, rekeningBSI, bulan, nominalBruto: 500000, pph: 25000, nominalBersih: 475000, status: 'Cair', createdAt }
+        informasi: [
+          {
+            id: 'info-1',
+            judul: 'Selamat Datang di Portal Pembinaan KIP-K Asrama USK',
+            isi: 'Seluruh mahasiswa penerima KIP-K wajib melengkapi biodata, mengunduh Kartu Keanggotaan Asrama USK, serta mengajukan perizinan secara daring melalui portal ini.',
+            tipe: 'Pengumuman',
+            targetUserId: null,
+            createdAt: new Date().toLocaleDateString('id-ID')
+          }
+        ]
       };
     }
 
-    function today() { return new Date().toISOString().slice(0, 10); }
+    let db = loadDB();
+    let currentUser = null;
+    let activeTab = 'dashboard';
+    let pendingAuth = null; // Menyimpan data registrasi/reset OTP sementara
 
-    function normalizeData(raw) {
-      const df = seed();
-      const merged = { ...df, ...(raw || {}) };
-      if (!merged.admin || !merged.admin.u || !merged.admin.p) merged.admin = df.admin;
-      ['mentors', 'students', 'program', 'panggil', 'absen', 'rekap_absen', 'jadwal', 'laporan', 'izin', 'gaji', 'galeri', 'dok', 'form'].forEach(k => {
-        if (!Array.isArray(merged[k])) merged[k] = df[k];
-      });
-      merged.absen = merged.absen.filter(a => a && Array.isArray(a.rows));
-      merged.mentors = merged.mentors.filter(m => m && /[a-z]/i.test(m.nama));
-      merged.mentors.forEach(m => {
-        if (!m.password) m.password = '123';
-        if (!m.username) m.username = m.nama.toLowerCase();
-      });
-      const ok = new Set(merged.mentors.map(m => m.id));
-      merged.students.forEach(x => {
-        if (!ok.has(x.mentor)) x.mentor = null;
-        if (x.alamat === undefined) x.alamat = '';
-        if (x.namaAyah === undefined) x.namaAyah = '';
-        if (x.namaIbu === undefined) x.namaIbu = '';
-      });
-      return merged;
-    }
-
-    function load() {
-      let parsed = null;
-      try { parsed = JSON.parse(localStorage.getItem(K)); } catch (x) {}
-      D = normalizeData(parsed);
+    function loadDB() {
       try {
-        const savedS = JSON.parse(sessionStorage.getItem(SK));
-        if (savedS && savedS.role) S = { ...S, ...savedS, pub: 'portal', ed: null, edType: null };
-      } catch (x) {}
-    }
-
-    function persist() {
-      try { localStorage.setItem(K, JSON.stringify(D)); } catch (x) {}
-      try {
-        sessionStorage.setItem(SK, JSON.stringify({ role: S.role, u: S.u, p: S.p }));
-      } catch (x) {}
-    }
-
-    function updateTicker() {
-      const el = $('tickerText');
-      if (!el || !D) return;
-      const latestProg = (D.program || []).slice(0, 3).map(p => `[${p.program}] ${p.judul}: ${p.isi}`).join('  ★  ');
-      el.textContent = (latestProg ? latestProg + '  ★  ' : '') +
-        `Sekretariat: Jln. Syech Abdurrauf, Gelanggang Mahasiswa USK Lt.2 • Total Mahasiswa Binaan: ${D.students.length} • Total Mentor: ${D.mentors.length}.`;
-    }
-
-    function toggleDots(ev) {
-      ev.stopPropagation();
-      $('dotsMenu').classList.toggle('open');
-    }
-    function closeDots() {
-      const m = $('dotsMenu');
-      if (m) m.classList.remove('open');
-    }
-    function navPub(page) {
-      closeDots();
-      S.pub = page;
-      S.ed = null;
-      S.edType = null;
-      render();
-      window.scrollTo(0, 0);
-    }
-
-    function recordSyncedState(state) {
-      const dSnap = {};
-      DATA_DOCS.forEach(col => { dSnap[col] = JSON.stringify({ items: state[col] || [] }); });
-      dSnap.admin = JSON.stringify(state.admin || {});
-      LAST_DATA_SNAP = dSnap;
-
-      const iSnap = {};
-      ITEM_COLS.forEach(col => {
-        (state[col] || []).forEach(item => {
-          const id = itemKey(col, item);
-          if (id) iSnap[id] = JSON.stringify({ _col: col, ...item });
-        });
-      });
-      LAST_ITEM_SNAP = iSnap;
-    }
-
-    function buildFromSnapshots(dSnap, iSnap) {
-      const next = seed();
-      DATA_DOCS.forEach(col => { next[col] = []; });
-      ITEM_COLS.forEach(col => { next[col] = []; });
-
-      dSnap.forEach(docSnap => {
-        const val = docSnap.data();
-        if (docSnap.id === 'admin' && val && val.u) {
-          next.admin = { u: val.u, p: val.p, nama: val.nama };
-        } else if (DATA_DOCS.includes(docSnap.id) && val && Array.isArray(val.items)) {
-          next[docSnap.id] = val.items;
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return defaultDB();
+        const parsed = JSON.parse(raw);
+        if (!parsed.users || !parsed.users.some(u => u.role === 'admin')) {
+          return defaultDB();
         }
-      });
-
-      iSnap.forEach(docSnap => {
-        const val = docSnap.data();
-        if (!val || !val._col || !ITEM_COLS.includes(val._col)) return;
-        const copy = { ...val };
-        delete copy._col;
-        next[val._col].push(copy);
-      });
-
-      const norm = normalizeData(next);
-      if (CSV_CACHE) mergeCsvRecordsInto(norm, CSV_CACHE);
-      recordSyncedState(norm);
-      return norm;
-    }
-
-    async function resolveFallbackDocRef() {
-      if (!DB || !FS) return null;
-      const candidates = [
-        FS.doc(DB, 'upka', 'master_data_2026_2027'),
-        FS.doc(DB, 'artifacts', 'upka-1a010', 'public', 'data', 'master_data_2026_2027')
-      ];
-      for (const ref of candidates) {
-        try { await FS.getDoc(ref); return ref; } catch (e) {}
+        return parsed;
+      } catch (e) {
+        return defaultDB();
       }
-      return null;
     }
 
-    async function sv(forceAll = false, notifySuccess = false) {
-      persist();
-      updateTicker();
-      if (!DB || !FS) {
-        PENDING_SYNC = true;
+    function saveDB() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    }
+
+    // Kirim email OTP verifikasi via FormSubmit (tanpa perlu API key)
+    async function sendRealVerificationEmail(toEmail, toName, otpCode, purpose = 'Verifikasi Akun') {
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: `${purpose} - Portal KIP-K Asrama USK`,
+            _captcha: 'false',
+            Pengirim: `Admin UPKM KIP-K USK (${SENDER_EMAIL})`,
+            Penerima: toName,
+            Email: toEmail,
+            Kode_OTP: otpCode,
+            Pesan: `Halo ${toName}, kode OTP ${purpose} Anda adalah: ${otpCode}`
+          })
+        });
+        return res.ok;
+      } catch (err) {
+        console.warn('Gagal mengirim email via FormSubmit:', err);
         return false;
       }
-      IS_SYNCING_UP = true;
-      try {
-        const cleanState = JSON.parse(JSON.stringify(D));
-        if (SYNC_MODE === 'single' && SINGLE_DOC_REF) {
-          await FS.setDoc(SINGLE_DOC_REF, cleanState, { merge: true });
-          if (notifySuccess) msg('Data berhasil disinkronkan.');
-          return true;
-        }
-        const ops = [];
-        const adminJson = JSON.stringify(cleanState.admin);
-        if (forceAll || LAST_DATA_SNAP.admin !== adminJson) {
-          ops.push({ type: 'set', ref: FS.doc(DB, 'upka_data', 'admin'), data: cleanState.admin });
-        }
-        DATA_DOCS.forEach(col => {
-          const payload = { items: cleanState[col] || [] };
-          const json = JSON.stringify(payload);
-          if (forceAll || LAST_DATA_SNAP[col] !== json) {
-            ops.push({ type: 'set', ref: FS.doc(DB, 'upka_data', col), data: payload });
-          }
+    }
+
+    // =========================================================
+    // 2. HELPER UI (TOAST, MODAL, QR CODE, DOWNLOAD PNG)
+    // =========================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-[#2f5bea] text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 animate-fade-up max-w-sm`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4000);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      document.getElementById('modal-box').innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function renderQR(elementId, text, size = 84) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(el, {
+          text: String(text),
+          width: size,
+          height: size,
+          colorDark: '#1e2433',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
         });
-        const nextItemKeys = new Set();
-        ITEM_COLS.forEach(col => {
-          (cleanState[col] || []).forEach(item => {
-            const id = itemKey(col, item);
-            if (!id) return;
-            nextItemKeys.add(id);
-            const payload = { _col: col, ...item };
-            const json = JSON.stringify(payload);
-            if (forceAll || LAST_ITEM_SNAP[id] !== json) {
-              ops.push({ type: 'set', ref: FS.doc(DB, 'upka_items', id), data: payload });
-            }
-          });
-        });
-        Object.keys(LAST_ITEM_SNAP).forEach(oldId => {
-          if (!nextItemKeys.has(oldId)) ops.push({ type: 'del', ref: FS.doc(DB, 'upka_items', oldId) });
-        });
-        for (let i = 0; i < ops.length; i += 400) {
-          const batch = FS.writeBatch(DB);
-          ops.slice(i, i + 400).forEach(op => {
-            if (op.type === 'set') batch.set(op.ref, op.data);
-            else batch.delete(op.ref);
-          });
-          await batch.commit();
-        }
-        recordSyncedState(D);
-        if (notifySuccess) msg('Semua data berhasil disinkronkan.');
-        return true;
-      } catch (x) {
-        if (SYNC_MODE === 'multi') {
-          const fbRef = await resolveFallbackDocRef();
-          if (fbRef) {
-            try {
-              SYNC_MODE = 'single';
-              SINGLE_DOC_REF = fbRef;
-              await FS.setDoc(SINGLE_DOC_REF, JSON.parse(JSON.stringify(D)), { merge: true });
-              return true;
-            } catch (e2) {}
-          }
-        }
-        return false;
-      } finally {
-        IS_SYNCING_UP = false;
+      } else {
+        el.innerHTML = `<div class="text-[10px] p-2 bg-slate-100 rounded">${text}</div>`;
       }
     }
 
-    function msg(t) {
-      const m = document.getElementById('msg');
-      m.textContent = t;
-      m.style.display = 'block';
-      clearTimeout(msg.t);
-      msg.t = setTimeout(() => m.style.display = 'none', 4000);
-    }
-
-    function ask(text, onYes) {
-      hasModal = true;
-      $('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal-box"><h3>Konfirmasi</h3><p>${e(text)}</p><div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem"><button type="button" class="y" onclick="closeModal()">Batal</button><button type="button" class="r" id="modalOkBtn">Ya, Lanjutkan</button></div></div></div>`;
-      $('modalOkBtn').onclick = () => { closeModal(); onYes(); };
-    }
-    function viewImg(src, caption = '') {
-      hasModal = true;
-      $('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal-box" style="max-width:720px;text-align:center"><img src="${e(src)}" alt="" style="max-width:100%;max-height:70vh;border-radius:14px"><p style="font-weight:700;margin:.7rem 0">${e(caption)}</p><button type="button" onclick="closeModal()">Tutup</button></div></div>`;
-    }
-    function closeModal() { hasModal = false; $('modal').innerHTML = ''; }
-
-    const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const $ = i => document.getElementById(i), nid = a => Math.max(0, ...a.map(x => x.id || 0)) + 1;
-    const mn = id => (D.mentors.find(m => m.id == id) || {}).nama || '-', sn = n => (D.students.find(s => s.npm == n) || {}).nama || n;
-    const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
-    const calcHonor = brut => {
-      const b = Number(brut || 0);
-      const pajak = Math.round(b * 0.05);
-      return { bruto: b, pajak, bersih: b - pajak };
-    };
-    const T = (h, r) => `<div class="tw"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.length ? r.map(x => `<tr>${x.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${h.length}" class="muted">Belum ada data.</td></tr>`}</table></div>`;
-    const opt = (a, v = x => x, t = x => x) => a.map(x => `<option value="${e(v(x))}">${e(t(x))}</option>`).join('');
-
-    const CUR_YEAR = new Date().getFullYear();
-    const BL_LIST = BL.map(b => b + ' ' + CUR_YEAR);
-    const bulanOpt = opt(BL_LIST);
-    const GAJI_BL_LIST = [...BL.map(b => b + ' 2026'), ...BL.map(b => b + ' 2027')];
-    const gajiBulanOpt = opt(GAJI_BL_LIST);
-    const ABS_BL_LIST = [
-      'Agustus 2026', 'September 2026', 'Oktober 2026', 'November 2026', 'Desember 2026',
-      'Januari 2027', 'Februari 2027', 'Maret 2027', 'April 2027', 'Mei 2027', 'Juni 2027', 'Juli 2027', 'Agustus 2027'
-    ];
-    const absBulanOpt = opt(ABS_BL_LIST);
-    const getAbsBulan = a => {
-      if (a.bulan && ABS_BL_LIST.includes(a.bulan)) return a.bulan;
-      if (!a.tgl) return 'Agustus 2026';
-      const [y, m] = a.tgl.split('-');
-      const namaBln = (BL[parseInt(m, 10) - 1] || '') + ' ' + y;
-      return ABS_BL_LIST.includes(namaBln) ? namaBln : 'Agustus 2026';
-    };
-    const getLapBulan = l => {
-      if (l.bulan) return l.bulan;
-      if (!l.tgl) return '';
-      const [y, m] = l.tgl.split('-');
-      return (BL[parseInt(m, 10) - 1] || '') + ' ' + y;
-    };
-
-    const F = (fn, body, btn = 'Simpan') => `<form class="card" onsubmit="return false" onkeydown="if(event.key=='Enter'&&event.target.tagName!='TEXTAREA'){event.preventDefault();H(this,'${fn}')}">${body}<p><button type="button" onclick="H(this.form,'${fn}')">${btn}</button></p></form>`;
-    const inp = (n, l, t = 'text', x = '') => `<div><label>${l}</label><input name="${n}" type="${t}" ${x} required></div>`;
-    const sel = (n, l, o) => `<div><label>${l}</label><select name="${n}">${o}</select></div>`;
-    const ta = (n, l) => `<div><label>${l}</label><textarea name="${n}" rows="3" required></textarea></div>`;
-    const att = x => x ? (x.d.startsWith('data:image') ? `<p><img src="${x.d}" alt="" style="max-width:100%;max-height:220px;border-radius:8px;cursor:pointer" onclick="viewImg('${x.d}','${e(x.n)}')"></p>` : '') + `<p><a class="btn" style="display:inline-block;text-decoration:none" href="${x.d}" download="${e(x.n)}">Unduh ${e(x.n)}</a></p>` : '';
-    const fil = (n, l, q) => `<div><label>${l}</label><input type="file" name="${n}" ${q ? 'required' : ''} accept="image/*,.pdf,.doc,.docx"></div>`;
-    const avImg = (x, sm = 0) => {
-      const ini = encodeURIComponent((x?.nama || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?');
-      const fb = `https://placehold.co/${sm ? '80x80' : '168x168'}/e3f6e8/14532d?text=${ini}`;
-      const src = x?.foto?.d || x?.foto || fb;
-      return `<img class="${sm ? 'av-sm' : 'av'}" src="${e(src)}" alt="${e(x?.nama || 'Foto')}" onerror="this.onerror=null;this.src='${fb}'">`;
-    };
-    const PRG_LIST = ['Subuh', 'Maghrib', 'Isya'];
-    const PRG = opt(PRG_LIST);
-
-    // Logo USK Hitam Putih dari file logo-usk-asrama.png untuk Kop Resmi
-    const USK_BW_LOGO = `<img src="logo-usk-asrama.png" alt="Logo USK Asrama" style="width:70px;height:70px;object-fit:contain;filter:grayscale(100%) contrast(130%);" onerror="this.onerror=null;this.src='https://placehold.co/96x96/ffffff/000000?text=USK'">`;
-
-    const KOP_SURAT_HTML = `<div class="kop-wrap">
-      <div class="kop-logo">${USK_BW_LOGO}</div>
-      <div class="kop-text">
-        <div class="k1">KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI</div>
-        <div class="k2">UNIVERSITAS SYIAH KUALA</div>
-        <div class="k3">UPT. PENDIDIKAN AGAMA DAN PEMBINAAN KARAKTER</div>
-        <div class="k4">UNIT PEMBINAAN KARAKTER MAHASISWA ASRAMA</div>
-        <div class="k5">Sekretariat: Jln. Syech Abdurrauf, Gelanggang Mahasiswa USK Lt.2, Darussalam, Banda Aceh</div>
-      </div>
-    </div>`;
-
-    const KOP_STYLE = `
-      body { font-family: "Times New Roman", Times, serif; color: #000; margin: 28px 38px; font-size: 12pt; }
-      .kop-wrap { display: flex; align-items: center; gap: 14px; border-bottom: 3.5px double #000; padding-bottom: 10px; margin-bottom: 18px; }
-      .kop-logo { flex: 0 0 72px; text-align: center; }
-      .kop-text { flex: 1; text-align: center; line-height: 1.25; }
-      .kop-text .k1 { font-size: 12pt; font-weight: bold; }
-      .kop-text .k2 { font-size: 14.5pt; font-weight: bold; }
-      .kop-text .k3 { font-size: 11.5pt; font-weight: bold; }
-      .kop-text .k4 { font-size: 11pt; font-weight: bold; }
-      .kop-text .k5 { font-size: 9.8pt; font-style: italic; margin-top: 2px; }
-    `;
-
-    function rd(f) {
-      return new Promise((ok, no) => {
-        const R = new FileReader();
-        R.onerror = () => no('Gagal membaca file');
-        R.onload = () => {
-          if (f.type.startsWith('image/')) {
-            const im = new Image();
-            im.onload = () => {
-              const k = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-              c.width = im.width * k;
-              c.height = im.height * k;
-              c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-              ok({ n: f.name.replace(/\.\w+$/, '') + '.jpg', d: c.toDataURL('image/jpeg', .65) });
-            };
-            im.onerror = () => no('Gambar tidak valid');
-            im.src = R.result;
-          } else if (f.size > 600000) no('File dokumen maksimal 600 KB');
-          else ok({ n: f.name, d: R.result });
-        };
-        R.readAsDataURL(f);
+    function downloadCardPNG(elementId, filename) {
+      const el = document.getElementById(elementId);
+      if (!el || typeof html2canvas === 'undefined') {
+        showToast('Fitur download belum siap, silakan gunakan tombol Cetak/PDF.', 'info');
+        return;
+      }
+      html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `${filename}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Kartu berhasil diunduh!');
+      }).catch(() => {
+        showToast('Gagal mengunduh gambar kartu.', 'error');
       });
     }
 
-    async function H(f, fn) {
-      if (!f.reportValidity()) return;
-      const o = Object.fromEntries(new FormData(f));
-      try {
-        for (const k in o) if (o[k] instanceof File) o[k] = o[k].size ? await rd(o[k]) : null;
-      } catch (x) { return msg(x); }
-      A[fn](o);
-      sv();
-      render();
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    const tc = x => x.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()), gd = x => tc(String(x || '').trim().replace(/\s+/g, ' '));
-    function nh(h) {
-      h = String(h || '').trim().replace(/,00$/, '');
-      if (!h || /e\+/i.test(h) || h.includes(',')) return '';
-      h = h.replace(/\D/g, '');
-      if (!h) return '';
-      return h.startsWith('62') ? '0' + h.slice(2) : h[0] != '0' ? '0' + h : h;
-    }
-    function parseCsvRow(ln) {
-      if (ln.includes('\t')) return ln.split('\t').map(s => s.trim());
-      const sep = (ln.split(';').length > ln.split(',').length) ? ';' : ',';
-      const out = [];
-      let cur = '', inQ = false;
-      for (let i = 0; i < ln.length; i++) {
-        const ch = ln[i];
-        if (ch === '"') {
-          if (inQ && ln[i + 1] === '"') { cur += '"'; i++; }
-          else inQ = !inQ;
-        } else if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; }
-        else cur += ch;
-      }
-      out.push(cur.trim());
-      return out;
-    }
-    function mergeCsvRecordsInto(target, parsed) {
-      if (!parsed || !parsed.students.length) return;
-      target.students = target.students.filter(x => !x.demo);
-      target.mentors = target.mentors.filter(x => !x.demo);
-      const mentorIdMap = {};
-      for (const pm of parsed.mentors) {
-        let m = target.mentors.find(x => x.nama.toLowerCase() == pm.nama.toLowerCase());
-        if (!m) {
-          m = { ...pm, id: nid(target.mentors) };
-          target.mentors.push(m);
-        } else if (!m.gedung && pm.gedung) {
-          m.gedung = pm.gedung;
-        }
-        mentorIdMap[pm.tempId] = m.id;
-      }
-      for (const ps of parsed.students) {
-        const realMentorId = ps.tempMentorId ? (mentorIdMap[ps.tempMentorId] || null) : null;
-        const o = {
-          nama: ps.nama, npm: ps.npm, jk: ps.jk, prodi: ps.prodi, jalur: ps.jalur,
-          gedung: ps.gedung, hp: ps.hp, kamar: ps.kamar, mentor: realMentorId,
-          alamat: '', namaAyah: '', namaIbu: '', hpOrtu: ''
-        };
-        const idx = target.students.findIndex(x => x.npm == ps.npm);
-        if (idx >= 0) {
-          const old = target.students[idx];
-          target.students[idx] = {
-            ...o, ...old,
-            nama: ps.nama || old.nama,
-            prodi: ps.prodi || old.prodi,
-            jalur: ps.jalur || old.jalur,
-            jk: ps.jk || old.jk,
-            gedung: old.gedung || ps.gedung,
-            mentor: old.mentor ?? realMentorId,
-            hp: old.hp || ps.hp || '',
-            kamar: old.kamar || ps.kamar || '',
-            alamat: old.alamat || '',
-            namaAyah: old.namaAyah || '',
-            namaIbu: old.namaIbu || '',
-            hpOrtu: old.hpOrtu || ''
-          };
-        } else {
-          target.students.push(o);
-        }
-      }
-    }
-    function parseCsvText(t) {
-      const clean = String(t || '').replace(/^\uFEFF/, '');
-      let cur = null;
-      const mentors = [], students = [];
-      for (const ln of clean.split(/\r?\n/)) {
-        if (!ln.trim()) continue;
-        const c = parseCsvRow(ln);
-        const npm = (c[1] || '').trim();
-        if (!/^\d{10,}$/.test(npm)) continue;
-        const mc = (c[9] || '').trim();
-        if (/[a-z]{2}/i.test(mc)) {
-          const q = mc.match(/\(([^)]+)\)/), name = tc((q ? q[1] : mc).replace(/\s+/g, ' ').trim());
-          let m = mentors.find(x => x.nama.toLowerCase() == name.toLowerCase());
-          if (!m) {
-            m = { tempId: mentors.length + 1, nama: name, npm: '', username: name.toLowerCase(), password: '123', prodi: '', gedung: gd(c[6]), hp: '', rek: '', gaji: 0 };
-            mentors.push(m);
-          }
-          cur = m.tempId;
-        }
-        const k7 = (c[7] || '').trim(), k8 = (c[8] || '').trim(), sw = /^\d{1,4}$/.test(k7), raw = sw ? k8 : k7, kamar = sw ? k7 : k8, hp = nh(raw);
-        students.push({
-          nama: (c[2] || '').trim().replace(/\s+/g, ' '),
-          npm, jk: (c[3] || '').trim(), prodi: (c[4] || '').trim(), jalur: (c[5] || '').trim(),
-          gedung: gd(c[6]), hp, kamar, tempMentorId: cur
-        });
-      }
-      return { mentors, students };
-    }
-    async function loadCsvFile() {
-      try {
-        const res = await fetch('data.asrama.csv?v=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return false;
-        const txt = await res.text();
-        const parsed = parseCsvText(txt);
-        if (!parsed.students.length) return false;
-        CSV_CACHE = parsed;
-        mergeCsvRecordsInto(D, parsed);
-        persist();
-        render();
-        return true;
-      } catch (err) { return false; }
-    }
+    function updateHeader() {
+      const h1 = document.getElementById('hdr-logo-1');
+      const h2 = document.getElementById('hdr-logo-2');
+      const h3 = document.getElementById('hdr-logo-3');
+      if (h1) h1.src = LOGO_URLS.asrama;
+      if (h2) h2.src = LOGO_URLS.papk;
+      if (h3) h3.src = LOGO_URLS.upkm;
 
-    const so = (a, cur, vf, tf) => a.map(x => `<option value="${e(vf(x))}" ${vf(x) == cur ? 'selected' : ''}>${e(tf(x))}</option>`).join('');
-    function ed(t, id) { S.ed = { t, id }; render(); window.scrollTo(0, 0); }
-    function rmM(id) { ask('Hapus mentor ini? Mahasiswa binaannya menjadi tanpa mentor.', () => { D.mentors = D.mentors.filter(m => m.id != id); D.students.forEach(x => { if (x.mentor == id) x.mentor = null; }); sv(); render(); }); }
-    function rmStudent(npm) { ask('Hapus data mahasiswa ini?', () => { D.students = D.students.filter(s => String(s.npm) !== String(npm)); sv(); render(); msg('Mahasiswa dihapus.'); }); }
-
-    function editForm() {
-      const t = S.ed.t, o = t == 'student' ? D.students.find(x => String(x.npm) === String(S.ed.id)) : D.mentors.find(x => String(x.id) === String(S.ed.id));
-      if (!o) { S.ed = null; return ''; }
-      const v = (n, l, ty = 'text', x = '') => `<div><label>${l}</label><input name="${n}" type="${ty}" value="${e(o[n] ?? '')}" ${x}></div>`;
-      const fotoField = `<div><label>Foto Profil (opsional, gambar)</label><input type="file" name="foto" accept="image/*"></div>`;
-      let f = v('nama', 'Nama Lengkap', 'text', 'required') + (t == 'mentor' ? v('npm', 'NPM (Identitas)') : '') + v('prodi', 'Program Studi') + fotoField;
-      if (t == 'student') {
-        f += v('hp', 'No. Telepon Mahasiswa', 'tel') +
-             v('kamar', 'Nomor Kamar') +
-             v('alamat', 'Alamat Lengkap') +
-             v('namaAyah', 'Nama Ayah') +
-             v('namaIbu', 'Nama Ibu') +
-             v('hpOrtu', 'No. Telepon Orang Tua', 'tel') +
-             (S.role == 'admin' ? sel('gedung', 'Gedung Asrama', so(G, o.gedung, x => x, x => x)) + sel('mentor', 'Mentor Pembina', so(D.mentors, o.mentor, m => m.id, m => m.nama)) : '');
+      const actions = document.getElementById('header-actions');
+      if (!currentUser) {
+        actions.innerHTML = `
+          <button onclick="renderAuth('login')" class="text-xs sm:text-sm font-bold text-[#0f294a] hover:text-sky-600 px-3 py-2 rounded-xl transition">Masuk</button>
+          <button onclick="renderAuth('register', 'mahasiswa')" class="bg-[#0f294a] hover:bg-sky-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl btn-formal">Daftar</button>
+        `;
       } else {
-        f += (S.role == 'admin' ? sel('gedung', 'Gedung Asrama', so(G, o.gedung, x => x, x => x)) : '') +
-             v('hp', 'No. Telepon', 'tel') +
-             v('rek', 'Rekening BSI') +
-             v('username', 'Username Login', 'text', 'required') +
-             '<div><label>Password Baru (kosongkan jika tidak diubah)</label><input name="pw" type="text" placeholder="Isi password baru..."></div>' +
-             (S.role == 'admin' ? v('gaji', 'Honor per bulan', 'number') : '');
-      }
-      return `<div class="anim-in">${F('edit', `<h3>Ubah Biodata: ${e(o.nama)}</h3><div class="bio-head">${avImg(o)}<div><b>${e(o.nama)}</b><br><small class="muted">${e(o.npm || '-')} • ${e(o.gedung || '-')}</small></div></div><input type="hidden" name="t" value="${t}"><input type="hidden" name="id" value="${e(S.ed.id)}"><div class="row">${f}</div>`, 'Simpan Perubahan')}<p><button type="button" class="y" onclick="S.ed=null;render()">Batal</button></p></div>`;
-    }
-
-    function me() {
-      return S.role == 'mentor' ? D.mentors.find(m => String(m.id) === String(S.u))
-           : S.role == 'mhs' ? D.students.find(s => String(s.npm) === String(S.u))
-           : D.admin;
-    }
-
-    // ---------- LOGIN & NAVIGASI PUBLIK ----------
-    function renderPublicHeaderState() {
-      const hasSession = Boolean(S.role);
-      $('out').style.display = hasSession ? 'inline-block' : 'none';
-      $('portalBtn').style.display = (hasSession && S.pub !== 'portal') ? 'inline-block' : 'none';
-      const loginLink = $('menuLoginLink');
-      if (loginLink) {
-        loginLink.textContent = hasSession ? 'Masuk ke Ruang Kerja' : 'Login Portal';
-        loginLink.onclick = () => navPub(hasSession ? 'portal' : 'login');
-      }
-    }
-
-    function landing() {
-      renderPublicHeaderState();
-      if (S.pub === 'login') {
-        $('root').innerHTML = `<div class="wrap anim-in">
-          <form class="card login-card" onsubmit="return false" onkeydown="if(event.key=='Enter'){event.preventDefault();doLogin(this)}">
-            <h3>Masuk ke Portal UPKM KIP-K</h3>
-            <p class="muted" style="font-size:13.5px">Silakan masuk menggunakan akun Admin, Mentor, atau Mahasiswa penerima KIP-K.</p>
-            ${inp('u', 'Nama / Username', 'text', 'autocomplete="username"')}
-            ${inp('p', 'NPM / Password', 'password', 'autocomplete="current-password"')}
-            <p style="display:flex;gap:.6rem;align-items:center;margin-top:1rem">
-              <button type="button" onclick="doLogin(this.form)">Masuk</button>
-              <button type="button" class="y" onclick="navPub('beranda')">Kembali ke Dashboard</button>
-            </p>
-          </form>
-        </div>`;
-        return;
-      }
-
-      if (S.pub === 'berita') {
-        $('root').innerHTML = `<div class="wrap anim-in">
-          <h2>Berita & Informasi Pembinaan</h2>
-          <p class="muted">Informasi resmi kegiatan dan pengumuman Unit Pembinaan Karakter Mahasiswa KIP-K Asrama USK.</p>
-          ${(D.program || []).map(p => `<div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem">
-              <div><span class="tag">${e(p.program)}</span> <span class="tag y">${e(p.gedung || 'Semua')}</span></div>
-              <small class="muted">${e(p.tgl || '-')}</small>
-            </div>
-            <h3>${e(p.judul)}</h3>
-            <p style="white-space:pre-line">${e(p.isi)}</p>
-            ${att(p.file)}
-          </div>`).join('') || '<div class="card"><p class="muted">Belum ada berita atau informasi yang diterbitkan.</p></div>'}
-        </div>`;
-        return;
-      }
-
-      if (S.pub === 'galeri') {
-        $('root').innerHTML = `<div class="wrap anim-in">${renderGaleriPage(false)}</div>`;
-        return;
-      }
-
-      if (S.pub === 'berkas') {
-        $('root').innerHTML = `<div class="wrap anim-in">
-          <h2>Berkas & Dokumen Resmi</h2>
-          <p class="muted">Unduh pedoman, formulir, dan dokumen pembinaan karakter mahasiswa KIP-K Asrama USK.</p>
-          ${T(['Tanggal', 'Kategori', 'Judul Berkas', 'Keterangan', 'Unduhan'], (D.dok || []).map(d => [
-            e(d.tgl || '-'),
-            `<span class="tag">${e(d.kategori || 'Dokumen')}</span>`,
-            `<b>${e(d.judul)}</b>`,
-            e(d.ket || '-'),
-            d.file ? `<a class="btn s" style="text-decoration:none" href="${d.file.d}" download="${e(d.file.n)}">Unduh</a>` : '<span class="muted">Arsip</span>'
-          ]))}
-        </div>`;
-        return;
-      }
-
-      // Default: Dashboard Utama Publik
-      $('root').innerHTML = `<div class="wrap anim-in">
-        <div class="hero-banner">
-          <div>
-            <span class="tag y" style="margin-bottom:.6rem">UPT. Pendidikan Agama dan Pembinaan Karakter USK</span>
-            <h1>Membina Karakter, Menyiapkan Pemimpin Masa Depan.</h1>
-            <p>Portal terpadu mahasiswa penerima KIP-K dan mentor Unit Pembinaan Karakter Mahasiswa KIP-K Asrama Universitas Syiah Kuala.</p>
-            <div style="display:flex;gap:.65rem;flex-wrap:wrap">
-              <button type="button" class="y" onclick="navPub(S.role ? 'portal' : 'login')">${S.role ? 'Buka Ruang Kerja' : 'Masuk ke Portal'}</button>
-              <button type="button" style="background:rgba(255,255,255,.18)" onclick="navPub('berita')">Lihat Berita Terbaru</button>
-            </div>
+        const roleLabel = currentUser.role === 'admin' ? 'Administrator' : currentUser.role === 'mentor' ? 'Mentor' : 'Mahasiswa';
+        actions.innerHTML = `
+          <div class="hidden sm:flex items-center gap-2 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <span class="text-xs font-bold text-[#0f294a]">${currentUser.nama}</span>
+            <span class="text-[10px] font-extrabold bg-[#0f294a] text-white px-2 py-0.5 rounded-full">${roleLabel}</span>
           </div>
-          <div class="hero-box">
-            <h3 style="color:#facc15;margin-bottom:.6rem">Fokus Program Pembinaan</h3>
-            <ul style="margin:0;padding-left:1.2rem;line-height:1.75;font-size:14px">
-              <li><b>Pembinaan Subuh:</b> Shalat berjamaah, Tilawah dan Almatsurat.</li>
-              <li><b>Pembinaan Maghrib:</b> Shalat Berjamaah, Tilawah dan Kultum.</li>
-              <li><b>Pembinaan Isya:</b> Shalat Isya Berjamaah.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="grid" style="margin-bottom:1.2rem">
-          <div class="card stat"><small class="muted">Mahasiswa Penerima KIP-K</small><br><b>${D.students.length}</b></div>
-          <div class="card stat"><small class="muted">Mentor Pembina Asrama</small><br><b>${D.mentors.length}</b></div>
-          <div class="card stat"><small class="muted">Gedung Asrama Binaan</small><br><b>${G.length}</b></div>
-          <div class="card stat"><small class="muted">Dokumentasi Kegiatan</small><br><b>${D.galeri.length}</b></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
-              <h3 style="margin:0">Timeline Kegiatan Pembinaan</h3>
-              <span class="tag">2026 – 2027</span>
-            </div>
-            <div class="timeline">
-              ${(D.jadwal || []).map(j => `<div class="tl-item">
-                <span class="tag y">${e(j.waktu)}</span>
-                <h4 style="margin:.3rem 0 .15rem">${e(j.judul)}</h4>
-                <small class="muted">${e(j.ket)}</small>
-              </div>`).join('') || '<p class="muted">Belum ada jadwal kegiatan.</p>'}
-            </div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
-              <h3 style="margin:0">Berita & Informasi Terkini</h3>
-              <button type="button" class="s y" onclick="navPub('berita')">Semua Berita</button>
-            </div>
-            ${(D.program || []).slice(0, 3).map(p => `<div style="padding:.55rem 0;border-bottom:1px solid var(--b)">
-              <span class="tag">${e(p.program)}</span> <small class="muted">${e(p.tgl)}</small>
-              <h4 style="margin:.25rem 0">${e(p.judul)}</h4>
-              <p class="muted" style="margin:0;font-size:13.5px">${e(p.isi.slice(0, 130))}${p.isi.length > 130 ? '...' : ''}</p>
-            </div>`).join('') || '<p class="muted">Belum ada berita terbaru.</p>'}
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
-            <h3 style="margin:0">Dokumen & Berkas Penting</h3>
-            <button type="button" class="s" onclick="navPub('berkas')">Lihat Semua Berkas</button>
-          </div>
-          ${T(['Tanggal', 'Kategori', 'Judul Berkas', 'Unduhan'], (D.dok || []).slice(0, 4).map(d => [
-            e(d.tgl || '-'),
-            `<span class="tag">${e(d.kategori || 'Dokumen')}</span>`,
-            `<b>${e(d.judul)}</b><br><small class="muted">${e(d.ket || '')}</small>`,
-            d.file ? `<a class="btn s" style="text-decoration:none" href="${d.file.d}" download="${e(d.file.n)}">Unduh</a>` : '<span class="muted">Tersedia</span>'
-          ]))}
-        </div>
-      </div>`;
-    }
-
-    function doLogin(f) {
-      if (!f.reportValidity()) return;
-      const u = f.u.value.trim().toLowerCase(), p = f.p.value.trim();
-      const admU = String(D.admin?.u || 'alwi').trim().toLowerCase();
-      const admNama = String(D.admin?.nama || 'Alwi Syukron Abdillah').trim().toLowerCase();
-      const admP = String(D.admin?.p || 'alwik').trim();
-      if ((u === admU || u === admNama || u === 'alwi' || u === 'admin') && (p === admP || p === 'alwik')) {
-        S = { ...S, pub: 'portal', role: 'admin', u: D.admin?.nama || 'Alwi Syukron Abdillah', p: 'dash' };
-      } else {
-        const m = D.mentors.find(x => (x.username?.trim().toLowerCase() === u || x.nama.trim().toLowerCase() === u) && String(x.password).trim() === p);
-        if (m) S = { ...S, pub: 'portal', role: 'mentor', u: m.id, p: 'dash' };
-        else {
-          const s = D.students.find(x => x.nama.trim().toLowerCase() === u && String(x.npm).trim() === p);
-          if (s) S = { ...S, pub: 'portal', role: 'mhs', u: s.npm, p: 'dash' };
-          else return msg('Nama/username atau NPM/password tidak sesuai.');
-        }
+          <button onclick="logout()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl btn-formal">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+          </button>
+        `;
       }
-      persist();
-      render();
     }
 
     function logout() {
-      S = { pub: 'beranda', role: null, u: null, p: null, ed: null, edType: null, fGedung: '', fCari: '', fAbsTgl: '', fAbsGd: '', fAbsBl: '' };
-      sessionStorage.removeItem(SK);
-      render();
+      currentUser = null;
+      activeTab = 'dashboard';
+      showToast('Anda telah keluar dari portal.', 'info');
+      renderAuth('login');
     }
 
-    function go(p) {
-      S.p = p;
-      S.ed = null;
-      S.edType = null;
-      render();
-      window.scrollTo(0, 0);
+    // =========================================================
+    // 3. HALAMAN AUTH (LOGIN, REGISTER, VERIFIKASI OTP, RESET)
+    // =========================================================
+    function quickEmailToRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('hero-quick-email')?.value.trim() || '';
+      renderAuth('register', 'mahasiswa');
+      setTimeout(() => {
+        const regEmail = document.getElementById('reg-email');
+        if (regEmail && email) regEmail.value = email;
+      }, 50);
     }
 
-    // ---------- ABSENSI HARIAN, REKAP BULANAN & CETAK TTD ----------
-    function badgeStatus(st) {
-      const k = String(st || 'Hadir').toLowerCase();
-      if (k === 'hadir') return `<span class="tag ok">Hadir</span>`;
-      if (k === 'izin') return `<span class="tag iz">Izin</span>`;
-      if (k === 'sakit') return `<span class="tag sk">Sakit</span>`;
-      return `<span class="tag al">Alpa</span>`;
-    }
+    function renderAuth(mode = 'login', selectedRole = 'mahasiswa') {
+      updateHeader();
+      const app = document.getElementById('app');
+      if (mode === 'login') {
+        app.innerHTML = `
+          <div class="-mx-4 sm:-mx-6 -mt-6 sm:-mt-8 animate-fade-up">
+            <!-- HERO BANNER FOTO LATAR FULL-WIDTH -->
+            <section class="relative min-h-[420px] sm:min-h-[460px] flex flex-col justify-center items-center px-4 sm:px-6 py-14 overflow-hidden">
+              <!-- Layer Foto Latar dengan Animasi Ken Burns -->
+              <div class="absolute inset-0 bg-cover bg-center animate-kenburns" style="background-image: url('${HERO_BG_URL}');"></div>
+              <!-- Layer Overlay Biru Tua - Biru Muda agar teks tetap jelas -->
+              <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(15, 41, 74, 0.62), rgba(2, 132, 199, 0.68));"></div>
+              <div class="max-w-5xl w-full mx-auto text-center relative z-10">
+                <span class="inline-block bg-sky-400 text-[#0f294a] text-[11px] font-extrabold uppercase tracking-wider px-4 py-1 rounded-full shadow mb-3 animate-float">Universitas Syiah Kuala</span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight drop-shadow-md mb-2">
+                  Portal Pembinaan KIP-K USK
+                </h2>
+                <p class="text-sm sm:text-base text-sky-100 drop-shadow mb-8">
+                  Layanan terpadu Asrama Universitas Syiah Kuala untuk Mahasiswa, Mentor, dan Administrator
+                </p>
 
-    function getTargetStudentsForAbsen(gedung, mentorId) {
-      let list = D.students.slice();
-      if (mentorId) list = list.filter(s => String(s.mentor) === String(mentorId));
-      else if (gedung && gedung !== 'Semua') list = list.filter(s => s.gedung === gedung);
-      return list.sort((a, b) => a.nama.localeCompare(b.nama));
-    }
+                <!-- KOTAK FORM LOGIN HORIZONTAL PUTIH MODERN -->
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_24px_50px_-12px_rgba(15,41,74,0.35)] border border-white/60 border-t-4 border-t-sky-400 p-5 sm:p-6 text-left">
+                  <form onsubmit="handleLogin(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+                    <div class="md:col-span-5">
+                      <label class="block text-[11px] font-bold text-[#0f294a] uppercase tracking-wider mb-1.5">Email atau Username</label>
+                      <input type="text" id="login-id" required placeholder="Masukkan email atau username" class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/50 text-slate-800 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                    </div>
+                    <div class="md:col-span-4">
+                      <label class="block text-[11px] font-bold text-[#0f294a] uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                      <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/50 text-slate-800 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                    </div>
+                    <div class="md:col-span-3">
+                      <button type="submit" class="w-full bg-[#0f294a] hover:bg-sky-700 text-white font-extrabold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition text-sm btn-formal">
+                        Masuk
+                      </button>
+                    </div>
+                  </form>
+                  <div class="mt-4 pt-3.5 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-4 text-[#0f294a]">
+                      <button type="button" onclick="renderAuth('register', 'mahasiswa')" class="hover:text-sky-600 font-bold transition"><i class="fa-solid fa-user-graduate mr-1"></i>Daftar Mahasiswa</button>
+                      <button type="button" onclick="renderAuth('register', 'mentor')" class="hover:text-sky-600 font-bold transition"><i class="fa-solid fa-chalkboard-user mr-1"></i>Daftar Mentor</button>
+                    </div>
+                    <button type="button" onclick="renderAuth('forgot')" class="text-sky-600 hover:text-[#0f294a] font-bold transition">Lupa kata sandi?</button>
+                  </div>
+                </div>
+              </div>
+            </section>
 
-    function refreshAbsenFormRows() {
-      const f = $('absenCrudForm');
-      const box = $('absenRowsBox');
-      if (!f || !box) return;
-      const gdVal = f.gedung ? f.gedung.value : '';
-      const mVal = f.mentor ? f.mentor.value : '';
-      const editing = (S.edType === 'absen' && S.ed) ? D.absen.find(a => a.id == S.ed) : null;
-      const existingMap = {};
-      if (editing && Array.isArray(editing.rows)) {
-        editing.rows.forEach(r => { existingMap[r.npm] = r; });
+            <!-- BARIS 6 IKON LAYANAN BULAT -->
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 border-b border-sky-100/80">
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-6 text-center">
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-[#0f294a] group-hover:text-white text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-id-card"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#0f294a]">Biodata</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-sky-600 group-hover:text-white text-2xl transition shadow-sm mb-2 relative">
+                    <span class="absolute -top-1 -right-1 bg-sky-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow">QR</span>
+                    <i class="fa-solid fa-file-signature"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#0f294a]">Perizinan</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-sky-600 group-hover:text-white text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-qrcode"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#0f294a]">Kartu Asrama</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-[#0f294a] group-hover:text-white text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-calendar-check"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#0f294a]">Program</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-sky-600 group-hover:text-white text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-award"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#0f294a]">Sertifikat</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-[#0f294a] group-hover:text-white text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-bullhorn"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#0f294a]">Informasi</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- STATISTIK SINGKAT -->
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 text-center">
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#0f294a] tracking-tight mb-7">Ringkasan Asrama KIP-K USK</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto">
+                <div class="p-6 rounded-3xl bg-white border border-sky-200 shadow-sm card-interactive">
+                  <div class="text-3xl font-extrabold text-[#0f294a]">${GEDUNG_LIST.length}</div>
+                  <div class="text-xs font-semibold text-sky-700 mt-1.5">Gedung Asrama</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-[#0f294a] text-white shadow-md card-interactive">
+                  <div class="text-3xl font-extrabold text-sky-300">${db.users.filter(u => u.role === 'mahasiswa').length}</div>
+                  <div class="text-xs font-medium text-sky-100 mt-1.5">Mahasiswa Terdaftar</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-sky-100 border border-sky-200 shadow-sm card-interactive">
+                  <div class="text-3xl font-extrabold text-[#0f294a]">${db.users.filter(u => u.role === 'mentor').length}</div>
+                  <div class="text-xs font-semibold text-[#0f294a]/80 mt-1.5">Mentor Aktif</div>
+                </div>
+              </div>
+            </section>
+          </div>`;
+      } else if (mode === 'register') {
+        const isMentor = selectedRole === 'mentor';
+        app.innerHTML = `
+          <div class="max-w-lg mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-indigo-100/70 animate-fade-up mt-4">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <span class="inline-block bg-indigo-50 text-usk-green font-bold text-[11px] uppercase tracking-wider px-3 py-1 rounded-full mb-2">Pendaftaran Akun</span>
+                <h2 class="text-2xl font-extrabold text-slate-900">Daftar ${isMentor ? 'Mentor' : 'Mahasiswa'}</h2>
+              </div>
+              <button onclick="renderAuth('login')" class="text-slate-400 hover:text-slate-700 text-sm font-bold"><i class="fa-solid fa-arrow-left mr-1"></i>Kembali</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-5">
+              <button onclick="renderAuth('register','mahasiswa')" class="py-2 rounded-xl text-xs font-bold transition ${!isMentor ? 'bg-white text-usk-green shadow-sm' : 'text-slate-500'}">Mahasiswa</button>
+              <button onclick="renderAuth('register','mentor')" class="py-2 rounded-xl text-xs font-bold transition ${isMentor ? 'bg-white text-usk-green shadow-sm' : 'text-slate-500'}">Mentor</button>
+            </div>
+            <form onsubmit="handleRegister(event, '${selectedRole}')" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+                <input type="text" id="reg-nama" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-usk-green outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPM</label>
+                <input type="text" id="reg-npm" required placeholder="Contoh: 2301102010001" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-usk-green outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email Aktif (untuk Konfirmasi)</label>
+                <input type="email" id="reg-email" required placeholder="nama@gmail.com" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-usk-green outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi</label>
+                <input type="password" id="reg-pass" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-usk-green outline-none text-sm">
+              </div>
+              <button type="submit" id="btn-reg-submit" class="w-full bg-usk-green hover:bg-usk-goldHover text-white font-bold py-3.5 rounded-2xl btn-formal text-sm">
+                Daftar &amp; Kirim Kode Verifikasi Email
+              </button>
+            </form>
+          </div>`;
+      } else if (mode === 'verify') {
+        app.innerHTML = `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-indigo-100/70 animate-fade-up mt-6 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-usk-green flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Verifikasi Email Anda</h2>
+            <p class="text-xs text-slate-500 mb-5">Kode OTP 6 digit telah dikirim ke <b>${pendingAuth?.email || ''}</b> via FormSubmit.</p>
+            <form onsubmit="handleVerifyOTP(event)" class="space-y-4">
+              <input type="text" id="otp-input" required maxlength="6" placeholder="Masukkan 6 digit OTP" class="w-full text-center tracking-[0.4em] font-extrabold text-lg px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-usk-green outline-none">
+              <button type="submit" class="w-full bg-usk-green hover:bg-usk-goldHover text-white font-bold py-3 rounded-2xl btn-formal text-sm">Konfirmasi &amp; Aktifkan</button>
+            </form>
+            <button onclick="renderAuth('login')" class="mt-4 text-xs text-slate-500 hover:underline">Batal &amp; kembali ke Login</button>
+          </div>`;
+      } else if (mode === 'forgot') {
+        app.innerHTML = `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-indigo-100/70 animate-fade-up mt-6">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Reset Kata Sandi</h2>
+            <p class="text-xs text-slate-500 mb-5">Masukkan email terdaftar Anda untuk menerima kode verifikasi.</p>
+            <form onsubmit="handleForgot(event)" class="space-y-4">
+              <input type="email" id="forgot-email" required placeholder="nama@gmail.com" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-usk-green outline-none text-sm">
+              <button type="submit" class="w-full bg-[#1e2433] hover:bg-slate-900 text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Kode Reset</button>
+            </form>
+            <button onclick="renderAuth('login')" class="mt-4 w-full text-center text-xs text-usk-green font-bold hover:underline">Kembali ke Login</button>
+          </div>`;
+      } else if (mode === 'reset_new') {
+        app.innerHTML = `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-indigo-100/70 animate-fade-up mt-6">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Buat Kata Sandi Baru</h2>
+            <p class="text-xs text-slate-500 mb-5">Masukkan kode OTP dari email dan kata sandi baru Anda.</p>
+            <form onsubmit="handleResetPassword(event)" class="space-y-4">
+              <input type="text" id="reset-otp" required maxlength="6" placeholder="6 digit OTP" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 outline-none text-sm">
+              <input type="password" id="reset-pass" required minlength="6" placeholder="Kata sandi baru" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 outline-none text-sm">
+              <button type="submit" class="w-full bg-usk-green hover:bg-usk-goldHover text-white font-bold py-3 rounded-2xl btn-formal text-sm">Simpan Kata Sandi Baru</button>
+            </form>
+          </div>`;
       }
-      const students = getTargetStudentsForAbsen(gdVal, mVal);
-      if (!students.length) {
-        box.innerHTML = `<p class="muted">Tidak ada mahasiswa pada pilihan mentor/gedung ini.</p>`;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const user = db.users.find(u =>
+        (u.email.toLowerCase() === id || (u.username && u.username.toLowerCase() === id)) &&
+        u.password === pass
+      );
+      if (!user) {
+        showToast('Email/username atau kata sandi salah.', 'error');
         return;
       }
-      const rowsHtml = students.map((st, idx) => {
-        const prev = existingMap[st.npm] || {};
-        const curSt = prev.status || 'Hadir';
-        const curKet = prev.ket || '';
-        return `<tr>
-          <td>${idx + 1}</td>
-          <td><b>${e(st.nama)}</b><br><small class="muted">${e(st.npm)} • Kamar ${e(st.kamar || '-')}</small></td>
-          <td>
-            <select name="st_${e(st.npm)}" style="padding:.35rem .5rem;border-radius:10px">
-              ${['Hadir', 'Izin', 'Sakit', 'Alpa'].map(optSt => `<option value="${optSt}" ${curSt === optSt ? 'selected' : ''}>${optSt}</option>`).join('')}
-            </select>
-          </td>
-          <td><input type="text" name="ket_${e(st.npm)}" value="${e(curKet)}" placeholder="Catatan..." style="padding:.35rem .6rem;border-radius:10px"></td>
-        </tr>`;
-      }).join('');
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:.5rem 0;flex-wrap:wrap;gap:.5rem">
-          <b>Daftar Kehadiran Mahasiswa (${students.length} orang)</b>
-          <div>
-            <button type="button" class="s" onclick="setAllAbsenStatus('Hadir')">Semua Hadir</button>
-            <button type="button" class="s y" onclick="setAllAbsenStatus('Izin')">Semua Izin</button>
-          </div>
-        </div>
-        <div class="tw"><table>
-          <tr><th style="width:42px">No</th><th>Mahasiswa</th><th style="width:130px">Status</th><th>Keterangan</th></tr>
-          ${rowsHtml}
-        </table></div>`;
-    }
-
-    function setAllAbsenStatus(val) {
-      const f = $('absenCrudForm');
-      if (!f) return;
-      f.querySelectorAll('select[name^="st_"]').forEach(el => { el.value = val; });
-    }
-
-    function saveManualAbsen() {
-      const f = $('absenCrudForm');
-      if (!f || !f.reportValidity()) return;
-      const bulan = f.bulan.value;
-      const tgl = f.tgl.value;
-      const program = f.program.value;
-      const mentorId = f.mentor.value ? Number(f.mentor.value) : null;
-      const mObj = D.mentors.find(m => m.id == mentorId);
-      const gedung = f.gedung ? f.gedung.value : (mObj?.gedung || '');
-      const students = getTargetStudentsForAbsen(gedung, mentorId);
-      const rows = students.map(st => {
-        const stEl = f.querySelector(`[name="st_${CSS.escape(st.npm)}"]`);
-        const ketEl = f.querySelector(`[name="ket_${CSS.escape(st.npm)}"]`);
-        return {
-          npm: st.npm, nama: st.nama, kamar: st.kamar || '-',
-          status: stEl ? stEl.value : 'Hadir',
-          ket: ketEl ? ketEl.value.trim() : ''
-        };
-      });
-
-      if (S.edType === 'absen' && S.ed) {
-        const idx = D.absen.findIndex(a => a.id == S.ed);
-        if (idx >= 0) {
-          D.absen[idx] = { ...D.absen[idx], bulan, tgl, program, mentor: mentorId, gedung, rows, updatedAt: today() };
-          msg('Data absensi harian berhasil diperbarui.');
-        }
-        S.ed = null; S.edType = null;
-      } else {
-        D.absen.unshift({ id: nid(D.absen), bulan, tgl, program, mentor: mentorId, gedung, rows });
-        msg('Absensi periode ' + bulan + ' berhasil disimpan.');
+      if (!user.verified) {
+        showToast('Akun Anda belum dikonfirmasi email.', 'error');
+        return;
       }
-      sv();
-      render();
+      currentUser = user;
+      activeTab = user.role === 'admin' ? 'mahasiswa' : user.role === 'mentor' ? 'profil' : 'biodata';
+      showToast(`Selamat datang, ${user.nama}!`);
+      renderDashboard();
     }
 
-    function editRecord(type, id) {
-      S.edType = type;
-      S.ed = id;
-      render();
-      window.scrollTo(0, 0);
+    async function handleRegister(e, role) {
+      e.preventDefault();
+      const nama = document.getElementById('reg-nama').value.trim();
+      const npm = document.getElementById('reg-npm').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-pass').value;
+
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Email sudah terdaftar!', 'error');
+        return;
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const btn = document.getElementById('btn-reg-submit');
+      btn.disabled = true;
+      btn.innerText = 'Mengirim OTP ke email...';
+
+      const sent = await sendRealVerificationEmail(email, nama, otp, 'Verifikasi Pendaftaran');
+      pendingAuth = { type: 'register', role, nama, npm, email, password, otp };
+      if (sent) {
+        showToast('OTP terkirim ke email Anda via FormSubmit!');
+      } else {
+        showToast(`Email tidak terkirim (cek konfigurasi SENDER_EMAIL).`, 'info');
+      }
+      renderAuth('verify');
     }
 
-    function rmAbsen(id) {
-      ask('Hapus catatan absensi harian ini secara permanen?', () => {
-        D.absen = D.absen.filter(a => a.id != id);
-        if (S.edType === 'absen' && S.ed == id) { S.ed = null; S.edType = null; }
-        sv();
-        render();
-        msg('Data absensi dihapus.');
-      });
+    function handleVerifyOTP(e) {
+      e.preventDefault();
+      const input = document.getElementById('otp-input').value.trim();
+      if (!pendingAuth || input !== pendingAuth.otp) {
+        showToast('Kode OTP tidak cocok!', 'error');
+        return;
+      }
+      const newUser = {
+        id: 'u-' + Date.now(),
+        role: pendingAuth.role,
+        nama: pendingAuth.nama,
+        npm: pendingAuth.npm,
+        email: pendingAuth.email,
+        password: pendingAuth.password,
+        verified: true,
+        prodi: '',
+        gedung: GEDUNG_LIST[0],
+        kamar: '',
+        alamat: '',
+        namaAyah: '',
+        namaIbu: '',
+        kontakAyah: '',
+        kontakIbu: '',
+        foto: '',
+        rekeningBSI: '',
+        instagram: '',
+        sertifikatTerbit: false
+      };
+      db.users.push(newUser);
+      saveDB();
+      pendingAuth = null;
+      showToast('Akun berhasil dikonfirmasi! Silakan login.');
+      renderAuth('login');
     }
 
-    function printAbsenHarian(id) {
-      const a = D.absen.find(x => x.id == id);
-      if (!a) return msg('Data absensi tidak ditemukan.');
-      const mentor = D.mentors.find(m => m.id == a.mentor) || { nama: '-', npm: '-' };
-      const rows = a.rows || [];
-      const rekap = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
-      rows.forEach(r => { if (rekap[r.status] !== undefined) rekap[r.status]++; });
-
-      const tglFmt = a.tgl ? new Date(a.tgl + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-';
-      const win = window.open('', '_blank', 'width=900,height=760');
-      if (!win) return msg('Izinkan pop-up browser untuk mencetak rekap absensi.');
-
-      win.document.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<title>Rekap Absensi Harian - ${e(a.tgl)}</title>
-<style>
-  ${KOP_STYLE}
-  .meta { width: 100%; margin-bottom: 14px; font-size: 11.5pt; }
-  .meta td { padding: 3px 6px; border: none; }
-  table.data { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11.5pt; }
-  table.data th, table.data td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
-  table.data th { background: #f2f2f2; text-align: center; }
-  .center { text-align: center !important; }
-  .rekap-box { margin-top: 14px; display: flex; gap: 18px; font-size: 11.5pt; font-weight: bold; border: 1px solid #000; padding: 8px 12px; }
-  .ttd-wrap { margin-top: 34px; display: flex; justify-content: flex-end; }
-  .ttd { width: 270px; text-align: center; font-size: 12pt; }
-  .ttd-space { height: 74px; }
-  @media print { .no-print { display: none; } }
-</style>
-</head>
-<body>
-  <div class="no-print" style="margin-bottom:14px;text-align:right">
-    <button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer">Cetak / Simpan PDF</button>
-  </div>
-  ${KOP_SURAT_HTML}
-  <h3 style="text-align:center;text-decoration:underline;margin-bottom:14px">REKAPITULASI DAFTAR HADIR PEMBINAAN HARIAN</h3>
-  <table class="meta">
-    <tr><td style="width:170px">Hari / Tanggal</td><td>: ${e(tglFmt)}</td><td style="width:140px">Gedung Asrama</td><td>: ${e(a.gedung || mentor.gedung || '-')}</td></tr>
-    <tr><td>Program Pembinaan</td><td>: Pembinaan ${e(a.program || '-')}</td><td>Mentor Pembina</td><td>: ${e(mentor.nama)}</td></tr>
-  </table>
-  <table class="data">
-    <thead>
-      <tr>
-        <th style="width:40px">No</th>
-        <th style="width:135px">NPM</th>
-        <th>Nama Mahasiswa</th>
-        <th style="width:80px">Kamar</th>
-        <th style="width:95px">Status</th>
-        <th>Keterangan</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rows.length ? rows.map((r, i) => `
-        <tr>
-          <td class="center">${i + 1}</td>
-          <td class="center">${e(r.npm)}</td>
-          <td>${e(r.nama)}</td>
-          <td class="center">${e(r.kamar || '-')}</td>
-          <td class="center"><strong>${e(r.status)}</strong></td>
-          <td>${e(r.ket || '-')}</td>
-        </tr>`).join('') : `<tr><td colspan="6" class="center">Belum ada data kehadiran mahasiswa.</td></tr>`}
-    </tbody>
-  </table>
-  <div class="rekap-box">
-    <span>Total Mahasiswa: ${rows.length}</span>
-    <span>| Hadir: ${rekap.Hadir}</span>
-    <span>| Izin: ${rekap.Izin}</span>
-    <span>| Sakit: ${rekap.Sakit}</span>
-    <span>| Alpa: ${rekap.Alpa}</span>
-  </div>
-  <div class="ttd-wrap">
-    <div class="ttd">
-      <p>Banda Aceh, ${e(tglFmt.split(', ').pop() || a.tgl)}<br>Mentor Pembina Karakter,</p>
-      <div class="ttd-space"></div>
-      <p><strong><u>${e(mentor.nama)}</u></strong><br>NPM. ${e(mentor.npm || '....................')}</p>
-    </div>
-  </div>
-</body>
-</html>`);
-      win.document.close();
+    async function handleForgot(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const user = db.users.find(u => u.email.toLowerCase() === email && u.role !== 'admin');
+      if (!user) {
+        showToast('Email tidak ditemukan atau tidak dapat direset.', 'error');
+        return;
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      await sendRealVerificationEmail(email, user.nama, otp, 'Reset Kata Sandi');
+      pendingAuth = { type: 'reset', email, otp };
+      showToast('Kode OTP reset kata sandi telah dikirim ke email.');
+      renderAuth('reset_new');
     }
 
-    function viewAbsenDetail(id) {
-      const a = D.absen.find(x => x.id == id);
-      if (!a) return;
-      const rows = (a.rows || []).map((r, i) => [i + 1, e(r.npm), `<b>${e(r.nama)}</b>`, e(r.kamar || '-'), badgeStatus(r.status), e(r.ket || '-')]);
-      hasModal = true;
-      $('modal').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal-box" style="max-width:760px;max-height:86vh;overflow:auto">
-        <h3>Detail Absensi Harian (${e(a.tgl)})</h3>
-        <p class="muted">Program: <b>${e(a.program)}</b> • Gedung: <b>${e(a.gedung || '-')}</b> • Mentor: <b>${e(mn(a.mentor))}</b></p>
-        ${T(['No', 'NPM', 'Nama', 'Kamar', 'Status', 'Keterangan'], rows)}
-        <div style="display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem">
-          <button type="button" class="b" onclick="closeModal();printAbsenHarian(${a.id})">Cetak Rekap & TTD</button>
-          <button type="button" class="y" onclick="closeModal()">Tutup</button>
-        </div>
-      </div></div>`;
+    function handleResetPassword(e) {
+      e.preventDefault();
+      const otp = document.getElementById('reset-otp').value.trim();
+      const newPass = document.getElementById('reset-pass').value;
+      if (!pendingAuth || otp !== pendingAuth.otp) {
+        showToast('Kode OTP salah!', 'error');
+        return;
+      }
+      const user = db.users.find(u => u.email.toLowerCase() === pendingAuth.email);
+      if (user) {
+        user.password = newPass;
+        saveDB();
+      }
+      pendingAuth = null;
+      showToast('Kata sandi berhasil diperbarui! Silakan login.');
+      renderAuth('login');
     }
 
-    function verifikasiRekapAbsen(id) {
-      const item = (D.rekap_absen || []).find(r => r.id == id);
-      if (!item) return;
-      item.status = 'Diverifikasi Admin';
-      sv();
-      render();
-      msg('Rekap absensi bulanan berhasil diverifikasi.');
+    // =========================================================
+    // 4. NAVIGASI DASHBOARD (3 PERAN)
+    // =========================================================
+    function setTab(tab) {
+      activeTab = tab;
+      renderDashboard();
     }
 
-    // ---------- INVOICE HONORARIUM TANPA NOMOR SURAT & KOP RESMI ----------
-    function printInvoiceHonor(gajiId) {
-      const g = (D.gaji || []).find(x => x.id == gajiId);
-      if (!g) return msg('Data honor tidak ditemukan.');
-      const mentor = D.mentors.find(m => m.id == g.mentor) || { nama: '-', npm: '-', gedung: '-', rek: '-', hp: '-' };
-      const { bruto, pajak, bersih } = calcHonor(g.nominal);
-      const win = window.open('', '_blank', 'width=850,height=720');
-      if (!win) return msg('Izinkan pop-up browser untuk mengunduh invoice.');
+    function renderDashboard() {
+      if (!currentUser) { renderAuth('login'); return; }
+      // Sinkronkan currentUser dari db
+      const fresh = db.users.find(u => u.id === currentUser.id);
+      if (fresh) currentUser = fresh;
+      updateHeader();
 
-      win.document.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<title>Invoice Honorarium - ${e(mentor.nama)} (${e(g.bulan)})</title>
-<style>
-  ${KOP_STYLE}
-  .inv-head { display: flex; justify-content: space-between; margin-bottom: 18px; border: 1px solid #000; padding: 10px 14px; }
-  table.box { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  table.box th, table.box td { border: 1px solid #000; padding: 8px 10px; text-align: left; }
-  table.box th { background: #f2f2f2; }
-  .right { text-align: right !important; }
-  .ttd-row { margin-top: 40px; display: flex; justify-content: space-between; }
-  .ttd-col { width: 255px; text-align: center; }
-  .space { height: 72px; }
-  @media print { .no-print { display: none; } }
-</style>
-</head>
-<body>
-  <div class="no-print" style="margin-bottom:14px;text-align:right">
-    <button onclick="window.print()" style="padding:8px 16px;font-weight:bold;cursor:pointer">Simpan PDF / Cetak Invoice</button>
-  </div>
-  ${KOP_SURAT_HTML}
-  <h3 style="text-align:center;text-decoration:underline;margin-bottom:16px">BUKTI PEMBAYARAN / INVOICE HONORARIUM MENTOR</h3>
-  <div class="inv-head">
-    <div>
-      <p style="margin:3px 0"><strong>Tanggal Pembayaran:</strong> ${e(g.tgl || '-')}</p>
-      <p style="margin:3px 0"><strong>Periode Bulan:</strong> ${e(g.bulan)}</p>
-      <p style="margin:3px 0"><strong>Status:</strong> ${e(g.status || 'Sudah Dicairkan')}</p>
-    </div>
-    <div>
-      <p style="margin:3px 0"><strong>Penerima:</strong> ${e(mentor.nama)}</p>
-      <p style="margin:3px 0"><strong>NPM / Gedung:</strong> ${e(mentor.npm || '-')} / ${e(mentor.gedung || '-')}</p>
-      <p style="margin:3px 0"><strong>No. Rekening BSI:</strong> ${e(mentor.rek || '-')}</p>
-    </div>
-  </div>
-  <table class="box">
-    <thead>
-      <tr>
-        <th style="width:45px;text-align:center">No</th>
-        <th>Uraian Pembayaran</th>
-        <th style="width:170px">Periode</th>
-        <th style="width:180px" class="right">Jumlah (IDR)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td style="text-align:center">1</td>
-        <td>Honorarium Pembinaan Karakter Mahasiswa KIP-K Asrama USK (Bruto)</td>
-        <td>${e(g.bulan)}</td>
-        <td class="right">${e(rp(bruto))}</td>
-      </tr>
-      <tr>
-        <td style="text-align:center">2</td>
-        <td>Potongan Pajak Penghasilan (PPh Pasal 21 - 5%)</td>
-        <td>${e(g.bulan)}</td>
-        <td class="right">- ${e(rp(pajak))}</td>
-      </tr>
-      <tr>
-        <td colspan="3" class="right"><strong>TOTAL DITERIMA BERSIH (NETTO)</strong></td>
-        <td class="right"><strong>${e(rp(bersih))}</strong></td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="ttd-row">
-    <div class="ttd-col">
-      <p>Penerima Honorarium,<br>Mentor Pembina,</p>
-      <div class="space"></div>
-      <p><strong><u>${e(mentor.nama)}</u></strong><br>NPM. ${e(mentor.npm || '....................')}</p>
-    </div>
-    <div class="ttd-col">
-      <p>Banda Aceh, ${e(g.tgl || '-')}<br>Pengelola UPKM KIP-K,</p>
-      <div class="space"></div>
-      <p><strong><u>${e(D.admin?.nama || 'Alwi Syukron Abdillah')}</u></strong><br>UPT. Pendidikan Agama & Pembinaan Karakter</p>
-    </div>
-  </div>
-</body>
-</html>`);
-      win.document.close();
-    }
-
-    function renderAbsenPage(isAdmin) {
-      const curM = !isAdmin ? me() : null;
-      const editing = (S.edType === 'absen' && S.ed) ? D.absen.find(a => a.id == S.ed) : null;
-      const defBulan = editing ? getAbsBulan(editing) : getAbsBulan({ tgl: today() });
-      const defTgl = editing ? editing.tgl : today();
-      const defProg = editing ? editing.program : 'Subuh';
-      const defMentor = editing ? editing.mentor : (curM ? curM.id : (D.mentors[0]?.id || ''));
-      const defGd = editing ? editing.gedung : (curM ? curM.gedung : (D.mentors.find(m => m.id == defMentor)?.gedung || 'Semua'));
-
-      let list = D.absen.slice();
-      if (!isAdmin && curM) list = list.filter(a => String(a.mentor) === String(curM.id) || a.gedung === curM.gedung);
-      if (S.fAbsBl) list = list.filter(a => getAbsBulan(a) === S.fAbsBl);
-      if (S.fAbsTgl) list = list.filter(a => a.tgl === S.fAbsTgl);
-      if (S.fAbsGd) list = list.filter(a => a.gedung === S.fAbsGd);
-      list.sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)));
-
-      const dailySummary = {};
-      list.forEach(a => {
-        if (!dailySummary[a.tgl]) dailySummary[a.tgl] = { bulan: getAbsBulan(a), sesi: 0, Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
-        dailySummary[a.tgl].sesi++;
-        (a.rows || []).forEach(r => { if (dailySummary[a.tgl][r.status] !== undefined) dailySummary[a.tgl][r.status]++; });
-      });
-      const rekapHariRows = Object.keys(dailySummary).sort((a, b) => b.localeCompare(a)).map(tgl => {
-        const d = dailySummary[tgl];
-        return [`<b>${e(tgl)}</b><br><small class="muted">${e(d.bulan)}</small>`, `${d.sesi} Sesi`, `<span class="tag ok">${d.Hadir}</span>`, `<span class="tag iz">${d.Izin}</span>`, `<span class="tag sk">${d.Sakit}</span>`, `<span class="tag al">${d.Alpa}</span>`];
-      });
-
-      const monthlySummary = {};
-      list.forEach(a => {
-        const bl = getAbsBulan(a);
-        if (!monthlySummary[bl]) monthlySummary[bl] = { sesi: 0, Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
-        monthlySummary[bl].sesi++;
-        (a.rows || []).forEach(r => { if (monthlySummary[bl][r.status] !== undefined) monthlySummary[bl][r.status]++; });
-      });
-      const rekapBulanRows = ABS_BL_LIST.filter(bl => monthlySummary[bl]).map(bl => {
-        const d = monthlySummary[bl];
-        const total = d.Hadir + d.Izin + d.Sakit + d.Alpa;
-        const pct = total ? Math.round((d.Hadir / total) * 100) + '%' : '0%';
-        return [`<b>${e(bl)}</b>`, `${d.sesi} Pertemuan`, `<span class="tag ok">${d.Hadir}</span>`, `<span class="tag iz">${d.Izin}</span>`, `<span class="tag sk">${d.Sakit}</span>`, `<span class="tag al">${d.Alpa}</span>`, `<b>${pct}</b>`];
-      });
-
-      const uploadedRekaps = (D.rekap_absen || []).filter(r => isAdmin || String(r.mentor) === String(curM?.id));
-      const uploadedRekapRows = uploadedRekaps.map(r => [
-        `<b>${e(r.bulan)}</b><br><small class="muted">Dikirim: ${e(r.tgl)}</small>`,
-        `<b>${e(mn(r.mentor))}</b><br><small class="muted">${e(r.gedung || '-')}</small>`,
-        `<small>H:${r.hadir} | I:${r.izin} | S:${r.sakit} | A:${r.alpa}</small>`,
-        e(r.catatan || '-') + att(r.file),
-        `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
-          ${r.status === 'Diverifikasi Admin' ? `<span class="tag ok">${e(r.status)}</span>` : `<span class="tag y">${e(r.status || 'Terkirim')}</span>`}
-          ${isAdmin && r.status !== 'Diverifikasi Admin' ? `<button type="button" class="s" onclick="verifikasiRekapAbsen(${r.id})">Verifikasi</button>` : ''}
-          <button type="button" class="s r" onclick="rmItem('rekap_absen',${r.id})">Hapus</button>
-        </div>`
-      ]);
-
-      const tableRows = list.map(a => {
-        const c = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
-        (a.rows || []).forEach(r => { if (c[r.status] !== undefined) c[r.status]++; });
-        const summaryTxt = `H:${c.Hadir} | I:${c.Izin} | S:${c.Sakit} | A:${c.Alpa}`;
-        return [
-          `<b>${e(a.tgl)}</b><br><small class="muted">${e(getAbsBulan(a))}</small>`,
-          `<span class="tag">${e(a.program)}</span>`,
-          e(a.gedung || '-'),
-          e(mn(a.mentor)),
-          `<small><b>${summaryTxt}</b><br><span class="muted">(${(a.rows || []).length} mhs)</span></small>`,
-          `<div style="display:flex;flex-wrap:wrap;gap:4px">
-            <button type="button" class="s" onclick="viewAbsenDetail(${a.id})">Lihat</button>
-            <button type="button" class="s b" onclick="printAbsenHarian(${a.id})">Cetak Rekap</button>
-            <button type="button" class="s y" onclick="editRecord('absen',${a.id})">Edit</button>
-            <button type="button" class="s r" onclick="rmAbsen(${a.id})">Hapus</button>
-          </div>`
+      let tabs = [];
+      if (currentUser.role === 'mahasiswa') {
+        tabs = [
+          { id: 'biodata', icon: 'fa-id-card', label: 'Biodata' },
+          { id: 'program', icon: 'fa-calendar-check', label: 'Program' },
+          { id: 'perizinan', icon: 'fa-file-signature', label: 'Perizinan' },
+          { id: 'kartu', icon: 'fa-qrcode', label: 'Kartu Asrama' },
+          { id: 'sertifikat', icon: 'fa-award', label: 'Sertifikat' },
+          { id: 'informasi', icon: 'fa-bullhorn', label: 'Informasi' }
         ];
-      });
+      } else if (currentUser.role === 'mentor') {
+        tabs = [
+          { id: 'profil', icon: 'fa-user-tie', label: 'Profil Mentor' },
+          { id: 'mentee', icon: 'fa-users', label: 'Data Mahasiswa' },
+          { id: 'program', icon: 'fa-clipboard-list', label: 'Program & Lapor' },
+          { id: 'perizinan', icon: 'fa-file-signature', label: 'Perizinan' },
+          { id: 'kartu', icon: 'fa-qrcode', label: 'Kartu Mentor' },
+          { id: 'gaji', icon: 'fa-wallet', label: 'Informasi Gaji' }
+        ];
+      } else {
+        tabs = [
+          { id: 'mahasiswa', icon: 'fa-user-graduate', label: 'Data Mahasiswa' },
+          { id: 'mentor', icon: 'fa-chalkboard-user', label: 'Data Mentor' },
+          { id: 'perizinan', icon: 'fa-file-circle-check', label: 'Perizinan' },
+          { id: 'gaji', icon: 'fa-money-bill-wave', label: 'Gaji Mentor' },
+          { id: 'sertifikat', icon: 'fa-award', label: 'Terbitkan Sertifikat' },
+          { id: 'pemanggilan', icon: 'fa-triangle-exclamation', label: 'Surat Pemanggilan' }
+        ];
+      }
 
-      return `<div class="anim-in">
-        <h2>Absensi Harian & Rekap Bulanan</h2>
-        <form id="absenCrudForm" class="card" onsubmit="return false">
-          <h3>${editing ? 'Edit Absensi Tanggal ' + e(editing.tgl) : 'Input Absensi Harian Manual'}</h3>
-          <div class="row">
-            <div><label>Periode Bulan</label><select name="bulan">${so(ABS_BL_LIST, defBulan, x => x, x => x)}</select></div>
-            <div><label>Tanggal Pembinaan</label><input type="date" name="tgl" min="2026-08-01" max="2027-08-31" value="${e(defTgl)}" required></div>
-            <div><label>Program</label><select name="program">${so(PRG_LIST, defProg, x => x, x => x)}</select></div>
-            ${isAdmin
-              ? `<div><label>Mentor Pembina</label><select name="mentor" onchange="refreshAbsenFormRows()">${so(D.mentors, defMentor, m => m.id, m => m.nama + ' (' + (m.gedung || '-') + ')')}</select></div>
-                 <div><label>Gedung</label><select name="gedung" onchange="refreshAbsenFormRows()"><option value="Semua">Sesuai Mentor</option>${so(G, defGd, x => x, x => x)}</select></div>`
-              : `<input type="hidden" name="mentor" value="${e(curM?.id || '')}"><input type="hidden" name="gedung" value="${e(curM?.gedung || '')}">`
-            }
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="animate-fade-up space-y-6">
+          <!-- Navigasi Pill Modern -->
+          <div class="bg-white rounded-[2rem] p-2.5 shadow-sm border border-indigo-100/80 flex flex-wrap gap-1.5 no-print">
+            ${tabs.map(t => `
+              <button onclick="setTab('${t.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${activeTab === t.id ? 'bg-[#2f5bea] text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-indigo-50 hover:text-[#2f5bea]'}">
+                <i class="fa-solid ${t.icon}"></i><span>${t.label}</span>
+              </button>
+            `).join('')}
           </div>
-          <div id="absenRowsBox" style="margin-top:.8rem"></div>
-          <p style="margin-top:.9rem;display:flex;gap:.6rem;flex-wrap:wrap">
-            <button type="button" onclick="saveManualAbsen()">${editing ? 'Simpan Perubahan Absen' : 'Simpan Absensi Harian'}</button>
-            ${editing ? `<button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal Edit</button>` : ''}
-          </p>
-        </form>
-
-        <div class="card">
-          <h3>Rekapitulasi Kehadiran Per Hari</h3>
-          ${T(['Tanggal & Periode', 'Jumlah Sesi', 'Hadir', 'Izin', 'Sakit', 'Alpa'], rekapHariRows)}
+          <!-- Konten Tab -->
+          <div id="tab-content"></div>
         </div>
+      `;
 
-        <div class="card">
-          <h3>Rekapitulasi Kehadiran Per Bulan (Agustus 2026 – Agustus 2027)</h3>
-          ${T(['Periode Bulan', 'Total Sesi', 'Hadir', 'Izin', 'Sakit', 'Alpa', 'Persentase Hadir'], rekapBulanRows)}
-        </div>
-
-        ${!isAdmin ? F('uploadRekapBulanan', `
-          <h3>Upload Rekap Absensi Bulanan</h3>
-          <div class="row">
-            ${sel('bulan', 'Pilih Periode Bulan Rekap', absBulanOpt)}
-            ${fil('file', 'Lampiran File Rekap PDF/Dokumen (opsional)', 0)}
-          </div>
-          ${ta('catatan', 'Catatan Ringkas Rekap Bulanan')}
-        `, 'Upload Rekap') : ''}
-
-        <div class="card">
-          <h3>Arsip Rekap Absensi Bulanan</h3>
-          ${T(['Periode Bulan', 'Mentor & Gedung', 'Ringkasan Kehadiran', 'Catatan & Lampiran', 'Status & Aksi'], uploadedRekapRows)}
-        </div>
-
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.7rem">
-            <h3 style="margin:0">Daftar Riwayat Absensi Harian</h3>
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-              <select onchange="S.fAbsBl=this.value;render()" style="width:auto;padding:.35rem .7rem"><option value="">Semua Bulan (Agt 2026 - Agt 2027)</option>${so(ABS_BL_LIST, S.fAbsBl, x => x, x => x)}</select>
-              <input type="date" min="2026-08-01" max="2027-08-31" value="${e(S.fAbsTgl)}" onchange="S.fAbsTgl=this.value;render()" style="width:auto;padding:.35rem .7rem">
-              ${isAdmin ? `<select onchange="S.fAbsGd=this.value;render()" style="width:auto;padding:.35rem .7rem"><option value="">Semua Gedung</option>${so(G, S.fAbsGd, x => x, x => x)}</select>` : ''}
-              ${(S.fAbsBl || S.fAbsTgl || S.fAbsGd) ? `<button type="button" class="s y" onclick="S.fAbsBl='';S.fAbsTgl='';S.fAbsGd='';render()">Reset Filter</button>` : ''}
-            </div>
-          </div>
-          ${T(['Tanggal & Periode', 'Program', 'Gedung', 'Mentor', 'Rekap', 'Aksi'], tableRows)}
-        </div>
-      </div>`;
+      const tc = document.getElementById('tab-content');
+      if (currentUser.role === 'mahasiswa') renderMahasiswaTab(tc);
+      else if (currentUser.role === 'mentor') renderMentorTab(tc);
+      else renderAdminTab(tc);
     }
 
-    // ---------- GALERI FOTO (CRUD LENGKAP) ----------
-    function renderGaleriPage(canManage) {
-      const items = (D.galeri || []).slice().sort((a, b) => (b.id || 0) - (a.id || 0));
-      const editing = (S.edType === 'galeri' && S.ed) ? items.find(x => x.id == S.ed) : null;
-
-      const cardsHtml = items.length ? `<div class="gal">${items.map(g => {
-        const imgSrc = g.foto?.d || g.foto || 'https://placehold.co/600x400/e3f6e8/14532d?text=Kegiatan+Asrama';
-        return `<div class="gal-card">
-          <img src="${e(imgSrc)}" alt="${e(g.judul || 'Foto Kegiatan')}" onclick="viewImg('${e(imgSrc)}','${e(g.judul || '')} (${e(g.tgl || '')})')" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e3f6e8/14532d?text=Foto+Kegiatan'">
-          <div class="gal-body">
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:.35rem">
-                <span class="tag">${e(g.program || 'Kegiatan')}</span>
-                <small class="muted">${e(g.tgl || '-')}</small>
+    // =========================================================
+    // 5. DASHBOARD MAHASISWA
+    // =========================================================
+    function renderMahasiswaTab(el) {
+      if (activeTab === 'biodata') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Biodata Mahasiswa KIP-K</h2>
+            <p class="text-xs text-slate-500 mb-6">Lengkapi data diri dan pilih gedung asrama Anda.</p>
+            <form onsubmit="saveBiodata(event)" class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2 flex items-center gap-4 mb-2">
+                <img id="preview-foto" src="${currentUser.foto || 'https://placehold.co/96x96/e0e7ff/2f5bea?text=Foto'}" class="w-20 h-20 rounded-2xl object-cover border border-indigo-100" />
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Perbarui Foto Profil</label>
+                  <input type="file" accept="image/*" onchange="handleFotoUpload(event)" class="text-xs text-slate-500" />
+                </div>
               </div>
-              <b>${e(g.judul || 'Dokumentasi Pembinaan')}</b>
-              <p class="muted" style="font-size:13px;margin:.3rem 0">${e(g.ket || '')}</p>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+                <input id="bio-nama" value="${currentUser.nama || ''}" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPM</label>
+                <input id="bio-npm" value="${currentUser.npm || ''}" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Gedung Asrama</label>
+                <select id="bio-gedung" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+                  ${GEDUNG_LIST.map(g => `<option value="${g}" ${currentUser.gedung === g ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Kamar</label>
+                <input id="bio-kamar" value="${currentUser.kamar || ''}" placeholder="Contoh: 204" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi</label>
+                <input id="bio-prodi" value="${currentUser.prodi || ''}" placeholder="Contoh: Informatika" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Asal</label>
+                <input id="bio-alamat" value="${currentUser.alamat || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ayah</label>
+                <input id="bio-ayah" value="${currentUser.namaAyah || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kontak Ayah (HP/WA)</label>
+                <input id="bio-kontak-ayah" value="${currentUser.kontakAyah || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ibu</label>
+                <input id="bio-ibu" value="${currentUser.namaIbu || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kontak Ibu (HP/WA)</label>
+                <input id="bio-kontak-ibu" value="${currentUser.kontakIbu || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+              </div>
+              <div class="sm:col-span-2 pt-2">
+                <button type="submit" class="bg-[#2f5bea] hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Biodata
+                </button>
+              </div>
+            </form>
+          </div>`;
+      } else if (activeTab === 'program') {
+        const logs = db.program.filter(p => p.mahasiswaId === currentUser.id);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Riwayat Program &amp; Kehadiran</h2>
+            <p class="text-xs text-slate-500 mb-5">Laporan kehadiran dan catatan pembinaan yang diinput oleh mentor Anda.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-indigo-50/70 text-slate-600 uppercase text-[11px]">
+                  <tr><th class="p-3 rounded-l-xl">Bulan</th><th class="p-3">Jenis</th><th class="p-3">Keterangan</th><th class="p-3 rounded-r-xl">Mentor</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${logs.length ? logs.map(l => `
+                    <tr>
+                      <td class="p-3 font-bold">${l.bulan}</td>
+                      <td class="p-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${l.tipe === 'Kehadiran' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${l.tipe}</span></td>
+                      <td class="p-3">${l.keterangan}</td>
+                      <td class="p-3 text-slate-500">${l.mentorNama}</td>
+                    </tr>`).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada laporan program.</td></tr>`}
+                </tbody>
+              </table>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--b)">
-              <small class="muted">Gedung: ${e(g.gedung || 'Semua')}</small>
-              <div style="display:flex;gap:4px">
-                <button type="button" class="s" onclick="viewImg('${e(imgSrc)}','${e(g.judul || '')}')">Lihat</button>
-                ${canManage ? `<button type="button" class="s y" onclick="editRecord('galeri',${g.id})">Edit</button><button type="button" class="s r" onclick="rmItem('galeri',${g.id})">Hapus</button>` : ''}
+          </div>`;
+      } else if (activeTab === 'perizinan') {
+        renderPerizinanSection(el);
+      } else if (activeTab === 'kartu') {
+        renderKartuKeanggotaan(el);
+      } else if (activeTab === 'sertifikat') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80 text-center">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-2">Sertifikat Kelulusan Asrama</h2>
+            ${currentUser.sertifikatTerbit ? `
+              <div id="sertifikat-box" class="max-w-2xl mx-auto mt-4 p-8 rounded-3xl border-4 border-[#2f5bea] bg-gradient-to-br from-white via-indigo-50/40 to-blue-50 text-center">
+                <div class="flex justify-center gap-3 mb-4">
+                  <img src="${LOGO_URLS.asrama}" class="w-10 h-10 rounded-lg object-cover" />
+                  <img src="${LOGO_URLS.papk}" class="w-10 h-10 rounded-lg object-cover" />
+                  <img src="${LOGO_URLS.upkm}" class="w-10 h-10 rounded-lg object-cover" />
+                </div>
+                <p class="text-xs font-bold uppercase tracking-widest text-[#2f5bea]">Sertifikat Kelulusan</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 mt-2">Pembinaan Karakter KIP-K Asrama USK</h3>
+                <p class="text-xs text-slate-500 mt-4">Diberikan kepada:</p>
+                <p class="text-xl font-extrabold text-[#2f5bea] mt-1">${currentUser.nama}</p>
+                <p class="text-xs text-slate-600">NPM: ${currentUser.npm} • Gedung ${currentUser.gedung}</p>
+                <div class="mt-6 pt-4 border-t border-indigo-100 text-xs text-slate-600">
+                  <p class="font-bold text-slate-900">Aditya Rivaldi, S.H., L.LM</p>
+                  <p>Kepala Unit Pembinaan Karakter Mahasiswa KIP-K Asrama</p>
+                </div>
               </div>
+              <button onclick="downloadCardPNG('sertifikat-box', 'Sertifikat_${currentUser.npm}')" class="mt-5 bg-[#2f5bea] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">
+                <i class="fa-solid fa-download mr-1.5"></i> Unduh Sertifikat (PNG)
+              </button>
+            ` : `
+              <div class="py-12 text-slate-400">
+                <i class="fa-solid fa-lock text-4xl mb-3"></i>
+                <p class="text-sm font-semibold">Sertifikat belum diterbitkan oleh Administrator.</p>
+              </div>
+            `}
+          </div>`;
+      } else if (activeTab === 'informasi') {
+        const infos = db.informasi.filter(i => !i.targetUserId || i.targetUserId === currentUser.id);
+        el.innerHTML = `
+          <div class="space-y-4">
+            ${infos.map(i => `
+              <div class="bg-white rounded-[2rem] p-6 shadow-sm border ${i.tipe === 'Pemanggilan' ? 'border-rose-300 bg-rose-50/40' : 'border-indigo-100/80'}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-3 py-1 rounded-full text-[11px] font-bold ${i.tipe === 'Pemanggilan' ? 'bg-rose-600 text-white' : 'bg-indigo-100 text-[#2f5bea]'}">${i.tipe}</span>
+                  <span class="text-xs text-slate-400">${i.createdAt}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">${i.judul}</h3>
+                <p class="text-sm text-slate-600 mt-1">${i.isi}</p>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+    }
+
+    function handleFotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentUser.foto = ev.target.result;
+        saveDB();
+        const img = document.getElementById('preview-foto');
+        if (img) img.src = currentUser.foto;
+        showToast('Foto profil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveBiodata(e) {
+      e.preventDefault();
+      currentUser.nama = document.getElementById('bio-nama').value.trim();
+      currentUser.npm = document.getElementById('bio-npm').value.trim();
+      currentUser.gedung = document.getElementById('bio-gedung').value;
+      currentUser.kamar = document.getElementById('bio-kamar').value.trim();
+      currentUser.prodi = document.getElementById('bio-prodi').value.trim();
+      currentUser.alamat = document.getElementById('bio-alamat').value.trim();
+      currentUser.namaAyah = document.getElementById('bio-ayah').value.trim();
+      currentUser.kontakAyah = document.getElementById('bio-kontak-ayah').value.trim();
+      currentUser.namaIbu = document.getElementById('bio-ibu').value.trim();
+      currentUser.kontakIbu = document.getElementById('bio-kontak-ibu').value.trim();
+      saveDB();
+      showToast('Biodata berhasil disimpan!');
+    }
+
+    // =========================================================
+    // 6. PERIZINAN (MAHASISWA & MENTOR) + ASR-IZN-YYYYMMDD
+    // =========================================================
+    function renderPerizinanSection(el) {
+      const list = db.perizinan.filter(p => p.userId === currentUser.id);
+      el.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-sm border border-indigo-100/80">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-4">Ajukan Perizinan Baru</h2>
+            <form onsubmit="submitIzin(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Izin</label>
+                <input type="date" id="izin-tgl" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kembali</label>
+                <input type="date" id="izin-kembali" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Keperluan</label>
+                <textarea id="izin-keperluan" required rows="3" placeholder="Jelaskan alasan izin..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti (Foto/PDF)</label>
+                <input type="file" id="izin-bukti" class="w-full text-xs text-slate-500">
+              </div>
+              <button type="submit" class="w-full bg-[#2f5bea] text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Pengajuan Izin</button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 shadow-sm border border-indigo-100/80">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-4">Riwayat Perizinan Anda</h2>
+            <div class="space-y-3">
+              ${list.length ? list.map(p => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-extrabold text-xs text-[#2f5bea]">${p.id}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : p.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
+                      ${p.returned ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Sudah Kembali</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1"><b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b> — ${p.keperluan}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${p.status === 'Disetujui' ? `
+                      <button onclick="openKartuIzinModal('${p.id}')" class="bg-[#1e2433] text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal"><i class="fa-solid fa-qrcode mr-1"></i>Kartu</button>
+                      ${!p.returned ? `<button onclick="confirmReturn('${p.id}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal">Konfirmasi Kembali</button>` : ''}
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('') : `<p class="text-sm text-slate-400 text-center py-8">Belum ada riwayat perizinan.</p>`}
             </div>
           </div>
         </div>`;
-      }).join('')}</div>` : `<div class="card"><p class="muted">Belum ada foto dokumentasi kegiatan di galeri.</p></div>`;
-
-      const uploadForm = canManage ? (editing
-        ? `${F('saveGaleri', `<h3>Edit Foto Galeri</h3><input type="hidden" name="id" value="${editing.id}"><div class="row"><div><label>Judul Kegiatan</label><input name="judul" value="${e(editing.judul)}" required></div>${sel('program', 'Kategori Program', so(['Subuh', 'Maghrib', 'Isya', 'Kegiatan Umum'], editing.program, x => x, x => x))}${sel('gedung', 'Gedung', '<option value="Semua">Semua Gedung</option>' + so(G, editing.gedung, x => x, x => x))}<div><label>Tanggal</label><input type="date" name="tgl" value="${e(editing.tgl)}" required></div></div><div class="row" style="margin-top:.4rem">${fil('foto', 'Ganti File Foto (opsional)', 0)}<div><label>Keterangan</label><input name="ket" value="${e(editing.ket || '')}"></div></div>`, 'Simpan Perubahan')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal Edit</button></p>`
-        : F('saveGaleri', `<h3>Unggah Foto Kegiatan Baru</h3><div class="row">${inp('judul', 'Judul Kegiatan')}${sel('program', 'Kategori Program', PRG + '<option value="Kegiatan Umum">Kegiatan Umum</option>')}${sel('gedung', 'Gedung', '<option value="Semua">Semua Gedung</option>' + opt(G))}${inp('tgl', 'Tanggal', 'date', 'value="' + today() + '"')}</div><div class="row" style="margin-top:.4rem">${fil('foto', 'Pilih File Foto (JPG/PNG)', 1)}${inp('ket', 'Keterangan Singkat', 'text', 'placeholder="Contoh: Pembinaan Subuh berjamaah..."')}</div>`, 'Unggah ke Galeri')
-      ) : '';
-
-      return `<div class="anim-in">
-        <h2>Galeri Dokumentasi Kegiatan</h2>
-        ${uploadForm}
-        ${cardsHtml}
-      </div>`;
     }
 
-    function rmItem(col, id) {
-      ask('Hapus item ini secara permanen?', () => {
-        D[col] = (D[col] || []).filter(x => x.id != id);
-        if (S.ed == id) { S.ed = null; S.edType = null; }
-        sv();
-        render();
-        msg('Item berhasil dihapus.');
+    function submitIzin(e) {
+      e.preventDefault();
+      const tglIzin = document.getElementById('izin-tgl').value;
+      const tglKembali = document.getElementById('izin-kembali').value;
+      const keperluan = document.getElementById('izin-keperluan').value.trim();
+      const fileInput = document.getElementById('izin-bukti');
+      const id = `ASR-IZN-${tglIzin.replaceAll('-', '')}`;
+      db.perizinan.unshift({
+        id,
+        userId: currentUser.id,
+        role: currentUser.role,
+        nama: currentUser.nama,
+        npm: currentUser.npm,
+        gedung: currentUser.gedung,
+        tglIzin,
+        tglKembali,
+        keperluan,
+        buktiNama: fileInput.files[0]?.name || 'Tidak ada lampiran',
+        status: 'Menunggu',
+        returned: false,
+        createdAt: new Date().toLocaleDateString('id-ID')
+      });
+      saveDB();
+      showToast(`Pengajuan izin ${id} berhasil dikirim!`);
+      renderDashboard();
+    }
+
+    function confirmReturn(izinId) {
+      const p = db.perizinan.find(x => x.id === izinId);
+      if (p) {
+        p.returned = true;
+        p.returnedAt = new Date().toLocaleString('id-ID');
+        saveDB();
+        showToast('Kehadiran kembali ke asrama telah dikonfirmasi!');
+        renderDashboard();
+      }
+    }
+
+    function openKartuIzinModal(izinId) {
+      const p = db.perizinan.find(x => x.id === izinId);
+      if (!p) return;
+      openModal(`
+        <div id="kartu-izin-print" class="p-6 rounded-3xl border-2 border-[#2f5bea] bg-white">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-4">
+            <div class="flex items-center gap-1.5">
+              <img src="${LOGO_URLS.asrama}" class="w-8 h-8 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.papk}" class="w-8 h-8 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.upkm}" class="w-8 h-8 rounded-lg object-cover" />
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-bold uppercase text-[#2f5bea]">Surat Bukti Izin</p>
+              <p class="text-xs font-extrabold text-slate-900">${p.id}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4 items-center">
+            <div class="col-span-2 text-xs space-y-1.5">
+              <p><span class="text-slate-400">Nama:</span> <b>${p.nama}</b></p>
+              <p><span class="text-slate-400">NPM:</span> <b>${p.npm}</b></p>
+              <p><span class="text-slate-400">Gedung:</span> <b>${p.gedung}</b></p>
+              <p><span class="text-slate-400">Izin:</span> <b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b></p>
+              <p><span class="text-slate-400">Keperluan:</span> ${p.keperluan}</p>
+            </div>
+            <div class="flex flex-col items-center">
+              <div id="qr-izin-box" class="p-1.5 border border-slate-200 rounded-xl bg-white"></div>
+              <span class="text-[9px] text-slate-400 mt-1">Scan Validasi</span>
+            </div>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Sah &amp; Disetujui Elektronik</span>
+            <div class="text-right">
+              <p class="font-bold text-slate-900">Aditya Rivaldi, S.H., L.LM</p>
+              <p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button onclick="downloadCardPNG('kartu-izin-print','${p.id}')" class="bg-[#2f5bea] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
+          <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
+        </div>
+      `);
+      setTimeout(() => renderQR('qr-izin-box', `${p.id}|${p.npm}|${p.status}`, 84), 80);
+    }
+
+    // =========================================================
+    // 7. KARTU KEANGGOTAAN ASRAMA USK (MAHASISWA & MENTOR)
+    // =========================================================
+    function renderKartuKeanggotaan(el) {
+      el.innerHTML = `
+        <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80 flex flex-col items-center">
+          <div id="kartu-asrama-box" class="w-full max-w-md rounded-3xl hero-animated-bg text-white p-6 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/15"></div>
+            <div class="relative z-10 flex items-center justify-between border-b border-white/20 pb-3 mb-4">
+              <div class="flex items-center gap-1.5">
+                <img src="${LOGO_URLS.asrama}" class="w-8 h-8 rounded-lg bg-white p-0.5 object-cover" />
+                <img src="${LOGO_URLS.papk}" class="w-8 h-8 rounded-lg bg-white p-0.5 object-cover" />
+                <img src="${LOGO_URLS.upkm}" class="w-8 h-8 rounded-lg bg-white p-0.5 object-cover" />
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">${currentUser.role === 'mentor' ? 'MENTOR' : 'MAHASISWA'}</span>
+            </div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wide text-blue-100 mb-3">Kartu Keanggotaan Asrama USK</h3>
+            <div class="flex items-center justify-between gap-4">
+              <div class="text-xs space-y-1">
+                <p class="text-base font-extrabold">${currentUser.nama}</p>
+                <p class="text-blue-100">NPM: <b class="text-white">${currentUser.npm}</b></p>
+                <p class="text-blue-100">Prodi: <b class="text-white">${currentUser.prodi || '-'}</b></p>
+                <p class="text-blue-100">Gedung: <b class="text-white">${currentUser.gedung}</b> / Kamar <b class="text-white">${currentUser.kamar || '-'}</b></p>
+              </div>
+              <div class="bg-white p-1.5 rounded-2xl shrink-0">
+                <div id="qr-kartu-box"></div>
+              </div>
+            </div>
+          </div>
+          <button onclick="downloadCardPNG('kartu-asrama-box','Kartu_Asrama_${currentUser.npm}')" class="mt-6 bg-[#1e2433] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">
+            <i class="fa-solid fa-download mr-1.5"></i> Download Kartu (PNG)
+          </button>
+        </div>`;
+      setTimeout(() => renderQR('qr-kartu-box', `USK-ASR|${currentUser.role}|${currentUser.npm}|${currentUser.gedung}`, 80), 80);
+    }
+
+    // =========================================================
+    // 8. DASHBOARD MENTOR
+    // =========================================================
+    function renderMentorTab(el) {
+      if (activeTab === 'profil') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-5">Profil Mentor Asrama</h2>
+            <form onsubmit="saveMentorProfil(event)" class="grid sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-bold mb-1">Nama</label><input id="mp-nama" value="${currentUser.nama || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">NPM</label><input id="mp-npm" value="${currentUser.npm || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Prodi</label><input id="mp-prodi" value="${currentUser.prodi || ''}" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Gedung Tugas</label>
+                <select id="mp-gedung" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  ${GEDUNG_LIST.map(g => `<option value="${g}" ${currentUser.gedung === g ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold mb-1">No. Rekening BSI</label><input id="mp-bsi" value="${currentUser.rekeningBSI || ''}" placeholder="7123456789" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Instagram</label><input id="mp-ig" value="${currentUser.instagram || ''}" placeholder="@username" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div class="sm:col-span-2"><button type="submit" class="bg-[#2f5bea] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">Simpan Profil</button></div>
+            </form>
+          </div>`;
+      } else if (activeTab === 'mentee') {
+        const mentees = db.users.filter(u => u.role === 'mahasiswa' && u.gedung === currentUser.gedung);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Data Mahasiswa Binaan (${currentUser.gedung})</h2>
+            <p class="text-xs text-slate-500 mb-4">Otomatis menampilkan mahasiswa sesuai gedung Anda.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-indigo-50/70 text-slate-600 uppercase text-[11px]"><tr><th class="p-3">Nama</th><th class="p-3">NPM</th><th class="p-3">Prodi</th><th class="p-3">Kamar</th><th class="p-3">Kontak Ortu</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${mentees.length ? mentees.map(m => `<tr><td class="p-3 font-bold">${m.nama}</td><td class="p-3">${m.npm}</td><td class="p-3">${m.prodi || '-'}</td><td class="p-3">${m.kamar || '-'}</td><td class="p-3">${m.kontakAyah || m.kontakIbu || '-'}</td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada mahasiswa di gedung ini.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'program') {
+        const mentees = db.users.filter(u => u.role === 'mahasiswa' && u.gedung === currentUser.gedung);
+        const logs = db.program.filter(p => p.mentorId === currentUser.id);
+        el.innerHTML = `
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-sm border border-indigo-100/80">
+              <h2 class="text-lg font-extrabold mb-4">Laporkan Kehadiran / Permasalahan</h2>
+              <form onsubmit="submitProgramLog(event)" class="space-y-3">
+                <select id="prog-mhs" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="">-- Pilih Mahasiswa --</option>
+                  ${mentees.map(m => `<option value="${m.id}">${m.nama} (${m.npm})</option>`).join('')}
+                </select>
+                <input type="month" id="prog-bulan" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                <select id="prog-tipe" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="Kehadiran">Kehadiran</option>
+                  <option value="Permasalahan">Permasalahan</option>
+                </select>
+                <textarea id="prog-ket" required rows="3" placeholder="Tulis detail laporan..." class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></textarea>
+                <button type="submit" class="w-full bg-[#2f5bea] text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Laporan</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 shadow-sm border border-indigo-100/80">
+              <h2 class="text-lg font-extrabold mb-4">Riwayat Laporan Anda</h2>
+              <div class="space-y-2.5">
+                ${logs.length ? logs.map(l => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border text-xs">
+                    <div class="flex justify-between font-bold mb-1"><span>${l.mahasiswaNama} (${l.bulan})</span><span class="${l.tipe === 'Kehadiran' ? 'text-emerald-600' : 'text-rose-600'}">${l.tipe}</span></div>
+                    <p class="text-slate-600">${l.keterangan}</p>
+                  </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Belum ada laporan.</p>`}
+              </div>
+            </div>
+          </div>`;
+      } else if (activeTab === 'perizinan') {
+        renderPerizinanSection(el);
+      } else if (activeTab === 'kartu') {
+        renderKartuKeanggotaan(el);
+      } else if (activeTab === 'gaji') {
+        const myGaji = db.gaji.filter(g => g.mentorId === currentUser.id);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <h2 class="text-xl font-extrabold mb-4">Riwayat Pencairan Gaji Mentor</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-indigo-50/70 text-slate-600 uppercase text-[11px]"><tr><th class="p-3">Bulan</th><th class="p-3">Bruto</th><th class="p-3">PPh (5%)</th><th class="p-3">Bersih</th><th class="p-3">Status</th></tr></thead>
+                <tbody class="divide-y">
+                  ${myGaji.length ? myGaji.map(g => `<tr><td class="p-3 font-bold">${g.bulan}</td><td class="p-3">${formatRupiah(g.nominalBruto)}</td><td class="p-3 text-rose-600">-${formatRupiah(g.pph)}</td><td class="p-3 font-extrabold text-emerald-700">${formatRupiah(g.nominalBersih)}</td><td class="p-3"><span class="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold">${g.status}</span></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat pencairan gaji.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+    }
+
+    function saveMentorProfil(e) {
+      e.preventDefault();
+      currentUser.nama = document.getElementById('mp-nama').value.trim();
+      currentUser.npm = document.getElementById('mp-npm').value.trim();
+      currentUser.prodi = document.getElementById('mp-prodi').value.trim();
+      currentUser.gedung = document.getElementById('mp-gedung').value;
+      currentUser.rekeningBSI = document.getElementById('mp-bsi').value.trim();
+      currentUser.instagram = document.getElementById('mp-ig').value.trim();
+      saveDB();
+      showToast('Profil mentor berhasil disimpan!');
+    }
+
+    function submitProgramLog(e) {
+      e.preventDefault();
+      const mId = document.getElementById('prog-mhs').value;
+      const mhs = db.users.find(u => u.id === mId);
+      if (!mhs) return;
+      db.program.unshift({
+        id: 'prg-' + Date.now(),
+        mentorId: currentUser.id,
+        mentorNama: currentUser.nama,
+        mahasiswaId: mhs.id,
+        mahasiswaNama: mhs.nama,
+        npm: mhs.npm,
+        gedung: mhs.gedung,
+        bulan: document.getElementById('prog-bulan').value,
+        tipe: document.getElementById('prog-tipe').value,
+        keterangan: document.getElementById('prog-ket').value.trim(),
+        createdAt: new Date().toLocaleDateString('id-ID')
+      });
+      saveDB();
+      showToast('Laporan program berhasil dikirim!');
+      renderDashboard();
+    }
+
+    // =========================================================
+    // 9. DASHBOARD ADMINISTRATOR (CRUD + PENCARIAN)
+    // =========================================================
+    function filterTable(inputId, tableId) {
+      const q = document.getElementById(inputId).value.toLowerCase();
+      document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
 
-    // ---------- AKSI FORM (CRUD LENGKAP) ----------
-    const A = {
-      saveStudent(o) {
-        const cleanNpm = String(o.npm || '').trim();
-        if (!cleanNpm) return msg('NPM wajib diisi.');
-        if (D.students.some(s => String(s.npm) === cleanNpm)) return msg('Mahasiswa dengan NPM tersebut sudah terdaftar.');
-        D.students.unshift({
-          nama: o.nama.trim(),
-          npm: cleanNpm,
-          prodi: o.prodi || '',
-          gedung: o.gedung || G[0],
-          kamar: o.kamar || '',
-          mentor: o.mentor ? Number(o.mentor) : null,
-          hp: o.hp || '',
-          alamat: o.alamat || '',
-          namaAyah: o.namaAyah || '',
-          namaIbu: o.namaIbu || '',
-          hpOrtu: o.hpOrtu || ''
-        });
-        msg('Data mahasiswa baru berhasil ditambahkan.');
-      },
-      saveProgram(o) {
-        if (o.id) {
-          const item = D.program.find(x => x.id == o.id);
-          if (item) {
-            item.judul = o.judul; item.isi = o.isi; item.gedung = o.gedung || 'Semua';
-            item.bulan = o.bulan; item.program = o.program;
-            if (o.file) item.file = o.file;
-            msg('Informasi/berita berhasil diperbarui.');
-          }
-          S.ed = null; S.edType = null;
-        } else {
-          D.program.unshift({ id: nid(D.program), judul: o.judul, isi: o.isi, gedung: o.gedung || 'Semua', bulan: o.bulan, program: o.program, file: o.file || null, tgl: today() });
-          msg('Informasi baru berhasil diterbitkan ke Dashboard & Berita.');
-        }
-      },
-      saveJadwal(o) {
-        if (o.id) {
-          const item = D.jadwal.find(x => x.id == o.id);
-          if (item) { item.waktu = o.waktu; item.judul = o.judul; item.ket = o.ket; msg('Timeline kegiatan diperbarui.'); }
-          S.ed = null; S.edType = null;
-        } else {
-          D.jadwal.push({ id: nid(D.jadwal), waktu: o.waktu, judul: o.judul, ket: o.ket });
-          msg('Timeline kegiatan ditambahkan.');
-        }
-      },
-      saveDok(o) {
-        if (o.id) {
-          const item = D.dok.find(x => x.id == o.id);
-          if (item) {
-            item.judul = o.judul; item.kategori = o.kategori; item.ket = o.ket;
-            if (o.file) item.file = o.file;
-            msg('Berkas dokumen diperbarui.');
-          }
-          S.ed = null; S.edType = null;
-        } else {
-          D.dok.unshift({ id: nid(D.dok), judul: o.judul, kategori: o.kategori, ket: o.ket, file: o.file || null, tgl: today() });
-          msg('Berkas dokumen berhasil diterbitkan.');
-        }
-      },
-      addPanggil(o) {
-        const reportedNpms = [...new Set((D.laporan || []).map(l => String(l.npm)).filter(Boolean))];
-        const targetList = o.npm === 'ALL_REPORTED'
-          ? D.students.filter(s => reportedNpms.includes(String(s.npm)))
-          : D.students.filter(s => String(s.npm) === String(o.npm));
-        if (!targetList.length) return msg('Tidak ada mahasiswa terlapor yang dipilih.');
-        targetList.forEach(s => {
-          D.panggil.unshift({
-            id: nid(D.panggil),
-            npm: s.npm,
-            nama: s.nama,
-            gedung: s.gedung || '-',
-            tgl: o.tgl,
-            perihal: o.perihal || 'Surat Panggilan Pembinaan',
-            surat: o.surat || null,
-            status: 'Diterbitkan'
-          });
-        });
-        msg('Surat panggilan berhasil diterbitkan untuk ' + targetList.length + ' mahasiswa terlapor.');
-      },
-      saveGaleri(o) {
-        if (o.id) {
-          const item = D.galeri.find(x => x.id == o.id);
-          if (item) {
-            item.judul = o.judul; item.program = o.program; item.gedung = o.gedung;
-            item.tgl = o.tgl; item.ket = o.ket || '';
-            if (o.foto) item.foto = o.foto;
-            msg('Foto galeri berhasil diperbarui.');
-          }
-          S.ed = null; S.edType = null;
-        } else {
-          if (!o.foto) return msg('Pilih file foto terlebih dahulu.');
-          D.galeri.unshift({ id: nid(D.galeri), judul: o.judul, program: o.program, gedung: o.gedung, tgl: o.tgl || today(), ket: o.ket || '', foto: o.foto });
-          msg('Foto berhasil diunggah ke galeri.');
-        }
-      },
-      addMentor(o) {
-        D.mentors.push({ id: nid(D.mentors), nama: o.nama, npm: o.npm || '', username: o.nama.toLowerCase(), password: o.password || '123', prodi: o.prodi || '', gedung: o.gedung, hp: o.hp || '', rek: o.rek || '', gaji: Number(o.gaji || 0) });
-        msg('Mentor baru berhasil ditambahkan.');
-      },
-      uploadRekapBulanan(o) {
-        const m = me();
-        if (!m) return;
-        const myAbsens = D.absen.filter(a => String(a.mentor) === String(m.id) && getAbsBulan(a) === o.bulan);
-        const c = { Hadir: 0, Izin: 0, Sakit: 0, Alpa: 0 };
-        myAbsens.forEach(a => (a.rows || []).forEach(r => { if (c[r.status] !== undefined) c[r.status]++; }));
-        D.rekap_absen.unshift({
-          id: nid(D.rekap_absen), mentor: m.id, gedung: m.gedung || '-', bulan: o.bulan,
-          hadir: c.Hadir, izin: c.Izin, sakit: c.Sakit, alpa: c.Alpa,
-          catatan: o.catatan, file: o.file || null, tgl: today(), status: 'Terkirim ke Admin'
-        });
-        msg('Rekap absensi bulan ' + o.bulan + ' berhasil diunggah.');
-      },
-      saveLaporan(o) {
-        const m = me();
-        const mhsObj = D.students.find(s => String(s.npm) === String(o.npm));
-        if (o.id) {
-          const item = D.laporan.find(x => x.id == o.id);
-          if (item) {
-            item.npm = o.npm || item.npm;
-            item.namaMhs = mhsObj?.nama || item.namaMhs;
-            item.gedung = mhsObj?.gedung || item.gedung;
-            item.bulan = o.bulan;
-            item.isi = o.isi;
-            item.tindakLanjut = o.tindakLanjut || '-';
-            msg('Laporan permasalahan mahasiswa diperbarui.');
-          }
-          S.ed = null; S.edType = null;
-        } else {
-          D.laporan.unshift({
-            id: nid(D.laporan), mentor: m?.id || null, npm: o.npm || '',
-            namaMhs: mhsObj?.nama || '-', gedung: mhsObj?.gedung || m?.gedung || '-',
-            bulan: o.bulan, isi: o.isi, tindakLanjut: o.tindakLanjut || '-', status: 'Dilaporkan', tgl: today()
-          });
-          msg('Laporan permasalahan mahasiswa berhasil dikirim.');
-        }
-      },
-      saveGaji(o) {
-        if (o.id) {
-          const item = D.gaji.find(x => x.id == o.id);
-          if (item) {
-            item.mentor = Number(o.mentor); item.bulan = o.bulan;
-            item.nominal = Number(o.nominal || 0); item.status = o.status;
-            msg('Data honorarium mentor diperbarui.');
-          }
-          S.ed = null; S.edType = null;
-        } else {
-          D.gaji.unshift({ id: nid(D.gaji), mentor: Number(o.mentor), bulan: o.bulan, nominal: Number(o.nominal || 0), status: o.status || 'Sudah Dicairkan', tgl: today() });
-          msg('Data pencairan honor disimpan.');
-        }
-      },
-      addIzin(o) {
-        const st = me();
-        D.izin.unshift({ id: nid(D.izin), npm: st.npm, nama: st.nama, gedung: st.gedung, tgl: o.tgl, program: o.program, alasan: o.alasan, file: o.file || null, status: 'Menunggu' });
-        msg('Permohonan izin berhasil diajukan.');
-      },
-      edit(o) {
-        // Memperbarui objek mentor/mahasiswa di tempat (in-place) sehingga ID tetap sama dan tidak membuat mentor baru
-        const target = o.t === 'student'
-          ? D.students.find(x => String(x.npm) === String(o.id))
-          : D.mentors.find(x => String(x.id) === String(o.id));
-        if (!target) return;
-        target.nama = o.nama.trim();
-        if (o.npm !== undefined) target.npm = o.npm.trim();
-        if (o.prodi !== undefined) target.prodi = o.prodi.trim();
-        if (o.foto) target.foto = o.foto;
-        if (o.t === 'student') {
-          if (o.kamar !== undefined) target.kamar = o.kamar.trim();
-          if (o.alamat !== undefined) target.alamat = o.alamat.trim();
-          if (o.namaAyah !== undefined) target.namaAyah = o.namaAyah.trim();
-          if (o.namaIbu !== undefined) target.namaIbu = o.namaIbu.trim();
-          if (o.hpOrtu !== undefined) target.hpOrtu = o.hpOrtu.trim();
-          if (o.hp !== undefined) target.hp = o.hp.trim();
-          if (o.gedung) target.gedung = o.gedung;
-          if (o.mentor !== undefined) target.mentor = o.mentor ? Number(o.mentor) : null;
-        } else {
-          if (o.gedung) target.gedung = o.gedung;
-          if (o.hp !== undefined) target.hp = o.hp.trim();
-          if (o.rek !== undefined) target.rek = o.rek.trim();
-          if (o.username !== undefined && o.username.trim()) target.username = o.username.trim().toLowerCase();
-          if (o.gaji !== undefined) target.gaji = Number(o.gaji || 0);
-          if (o.pw && o.pw.trim()) target.password = o.pw.trim();
-        }
-        S.ed = null; S.edType = null;
-        msg('Perubahan biodata berhasil disimpan.');
+    function renderAdminTab(el) {
+      if (activeTab === 'mahasiswa' || activeTab === 'mentor') {
+        const targetRole = activeTab;
+        const rows = db.users.filter(u => u.role === targetRole);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <h2 class="text-xl font-extrabold">Data ${targetRole === 'mahasiswa' ? 'Mahasiswa' : 'Mentor'}</h2>
+              <input id="search-${targetRole}" onkeyup="filterTable('search-${targetRole}','tbl-${targetRole}')" placeholder="Cari nama, NPM, gedung..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-usk-green">
+            </div>
+            <div class="overflow-x-auto">
+              <table id="tbl-${targetRole}" class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-indigo-50/70 text-slate-600 uppercase text-[11px]"><tr><th class="p-3">Nama</th><th class="p-3">NPM</th><th class="p-3">Email</th><th class="p-3">Gedung</th><th class="p-3">Aksi</th></tr></thead>
+                <tbody class="divide-y">
+                  ${rows.length ? rows.map(u => `
+                    <tr>
+                      <td class="p-3 font-bold">${u.nama}</td>
+                      <td class="p-3">${u.npm}</td>
+                      <td class="p-3">${u.email}</td>
+                      <td class="p-3">${u.gedung}</td>
+                      <td class="p-3"><button onclick="deleteUser('${u.id}')" class="text-rose-600 hover:underline text-xs font-bold">Hapus</button></td>
+                    </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data ${targetRole}.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'perizinan') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <div class="flex flex-col sm:flex-row justify-between gap-3 mb-5">
+              <h2 class="text-xl font-extrabold">Validasi Perizinan</h2>
+              <input id="search-izin" onkeyup="filterTable('search-izin','tbl-izin')" placeholder="Cari ID, nama, gedung..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs outline-none">
+            </div>
+            <div class="overflow-x-auto">
+              <table id="tbl-izin" class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-indigo-50/70 text-slate-600 uppercase text-[11px]"><tr><th class="p-3">ID Izin</th><th class="p-3">Nama</th><th class="p-3">Tanggal</th><th class="p-3">Status</th><th class="p-3">Aksi</th></tr></thead>
+                <tbody class="divide-y">
+                  ${db.perizinan.length ? db.perizinan.map(p => `
+                    <tr>
+                      <td class="p-3 font-bold text-[#2f5bea]">${p.id}</td>
+                      <td class="p-3">${p.nama} (${p.gedung})</td>
+                      <td class="p-3">${p.tglIzin} s/d ${p.tglKembali}</td>
+                      <td class="p-3 font-bold">${p.status} ${p.returned ? '(Kembali)' : ''}</td>
+                      <td class="p-3 flex gap-1.5">
+                        <button onclick="setIzinStatus('${p.id}','Disetujui')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Setujui</button>
+                        <button onclick="setIzinStatus('${p.id}','Ditolak')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Tolak</button>
+                      </td>
+                    </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada pengajuan izin.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'gaji') {
+        const mentors = db.users.filter(u => u.role === 'mentor');
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80 space-y-6">
+            <div>
+              <h2 class="text-xl font-extrabold mb-3">Pencairan Gaji Mentor (Rp 500.000 - PPh 5%)</h2>
+              <form onsubmit="cairkanGaji(event)" class="flex flex-wrap gap-3">
+                <select id="gaji-mentor" required class="px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="">-- Pilih Mentor --</option>
+                  ${mentors.map(m => `<option value="${m.id}">${m.nama} (BSI: ${m.rekeningBSI || '-'})</option>`).join('')}
+                </select>
+                <input type="month" id="gaji-bulan" required class="px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                <button type="submit" class="bg-[#2f5bea] text-white font-bold px-5 py-2.5 rounded-2xl btn-formal text-sm">Cairkan Gaji</button>
+              </form>
+            </div>
+            <div class="overflow-x-auto">
+              <h3 class="font-bold text-sm mb-2">Riwayat Pencairan</h3>
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-indigo-50/70 text-slate-600 uppercase text-[11px]"><tr><th class="p-3">Mentor</th><th class="p-3">Bulan</th><th class="p-3">Bersih</th><th class="p-3">Tanggal</th></tr></thead>
+                <tbody class="divide-y">
+                  ${db.gaji.length ? db.gaji.map(g => `<tr><td class="p-3 font-bold">${g.mentorNama}</td><td class="p-3">${g.bulan}</td><td class="p-3 text-emerald-700 font-bold">${formatRupiah(g.nominalBersih)}</td><td class="p-3">${g.createdAt}</td></tr>`).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada riwayat gaji.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'sertifikat') {
+        const mhs = db.users.filter(u => u.role === 'mahasiswa');
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
+              <h2 class="text-xl font-extrabold">Terbitkan Sertifikat Kelulusan</h2>
+              <button onclick="terbitkanSemuaSertifikat()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-2xl btn-formal text-xs sm:text-sm">
+                <i class="fa-solid fa-check-double mr-1.5"></i> Terbitkan untuk Semua
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${mhs.length ? mhs.map(m => `
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border">
+                  <div><p class="font-bold text-sm">${m.nama}</p><p class="text-xs text-slate-500">${m.npm} • ${m.gedung}</p></div>
+                  <button onclick="toggleSertifikat('${m.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${m.sertifikatTerbit ? 'bg-emerald-100 text-emerald-700' : 'bg-[#2f5bea] text-white'}">${m.sertifikatTerbit ? 'Sudah Terbit' : 'Terbitkan'}</button>
+                </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Belum ada mahasiswa.</p>`}
+            </div>
+          </div>`;
+      } else if (activeTab === 'pemanggilan') {
+        const masalah = db.program.filter(p => p.tipe === 'Permasalahan');
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
+            <h2 class="text-xl font-extrabold mb-1">Terbitkan Surat Pemanggilan</h2>
+            <p class="text-xs text-slate-500 mb-5">Berdasarkan laporan permasalahan yang masuk dari mentor.</p>
+            <div class="space-y-3">
+              ${masalah.length ? masalah.map(p => `
+                <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-sm text-slate-900">${p.mahasiswaNama} (${p.npm}) — ${p.gedung}</p>
+                    <p class="text-xs text-slate-600">Bulan ${p.bulan}: ${p.keterangan}</p>
+                  </div>
+                  <button onclick="kirimPemanggilan('${p.mahasiswaId}','${p.mahasiswaNama}','${p.keterangan.replace(/'/g, '')}')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl btn-formal shrink-0">Kirim Surat Pemanggilan</button>
+                </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Tidak ada laporan permasalahan dari mentor.</p>`}
+            </div>
+          </div>`;
       }
-    };
+    }
+
+    function deleteUser(id) {
+      db.users = db.users.filter(u => u.id !== id);
+      saveDB();
+      showToast('Data pengguna dihapus.', 'info');
+      renderDashboard();
+    }
 
     function setIzinStatus(id, status) {
-      const item = D.izin.find(x => x.id == id);
-      if (!item) return;
-      item.status = status;
-      sv();
-      render();
-      msg('Status izin diperbarui menjadi: ' + status);
+      const p = db.perizinan.find(x => x.id === id);
+      if (p) {
+        p.status = status;
+        saveDB();
+        showToast(`Status izin ${id} diubah menjadi ${status}.`);
+        renderDashboard();
+      }
     }
 
-    // ---------- RENDER HALAMAN UTAMA ----------
-    function render() {
-      renderPublicHeaderState();
-      if (!S.role || S.pub !== 'portal') return landing();
-
-      if (S.ed && !S.edType) {
-        $('root').innerHTML = `<div class="app"><div class="main">${editForm()}</div></div>`;
-        return;
-      }
-
-      const isAdmin = S.role === 'admin', isMentor = S.role === 'mentor', isMhs = S.role === 'mhs';
-      const menus = isAdmin ? [
-        ['dash', 'Dashboard Admin'],
-        ['mhs', 'Data Mahasiswa'],
-        ['mentor', 'Data Mentor'],
-        ['absen', 'Absensi & Rekap'],
-        ['program', 'Terbitkan Informasi'],
-        ['panggil', 'Surat Panggilan'],
-        ['laporan', 'Laporan Masalah Mhs'],
-        ['izin', 'Izin Mahasiswa'],
-        ['gaji', 'Honor Mentor'],
-        ['galeri', 'Galeri Foto']
-      ] : isMentor ? [
-        ['dash', 'Dashboard Mentor'],
-        ['binaan', 'Mahasiswa Binaan'],
-        ['absen', 'Absensi & Rekap'],
-        ['laporan', 'Laporan Masalah Mhs'],
-        ['honor_saya', 'Honor Saya'],
-        ['izin', 'Izin Binaan'],
-        ['galeri', 'Galeri Foto'],
-        ['profil', 'Profil Saya']
-      ] : [
-        ['dash', 'Beranda Mahasiswa'],
-        ['absen_saya', 'Riwayat Kehadiran'],
-        ['izin', 'Ajukan Izin'],
-        ['panggil', 'Surat Panggilan'],
-        ['galeri', 'Galeri Foto'],
-        ['profil', 'Profil Saya']
-      ];
-
-      if (!menus.some(x => x[0] === S.p)) S.p = menus[0][0];
-      const sideHtml = `<div class="side">${menus.map(([k, l]) => `<a class="${S.p === k ? 'on' : ''}" onclick="go('${k}')">${l}</a>`).join('')}</div>`;
-      let content = '';
-
-      if (S.p === 'absen' && (isAdmin || isMentor)) {
-        content = renderAbsenPage(isAdmin);
-      } else if (S.p === 'galeri') {
-        content = renderGaleriPage(isAdmin || isMentor);
-      } else if (S.p === 'dash') {
-        const userObj = me();
-        const myStudents = isMentor ? D.students.filter(s => String(s.mentor) === String(userObj?.id)) : D.students;
-        content = `<div class="anim-in">
-          <div class="greet">Assalamu'alaikum, ${e(userObj?.nama || S.u)}!</div>
-          <div class="grid">
-            <div class="card stat"><small class="muted">Total Mahasiswa</small><br><b>${myStudents.length}</b></div>
-            <div class="card stat"><small class="muted">Total Mentor</small><br><b>${D.mentors.length}</b></div>
-            <div class="card stat"><small class="muted">Catatan Absensi</small><br><b>${D.absen.length}</b></div>
-            <div class="card stat"><small class="muted">Dokumentasi Galeri</small><br><b>${D.galeri.length}</b></div>
-          </div>
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem">
-              <h3 style="margin:0">Informasi & Pengumuman Terbaru</h3>
-              ${isAdmin ? `<button type="button" class="s y" onclick="go('program')">+ Terbitkan Informasi</button>` : ''}
-            </div>
-            ${D.program.slice(0, 5).map(p => `<div style="padding:.65rem 0;border-bottom:1px solid var(--b)">
-              <span class="tag">${e(p.program)}</span> <span class="tag y">${e(p.gedung)}</span> <small class="muted">${e(p.tgl)}</small>
-              <h3 style="margin-top:.35rem">${e(p.judul)}</h3><p style="margin:.2rem 0">${e(p.isi)}</p>${att(p.file)}
-            </div>`).join('') || '<p class="muted">Belum ada informasi yang diterbitkan.</p>'}
-          </div>
-        </div>`;
-      } else if (S.p === 'mhs' || S.p === 'binaan') {
-        const base = S.p === 'binaan' ? D.students.filter(s => String(s.mentor) === String(me()?.id)) : D.students;
-        const filt = base.filter(s => (!S.fGedung || s.gedung === S.fGedung) && (!S.fCari || s.nama.toLowerCase().includes(S.fCari.toLowerCase()) || String(s.npm).includes(S.fCari)));
-        content = `<div class="anim-in"><h2>${S.p === 'binaan' ? 'Mahasiswa Binaan Saya' : 'Data Mahasiswa KIP-K'} (${filt.length})</h2>
-          ${isAdmin ? F('saveStudent', `<h3>Tambah Mahasiswa Baru</h3><div class="row">
-            ${inp('nama', 'Nama Lengkap')}${inp('npm', 'NPM')}${inp('prodi', 'Program Studi')}${sel('gedung', 'Gedung Asrama', opt(G))}
-            ${inp('kamar', 'Nomor Kamar')}${sel('mentor', 'Mentor Pembina', '<option value="">-- Pilih Mentor --</option>' + opt(D.mentors, m => m.id, m => m.nama))}
-            ${inp('hp', 'No. Telepon Mahasiswa', 'tel')}${inp('alamat', 'Alamat Lengkap')}
-            ${inp('namaAyah', 'Nama Ayah')}${inp('namaIbu', 'Nama Ibu')}${inp('hpOrtu', 'No. Telepon Orang Tua', 'tel')}
-          </div>`, 'Tambah Mahasiswa') : ''}
-          <div class="card"><div class="row">
-            <div><label>Cari Nama / NPM</label><input value="${e(S.fCari)}" oninput="S.fCari=this.value;render()" placeholder="Ketik nama atau NPM..."></div>
-            ${isAdmin ? `<div><label>Filter Gedung</label><select onchange="S.fGedung=this.value;render()"><option value="">Semua Gedung</option>${so(G, S.fGedung, x => x, x => x)}</select></div>` : ''}
-          </div></div>
-          ${T(['Foto', 'Nama & NPM', 'Kontak & Alamat', 'Orang Tua & No. HP Ortu', 'Gedung / Mentor', 'Aksi'], filt.slice(0, 200).map(s => [
-            avImg(s, 1),
-            `<b>${e(s.nama)}</b><br><small class="muted">${e(s.npm)} • ${e(s.prodi || '-')}</small>`,
-            `<small>HP: ${e(s.hp || '-')}<br>Alamat: ${e(s.alamat || '-')}</small>`,
-            `<small>Ayah: ${e(s.namaAyah || '-')}<br>Ibu: ${e(s.namaIbu || '-')}<br>HP Ortu: ${e(s.hpOrtu || '-')}</small>`,
-            `${e(s.gedung || '-')} (Km. ${e(s.kamar || '-')})<br><small class="muted">Mentor: ${e(mn(s.mentor))}</small>`,
-            `<div style="display:flex;gap:4px;flex-wrap:wrap">
-              <button type="button" class="s y" onclick="ed('student','${e(s.npm)}')">Edit</button>
-              ${isAdmin ? `<button type="button" class="s r" onclick="rmStudent('${e(s.npm)}')">Hapus</button>` : ''}
-            </div>`
-          ]))}
-        </div>`;
-      } else if (S.p === 'mentor' && isAdmin) {
-        content = `<div class="anim-in"><h2>Data Mentor Pembina</h2>
-          ${F('addMentor', `<h3>Tambah Mentor Baru</h3><div class="row">${inp('nama', 'Nama Lengkap')}${inp('npm', 'NPM')}${inp('prodi', 'Program Studi')}${sel('gedung', 'Gedung', opt(G))}${inp('hp', 'No. HP', 'tel')}${inp('rek', 'Rekening BSI')}${inp('gaji', 'Honor/Bulan', 'number', 'value="1500000"')}${inp('password', 'Password Login', 'text', 'value="123"')}</div>`)}
-          ${T(['Foto', 'Nama & NPM', 'Gedung', 'Kontak & Rek', 'Binaan', 'Aksi'], D.mentors.map(m => [
-            avImg(m, 1),
-            `<b>${e(m.nama)}</b><br><small class="muted">${e(m.npm || '-')}</small>`,
-            e(m.gedung || '-'),
-            `${e(m.hp || '-')}<br><small class="muted">BSI: ${e(m.rek || '-')}</small>`,
-            `${D.students.filter(s => String(s.mentor) === String(m.id)).length} mhs`,
-            `<div style="display:flex;gap:4px"><button type="button" class="s y" onclick="ed('mentor',${m.id})">Edit</button><button type="button" class="s r" onclick="rmM(${m.id})">Hapus</button></div>`
-          ]))}
-        </div>`;
-      } else if (S.p === 'program' && isAdmin) {
-        const edP = (S.edType === 'program' && S.ed) ? D.program.find(x => x.id == S.ed) : null;
-        const edJ = (S.edType === 'jadwal' && S.ed) ? D.jadwal.find(x => x.id == S.ed) : null;
-        const edD = (S.edType === 'dok' && S.ed) ? D.dok.find(x => x.id == S.ed) : null;
-
-        content = `<div class="anim-in"><h2>Kelola Informasi, Timeline & Berkas Publik</h2>
-          ${edP
-            ? `${F('saveProgram', `<h3>Edit Informasi / Berita</h3><input type="hidden" name="id" value="${edP.id}"><div class="row"><div><label>Judul Informasi</label><input name="judul" value="${e(edP.judul)}" required></div>${sel('gedung', 'Target Gedung', '<option value="Semua">Semua Gedung</option>' + so(G, edP.gedung, x => x, x => x))}</div><div class="row">${sel('bulan', 'Bulan', so(ABS_BL_LIST, edP.bulan, x => x, x => x))}${sel('program', 'Program', so(PRG_LIST, edP.program, x => x, x => x))}</div>${fil('file', 'Ganti Lampiran (opsional)', 0)}<div><label>Isi Informasi</label><textarea name="isi" rows="3" required>${e(edP.isi)}</textarea></div>`, 'Simpan Perubahan')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal Edit</button></p>`
-            : F('saveProgram', `<h3>Terbitkan Informasi Baru (Tampil di Dashboard & Menu Berita)</h3><div class="row">${inp('judul', 'Judul Informasi')}${sel('gedung', 'Target Gedung', '<option value="Semua">Semua Gedung</option>' + opt(G))}</div><div class="row">${sel('bulan', 'Bulan', absBulanOpt)}${sel('program', 'Program', PRG)}</div>${fil('file', 'Gambar atau Lampiran (opsional)', 0)}${ta('isi', 'Isi Informasi / Pengumuman')}`, 'Terbitkan Informasi')
-          }
-          <div class="card">
-            <h3>Daftar Informasi Diterbitkan</h3>
-            ${T(['Tanggal', 'Program', 'Judul', 'Isi', 'Aksi'], D.program.map(p => [
-              e(p.tgl), e(p.program), `<b>${e(p.judul)}</b>`, e(p.isi),
-              `<div style="display:flex;gap:4px"><button type="button" class="s y" onclick="editRecord('program',${p.id})">Edit</button><button type="button" class="s r" onclick="rmItem('program',${p.id})">Hapus</button></div>`
-            ]))}
-          </div>
-
-          <div class="grid-2">
-            <div>
-              ${edJ
-                ? `${F('saveJadwal', `<h3>Edit Timeline Kegiatan</h3><input type="hidden" name="id" value="${edJ.id}"><div><label>Waktu / Periode</label><input name="waktu" value="${e(edJ.waktu)}" required></div><div><label>Nama Kegiatan</label><input name="judul" value="${e(edJ.judul)}" required></div><div><label>Keterangan</label><textarea name="ket" rows="2" required>${e(edJ.ket)}</textarea></div>`, 'Simpan Timeline')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal</button></p>`
-                : F('saveJadwal', `<h3>Tambah Timeline Kegiatan Dashboard</h3>${inp('waktu', 'Waktu / Bulan (cth: Oktober 2026)')}${inp('judul', 'Nama Kegiatan')}${ta('ket', 'Deskripsi Singkat')}`, 'Tambah Timeline')
-              }
-              <div class="card">
-                <h3>Timeline Kegiatan Publik</h3>
-                ${T(['Waktu', 'Kegiatan', 'Aksi'], D.jadwal.map(j => [
-                  e(j.waktu), `<b>${e(j.judul)}</b><br><small class="muted">${e(j.ket)}</small>`,
-                  `<div style="display:flex;gap:4px"><button type="button" class="s y" onclick="editRecord('jadwal',${j.id})">Edit</button><button type="button" class="s r" onclick="rmItem('jadwal',${j.id})">Hapus</button></div>`
-                ]))}
-              </div>
-            </div>
-
-            <div>
-              ${edD
-                ? `${F('saveDok', `<h3>Edit Berkas Dokumen</h3><input type="hidden" name="id" value="${edD.id}"><div><label>Judul Berkas</label><input name="judul" value="${e(edD.judul)}" required></div><div><label>Kategori</label><input name="kategori" value="${e(edD.kategori)}" required></div>${fil('file', 'Ganti File (opsional)', 0)}<div><label>Keterangan</label><textarea name="ket" rows="2" required>${e(edD.ket)}</textarea></div>`, 'Simpan Berkas')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal</button></p>`
-                : F('saveDok', `<h3>Unggah Berkas / Dokumen Publik</h3>${inp('judul', 'Judul Dokumen')}${inp('kategori', 'Kategori (Pedoman / Formulir / SK)')}${fil('file', 'File Dokumen (PDF/DOC/Gambar)', 0)}${ta('ket', 'Keterangan Dokumen')}`, 'Terbitkan Berkas')
-              }
-              <div class="card">
-                <h3>Daftar Berkas & Dokumen</h3>
-                ${T(['Judul', 'Kategori', 'Aksi'], D.dok.map(d => [
-                  `<b>${e(d.judul)}</b><br><small class="muted">${e(d.ket)}</small>`, e(d.kategori),
-                  `<div style="display:flex;gap:4px"><button type="button" class="s y" onclick="editRecord('dok',${d.id})">Edit</button><button type="button" class="s r" onclick="rmItem('dok',${d.id})">Hapus</button></div>`
-                ]))}
-              </div>
-            </div>
-          </div>
-        </div>`;
-      } else if (S.p === 'panggil') {
-        const list = isMhs ? D.panggil.filter(p => String(p.npm) === String(me()?.npm)) : D.panggil;
-        // Ambil daftar mahasiswa yang dilaporkan di tabel pelaporan mentor saja
-        const reportedMap = new Map();
-        (D.laporan || []).forEach(l => {
-          if (l.npm && !reportedMap.has(String(l.npm))) {
-            const st = D.students.find(s => String(s.npm) === String(l.npm));
-            reportedMap.set(String(l.npm), {
-              npm: String(l.npm),
-              nama: l.namaMhs || st?.nama || String(l.npm),
-              gedung: l.gedung || st?.gedung || '-'
-            });
-          }
-        });
-        const reportedStudents = Array.from(reportedMap.values());
-
-        content = `<div class="anim-in"><h2>Penerbitan Surat Panggilan</h2>
-          ${isAdmin ? (reportedStudents.length
-            ? F('addPanggil', `<h3>Upload & Terbitkan Surat Panggilan</h3>
-              <p class="muted" style="font-size:13.5px">Penerima surat panggilan diambil otomatis dari daftar mahasiswa yang dilaporkan oleh mentor pada tabel pelaporan.</p>
-              <div class="row">
-                <div><label>Penerima (Mahasiswa Terlapor)</label><select name="npm">
-                  <option value="ALL_REPORTED">Semua Mahasiswa Terlapor (${reportedStudents.length} orang)</option>
-                  ${opt(reportedStudents, s => s.npm, s => s.nama + ' (' + s.npm + ' - ' + s.gedung + ')')}
-                </select></div>
-                ${inp('tgl', 'Tanggal Surat', 'date', 'value="' + today() + '"')}
-                ${inp('perihal', 'Perihal Surat', 'text', 'value="Surat Panggilan Pembinaan Karakter"')}
-              </div>
-              ${fil('surat', 'Upload File Surat Panggilan (PDF / Gambar / DOC)', 1)}`, 'Terbitkan Surat')
-            : `<div class="card"><p class="muted">Belum ada nama mahasiswa yang dilaporkan oleh mentor pada tabel pelaporan. Surat panggilan hanya dapat diterbitkan untuk mahasiswa yang dilaporkan mentor.</p></div>`
-          ) : ''}
-          ${T(['Tanggal Terbit', 'Mahasiswa Penerima', 'Perihal Surat', 'File Surat', ...(isAdmin ? ['Aksi'] : [])], list.map(p => [
-            e(p.tgl),
-            `<b>${e(p.nama)}</b><br><small class="muted">${e(p.npm)} • ${e(p.gedung || '-')}</small>`,
-            e(p.perihal || p.alasan || 'Surat Panggilan'),
-            p.surat ? `<a class="btn s b" style="text-decoration:none" href="${p.surat.d}" download="${e(p.surat.n)}">Unduh Surat (${e(p.surat.n)})</a>` : '<span class="muted">Lampiran surat</span>',
-            ...(isAdmin ? [`<button type="button" class="s r" onclick="rmItem('panggil',${p.id})">Hapus</button>`] : [])
-          ]))}
-        </div>`;
-      } else if (S.p === 'laporan') {
-        const mCur = isMentor ? me() : null;
-        const myBinaan = isMentor ? D.students.filter(s => String(s.mentor) === String(mCur?.id)) : D.students;
-        const list = isMentor ? D.laporan.filter(l => String(l.mentor) === String(mCur?.id)) : D.laporan;
-        const edL = (S.edType === 'laporan' && S.ed) ? D.laporan.find(x => x.id == S.ed) : null;
-
-        content = `<div class="anim-in"><h2>Laporan Permasalahan Mahasiswa Binaan</h2>
-          ${isMentor ? (edL
-            ? `${F('saveLaporan', `<h3>Edit Laporan Permasalahan Mahasiswa</h3><input type="hidden" name="id" value="${edL.id}"><div class="row"><div><label>Mahasiswa Binaan</label><select name="npm" required>${so(myBinaan, edL.npm, s => s.npm, s => s.nama + ' (' + s.npm + ')')}</select></div>${sel('bulan', 'Periode Bulan', so(ABS_BL_LIST, getLapBulan(edL), x => x, x => x))}</div><div><label>Uraian Permasalahan Mahasiswa</label><textarea name="isi" rows="3" required>${e(edL.isi)}</textarea></div><div><label>Tindak Lanjut / Pembinaan</label><textarea name="tindakLanjut" rows="3" required>${e(edL.tindakLanjut || '')}</textarea></div>`, 'Simpan Perubahan')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal Edit</button></p>`
-            : F('saveLaporan', `
-              <h3>Laporkan Permasalahan Mahasiswa Binaan</h3>
-              <div class="row">
-                <div><label>Mahasiswa Binaan</label><select name="npm" required>${myBinaan.length ? opt(myBinaan, s => s.npm, s => s.nama + ' (' + s.npm + ' - Km.' + (s.kamar || '-') + ')') : '<option value="">Belum ada mahasiswa binaan</option>'}</select></div>
-                ${sel('bulan', 'Periode Bulan', absBulanOpt)}
-              </div>
-              ${ta('isi', 'Uraian Permasalahan Mahasiswa')}
-              ${ta('tindakLanjut', 'Tindak Lanjut / Pembinaan yang Sudah Dilakukan')}
-            `, 'Kirim Laporan Permasalahan')
-          ) : ''}
-          ${T(['Tanggal & Bulan', 'Mahasiswa Binaan', 'Mentor', 'Uraian Masalah & Tindak Lanjut', 'Aksi'], list.map(l => [
-            `<b>${e(l.tgl || '-')}</b><br><small class="muted">${e(getLapBulan(l))}</small>`,
-            `<b>${e(l.namaMhs || sn(l.npm) || '-')}</b><br><small class="muted">${e(l.npm || '-')} • ${e(l.gedung || '-')}</small>`,
-            e(mn(l.mentor)),
-            `<div>${e(l.isi)}</div>${l.tindakLanjut ? `<div style="margin-top:.3rem;font-size:13px" class="muted"><b>Tindak lanjut:</b> ${e(l.tindakLanjut)}</div>` : ''}`,
-            `<div style="display:flex;gap:4px;flex-wrap:wrap">
-              ${isMentor ? `<button type="button" class="s y" onclick="editRecord('laporan',${l.id})">Edit</button>` : ''}
-              <button type="button" class="s r" onclick="rmItem('laporan',${l.id})">Hapus</button>
-            </div>`
-          ]))}
-        </div>`;
-      } else if (S.p === 'honor_saya' && isMentor) {
-        const mCur = me();
-        const myGaji = (D.gaji || []).filter(g => String(g.mentor) === String(mCur?.id));
-        const totalCairBersih = myGaji
-          .filter(g => g.status === 'Sudah Dicairkan')
-          .reduce((acc, x) => acc + calcHonor(x.nominal).bersih, 0);
-        const honorTetap = calcHonor(mCur?.gaji || 0);
-        content = `<div class="anim-in"><h2>Rekap Honorarium Saya</h2>
-          <div class="grid">
-            <div class="card stat"><small class="muted">Honor Tetap / Bulan (Bruto)</small><br><b style="font-size:1.5rem">${rp(honorTetap.bruto)}</b><br><small class="muted">Bersih: ${rp(honorTetap.bersih)} (PPh 5%)</small></div>
-            <div class="card stat"><small class="muted">Total Diterima Bersih</small><br><b style="font-size:1.5rem">${rp(totalCairBersih)}</b></div>
-            <div class="card stat"><small class="muted">Rekening BSI Terdaftar</small><br><b style="font-size:1.25rem">${e(mCur?.rek || '-')}</b></div>
-          </div>
-          <div class="card">
-            <h3>Riwayat Pencairan Honor (Potongan PPh 5%)</h3>
-            ${T(['Tanggal', 'Periode Bulan', 'Honor Bruto', 'Pajak (5%)', 'Terima Bersih', 'Status', 'Invoice'], myGaji.map(g => {
-              const h = calcHonor(g.nominal);
-              return [
-                e(g.tgl),
-                `<b>${e(g.bulan)}</b>`,
-                rp(h.bruto),
-                `<span class="muted">- ${rp(h.pajak)}</span>`,
-                `<b>${rp(h.bersih)}</b>`,
-                `<span class="tag ${g.status === 'Sudah Dicairkan' ? 'ok' : 'y'}">${e(g.status)}</span>`,
-                `<button type="button" class="s b" onclick="printInvoiceHonor(${g.id})">Download Invoice</button>`
-              ];
-            }))}
-          </div>
-        </div>`;
-      } else if (S.p === 'izin') {
-        const list = isMhs ? D.izin.filter(i => String(i.npm) === String(me()?.npm)) : isMentor ? D.izin.filter(i => i.gedung === me()?.gedung) : D.izin;
-        content = `<div class="anim-in"><h2>Permohonan Izin Tidak Mengikuti Pembinaan</h2>
-          ${isMhs ? F('addIzin', `<h3>Form Pengajuan Izin</h3><div class="row">${inp('tgl', 'Tanggal Izin', 'date', 'value="' + today() + '"')}${sel('program', 'Program', PRG)}</div>${fil('file', 'Bukti Surat / Foto (opsional)', 0)}${ta('alasan', 'Alasan Izin')}`) : ''}
-          ${T(['Tanggal', 'Mahasiswa', 'Program', 'Alasan', 'Status & Aksi'], list.map(i => [
-            e(i.tgl), `<b>${e(i.nama)}</b><br><small>${e(i.gedung)}</small>`, e(i.program), e(i.alasan) + att(i.file),
-            `<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
-              <span class="tag ${i.status === 'Disetujui' ? 'ok' : i.status === 'Ditolak' ? 'al' : ''}">${e(i.status)}</span>
-              ${(isAdmin || isMentor) ? `<button type="button" class="s" onclick="setIzinStatus(${i.id},'Disetujui')">Setujui</button><button type="button" class="s r" onclick="setIzinStatus(${i.id},'Ditolak')">Tolak</button>` : ''}
-              <button type="button" class="s r" onclick="rmItem('izin',${i.id})">Hapus</button>
-            </div>`
-          ]))}
-        </div>`;
-      } else if (S.p === 'gaji' && isAdmin) {
-        const edG = (S.edType === 'gaji' && S.ed) ? D.gaji.find(x => x.id == S.ed) : null;
-        content = `<div class="anim-in"><h2>Pencairan Honorarium Mentor</h2>
-          ${edG
-            ? `${F('saveGaji', `<h3>Edit Pencairan Honor (Otomatis Potong PPh 5%)</h3><input type="hidden" name="id" value="${edG.id}"><div class="row">${sel('mentor', 'Mentor', so(D.mentors, edG.mentor, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', so(GAJI_BL_LIST, edG.bulan, x => x, x => x))}<div><label>Nominal Bruto (Rp)</label><input name="nominal" type="number" value="${edG.nominal}" required></div>${sel('status', 'Status', so(['Sudah Dicairkan', 'Proses Transfer'], edG.status, x => x, x => x))}</div>`, 'Simpan Perubahan')}<p><button type="button" class="y" onclick="S.ed=null;S.edType=null;render()">Batal Edit</button></p>`
-            : F('saveGaji', `<h3>Catat Pencairan Honor (Otomatis Potong PPh 5%)</h3><p class="muted" style="font-size:13.5px">Contoh: Input Bruto <b>Rp 300.000</b> &rarr; Potongan Pajak 5% <b>Rp 15.000</b> &rarr; Terima Bersih <b>Rp 285.000</b>.</p><div class="row">${sel('mentor', 'Mentor', opt(D.mentors, m => m.id, m => m.nama))}${sel('bulan', 'Bulan', gajiBulanOpt)}${inp('nominal', 'Nominal Bruto (Rp)', 'number', 'value="300000"')}${sel('status', 'Status', opt(['Sudah Dicairkan', 'Proses Transfer']))}</div>`)
-          }
-          ${T(['Tanggal', 'Mentor', 'Periode', 'Bruto', 'Pajak (5%)', 'Terima Bersih', 'Status', 'Aksi'], D.gaji.map(g => {
-            const h = calcHonor(g.nominal);
-            return [
-              e(g.tgl),
-              e(mn(g.mentor)),
-              e(g.bulan),
-              rp(h.bruto),
-              `<span class="muted">- ${rp(h.pajak)}</span>`,
-              `<b>${rp(h.bersih)}</b>`,
-              `<span class="tag ok">${e(g.status)}</span>`,
-              `<div style="display:flex;gap:4px;flex-wrap:wrap">
-                <button type="button" class="s b" onclick="printInvoiceHonor(${g.id})">Download Invoice</button>
-                <button type="button" class="s y" onclick="editRecord('gaji',${g.id})">Edit</button>
-                <button type="button" class="s r" onclick="rmItem('gaji',${g.id})">Hapus</button>
-              </div>`
-            ];
-          }))}
-        </div>`;
-      } else if (S.p === 'absen_saya' && isMhs) {
-        const myNpm = me()?.npm;
-        const rows = [];
-        D.absen.forEach(a => {
-          const hit = (a.rows || []).find(r => String(r.npm) === String(myNpm));
-          if (hit) rows.push([e(a.tgl), e(a.program), e(mn(a.mentor)), badgeStatus(hit.status), e(hit.ket || '-')]);
-        });
-        content = `<div class="anim-in"><h2>Riwayat Kehadiran Saya</h2>${T(['Tanggal', 'Program', 'Mentor', 'Status', 'Keterangan'], rows)}</div>`;
-      } else if (S.p === 'profil') {
-        const u = me();
-        content = `<div class="anim-in"><h2>Profil & Biodata Saya</h2><div class="card">
-          <div class="bio-head">${avImg(u)}<div><h3>${e(u?.nama)}</h3><p class="muted" style="margin:0">NPM: ${e(u?.npm || '-')} • Gedung: ${e(u?.gedung || '-')}</p></div></div>
-          <p><b>Program Studi:</b> ${e(u?.prodi || '-')}</p>
-          <p><b>No. Telepon:</b> ${e(u?.hp || '-')}</p>
-          ${isMhs ? `
-            <p><b>Alamat:</b> ${e(u?.alamat || '-')}</p>
-            <p><b>Nama Ayah:</b> ${e(u?.namaAyah || '-')}</p>
-            <p><b>Nama Ibu:</b> ${e(u?.namaIbu || '-')}</p>
-            <p><b>No. Telepon Orang Tua:</b> ${e(u?.hpOrtu || '-')}</p>
-          ` : `
-            <p><b>Username Login:</b> ${e(u?.username || '-')}</p>
-            <p><b>Rekening BSI:</b> ${e(u?.rek || '-')}</p>
-          `}
-          <button type="button" class="y" onclick="ed('${isMentor ? 'mentor' : 'student'}','${e(isMentor ? u.id : u.npm)}')">${isMentor ? 'Edit Profil, Username & Password' : 'Edit Biodata & Foto'}</button>
-        </div></div>`;
-      }
-
-      $('root').innerHTML = `<div class="app">${sideHtml}<div class="main">${content}</div></div>`;
-      if (S.p === 'absen' && (isAdmin || isMentor)) refreshAbsenFormRows();
+    function cairkanGaji(e) {
+      e.preventDefault();
+      const mId = document.getElementById('gaji-mentor').value;
+      const bulan = document.getElementById('gaji-bulan').value;
+      const mentor = db.users.find(u => u.id === mId);
+      if (!mentor) return;
+      const bruto = 500000;
+      const pph = 25000; // 5%
+      db.gaji.unshift({
+        id: 'gj-' + Date.now(),
+        mentorId: mentor.id,
+        mentorNama: mentor.nama,
+        npm: mentor.npm,
+        rekeningBSI: mentor.rekeningBSI || '-',
+        bulan,
+        nominalBruto: bruto,
+        pph,
+        nominalBersih: bruto - pph,
+        status: 'Cair',
+        createdAt: new Date().toLocaleDateString('id-ID')
+      });
+      saveDB();
+      showToast(`Gaji ${mentor.nama} bulan ${bulan} berhasil dicairkan!`);
+      renderDashboard();
     }
 
-    // Boot awal
-    load();
-    updateTicker();
-    render();
-    loadCsvFile();
-  </script>
-
-  <!-- Sinkronisasi Database Real-Time Firebase Firestore -->
-  <script type="module">
-    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-
-    const fallbackFirebaseConfig = {
-      apiKey: "AIzaSyDummyKeyUntukProyekUPKA1a010",
-      authDomain: "upka-1a010.firebaseapp.com",
-      projectId: "upka-1a010",
-      storageBucket: "upka-1a010.firebasestorage.app",
-      appId: "1:100000000000:web:upka1a010portal"
-    };
-
-    async function resolveFirebaseConfig() {
-      try {
-        const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
-        if (res.ok) {
-          const hostedCfg = await res.json();
-          if (hostedCfg && hostedCfg.projectId) return hostedCfg;
-        }
-      } catch (e) {}
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try { return JSON.parse(__firebase_config); } catch (e) {}
+    function toggleSertifikat(id) {
+      const u = db.users.find(x => x.id === id);
+      if (u) {
+        u.sertifikatTerbit = !u.sertifikatTerbit;
+        saveDB();
+        renderDashboard();
       }
-      return fallbackFirebaseConfig;
     }
 
-    try {
-      const cfg = await resolveFirebaseConfig();
-      const app = getApps().length ? getApps()[0] : initializeApp(cfg);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-
-      window.DB = db;
-      window.FS = { collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, onSnapshot };
-
-      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-        await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth).catch(() => {}));
-      } else {
-        await signInAnonymously(auth).catch(() => {});
-      }
-
-      let latestDataSnap = null;
-      let latestItemsSnap = null;
-
-      const applyRealtimeSnapshot = () => {
-        if (!latestDataSnap || !latestItemsSnap) return;
-        if (window.IS_SYNCING_UP) return;
-        if (latestDataSnap.empty && latestItemsSnap.empty) {
-          window.sv(true, false);
-          return;
-        }
-        window.D = window.buildFromSnapshots(latestDataSnap, latestItemsSnap);
-        window.persist();
-        window.updateTicker();
-        if (!window.hasModal && !window.S?.ed && !window.S?.edType) {
-          window.render();
-        }
-      };
-
-      onSnapshot(collection(db, 'upka_data'), (snap) => {
-        latestDataSnap = snap;
-        applyRealtimeSnapshot();
-      }, (err) => console.warn('Listener upka_data:', err.message));
-
-      onSnapshot(collection(db, 'upka_items'), (snap) => {
-        latestItemsSnap = snap;
-        applyRealtimeSnapshot();
-      }, (err) => console.warn('Listener upka_items:', err.message));
-
-      if (window.PENDING_SYNC) {
-        window.PENDING_SYNC = false;
-        window.sv(true, false);
-      }
-    } catch (err) {
-      console.warn('Inisialisasi Firebase:', err.message);
+    function terbitkanSemuaSertifikat() {
+      db.users.forEach(u => { if (u.role === 'mahasiswa') u.sertifikatTerbit = true; });
+      saveDB();
+      showToast('Sertifikat berhasil diterbitkan untuk semua mahasiswa!');
+      renderDashboard();
     }
+
+    function kirimPemanggilan(mhsId, mhsNama, alasan) {
+      db.informasi.unshift({
+        id: 'info-' + Date.now(),
+        judul: `Surat Pemanggilan Pembinaan - ${mhsNama}`,
+        isi: `Dimohon kepada ${mhsNama} untuk segera menghadap pengurus UPKM KIP-K Asrama terkait laporan: "${alasan}".`,
+        tipe: 'Pemanggilan',
+        targetUserId: mhsId,
+        createdAt: new Date().toLocaleDateString('id-ID')
+      });
+      saveDB();
+      showToast(`Surat pemanggilan terkirim ke dashboard ${mhsNama}.`);
+    }
+
+    // =========================================================
+    // 10. INISIALISASI
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAuth('login');
+    });
   </script>
 </body>
 </html>
