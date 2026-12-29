@@ -247,25 +247,8 @@
     }
 
     async function sendRealVerificationEmail(toEmail, toName, otpCode, purpose = 'Verifikasi Akun') {
-      try {
-        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            _subject: `${purpose} - Portal KIP-K Asrama USK`,
-            _captcha: 'false',
-            Pengirim: `Admin UPKM KIP-K USK (${SENDER_EMAIL})`,
-            Penerima: toName,
-            Email: toEmail,
-            Kode_OTP: otpCode,
-            Pesan: `Halo ${toName}, kode OTP ${purpose} Anda adalah: ${otpCode}`
-          })
-        });
-        return res.ok;
-      } catch (err) {
-        console.warn('Gagal mengirim email via FormSubmit:', err);
-        return false;
-      }
+      // Digantikan oleh Supabase Auth bawaan (lebih aman & langsung terkirim)
+      return true;
     }
 
     // =========================================================
@@ -536,7 +519,7 @@
               <i class="fa-solid fa-envelope-open-text"></i>
             </div>
             <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Verifikasi Email Anda</h2>
-            <p class="text-xs text-slate-500 mb-5">Kode OTP 6 digit telah dikirim ke <b>${pendingAuth?.email || ''}</b> via FormSubmit.</p>
+            <p class="text-xs text-slate-500 mb-5">Kode OTP 6 digit telah dikirim oleh <b>Supabase Auth</b> ke <b>${pendingAuth?.email || ''}</b>. Silakan cek kotak masuk / folder Spam.</p>
             <form onsubmit="handleVerifyOTP(event)" class="space-y-4">
               <input type="text" id="otp-input" required maxlength="6" placeholder="Masukkan 6 digit OTP" class="w-full text-center tracking-[0.4em] font-extrabold text-lg px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
               <button type="submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-bold py-3 rounded-2xl btn-formal text-sm">Konfirmasi &amp; Aktifkan</button>
@@ -601,89 +584,140 @@
         showToast('Email sudah terdaftar!', 'error');
         return;
       }
-      const otp = String(Math.floor(100000 + Math.random() * 900000));
-      const btn = document.getElementById('btn-reg-submit');
-      btn.disabled = true;
-      btn.innerText = 'Mengirim OTP ke email...';
-
-      const sent = await sendRealVerificationEmail(email, nama, otp, 'Verifikasi Pendaftaran');
-      pendingAuth = { type: 'register', role, nama, npm, email, password, otp };
-      if (sent) {
-        showToast('Kode OTP Anda telah dikirim ke email yang didaftarkan.');
-      } else {
-        showToast('Email tidak terkirim (cek konfigurasi SENDER_EMAIL).', 'info');
-      }
-      renderAuth('verify');
-    }
-
-    function handleVerifyOTP(e) {
-      e.preventDefault();
-      const input = document.getElementById('otp-input').value.trim();
-      if (!pendingAuth || input !== pendingAuth.otp) {
-        showToast('Kode OTP tidak cocok!', 'error');
+      if (!supabaseClient) {
+        showToast('Koneksi Supabase belum siap.', 'error');
         return;
       }
-      const newUser = {
-        id: 'u-' + Date.now(),
-        role: pendingAuth.role,
-        nama: pendingAuth.nama,
-        npm: pendingAuth.npm,
-        email: pendingAuth.email,
-        password: pendingAuth.password,
-        verified: true,
-        prodi: '',
-        gedung: GEDUNG_LIST[0],
-        kamar: '',
-        alamat: '',
-        namaAyah: '',
-        namaIbu: '',
-        kontakAyah: '',
-        kontakIbu: '',
-        foto: '',
-        rekeningBSI: '',
-        instagram: '',
-        sertifikatTerbit: false
-      };
-      db.users.push(newUser);
-      saveDB();
-      pushToSupabase('portal_users', newUser);
-      pendingAuth = null;
-      showToast('Akun berhasil dikonfirmasi! Silakan login.');
-      renderAuth('login');
+
+      const btn = document.getElementById('btn-reg-submit');
+      btn.disabled = true;
+      btn.innerText = 'Mengirim OTP via Supabase...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { nama, npm, role }
+          }
+        });
+        if (error) {
+          showToast(error.message || 'Gagal mendaftar di Supabase Auth.', 'error');
+          btn.disabled = false;
+          btn.innerText = 'Daftar & Kirim Kode Verifikasi Email';
+          return;
+        }
+        pendingAuth = { type: 'register', role, nama, npm, email, password, authId: data.user?.id };
+        showToast('Kode OTP Anda telah dikirim ke email yang didaftarkan.');
+        renderAuth('verify');
+      } catch (err) {
+        showToast('Terjadi kesalahan koneksi saat mendaftar.', 'error');
+        btn.disabled = false;
+        btn.innerText = 'Daftar & Kirim Kode Verifikasi Email';
+      }
+    }
+
+    async function handleVerifyOTP(e) {
+      e.preventDefault();
+      const token = document.getElementById('otp-input').value.trim();
+      if (!pendingAuth || !supabaseClient) {
+        showToast('Sesi verifikasi tidak ditemukan.', 'error');
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.verifyOtp({
+          email: pendingAuth.email,
+          token,
+          type: 'signup'
+        });
+        if (error) {
+          showToast('Kode OTP salah atau sudah kedaluwarsa!', 'error');
+          return;
+        }
+        const newUser = {
+          id: pendingAuth.authId || ('u-' + Date.now()),
+          role: pendingAuth.role,
+          nama: pendingAuth.nama,
+          npm: pendingAuth.npm,
+          email: pendingAuth.email,
+          password: pendingAuth.password,
+          verified: true,
+          prodi: '',
+          gedung: GEDUNG_LIST[0],
+          kamar: '',
+          alamat: '',
+          namaAyah: '',
+          namaIbu: '',
+          kontakAyah: '',
+          kontakIbu: '',
+          foto: '',
+          rekeningBSI: '',
+          instagram: '',
+          sertifikatTerbit: false
+        };
+        db.users.push(newUser);
+        saveDB();
+        await pushToSupabase('portal_users', newUser);
+        pendingAuth = null;
+        showToast('Akun berhasil dikonfirmasi! Silakan login.');
+        renderAuth('login');
+      } catch (err) {
+        showToast('Gagal memverifikasi kode OTP.', 'error');
+      }
     }
 
     async function handleForgot(e) {
       e.preventDefault();
       const email = document.getElementById('forgot-email').value.trim().toLowerCase();
-      const user = db.users.find(u => u.email.toLowerCase() === email && u.role !== 'admin');
-      if (!user) {
-        showToast('Email tidak ditemukan atau tidak dapat direset.', 'error');
+      if (!supabaseClient) {
+        showToast('Koneksi Supabase belum siap.', 'error');
         return;
       }
-      const otp = String(Math.floor(100000 + Math.random() * 900000));
-      await sendRealVerificationEmail(email, user.nama, otp, 'Reset Kata Sandi');
-      pendingAuth = { type: 'reset', email, otp };
-      showToast('Kode OTP reset kata sandi telah dikirim ke email.');
-      renderAuth('reset_new');
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+        if (error) {
+          showToast(error.message || 'Gagal mengirim OTP reset.', 'error');
+          return;
+        }
+        pendingAuth = { type: 'reset', email };
+        showToast('Kode OTP reset kata sandi telah dikirim ke email.');
+        renderAuth('reset_new');
+      } catch (err) {
+        showToast('Terjadi kesalahan koneksi.', 'error');
+      }
     }
 
-    function handleResetPassword(e) {
+    async function handleResetPassword(e) {
       e.preventDefault();
-      const otp = document.getElementById('reset-otp').value.trim();
+      const token = document.getElementById('reset-otp').value.trim();
       const newPass = document.getElementById('reset-pass').value;
-      if (!pendingAuth || otp !== pendingAuth.otp) {
-        showToast('Kode OTP salah!', 'error');
+      if (!pendingAuth || !supabaseClient) {
+        showToast('Sesi reset tidak ditemukan.', 'error');
         return;
       }
-      const user = db.users.find(u => u.email.toLowerCase() === pendingAuth.email);
-      if (user) {
-        user.password = newPass;
-        saveDB();
-        pushToSupabase('portal_users', user);
+      try {
+        const { error: vErr } = await supabaseClient.auth.verifyOtp({
+          email: pendingAuth.email,
+          token,
+          type: 'recovery'
+        });
+        if (vErr) {
+          showToast('Kode OTP salah atau kedaluwarsa!', 'error');
+          return;
+        }
+        await supabaseClient.auth.updateUser({ password: newPass });
+        const user = db.users.find(u => u.email.toLowerCase() === pendingAuth.email);
+        if (user) {
+          user.password = newPass;
+          saveDB();
+          await pushToSupabase('portal_users', user);
+        }
+        pendingAuth = null;
+        showToast('Kata sandi berhasil diperbarui! Silakan login.');
+        renderAuth('login');
+      } catch (err) {
+        showToast('Gagal memperbarui kata sandi.', 'error');
       }
-      pendingAuth = null;
-      showToast('Kata sandi berhasil diperbarui! Silakan login.');
-      renderAuth('login');
     }
 
     // =========================================================
