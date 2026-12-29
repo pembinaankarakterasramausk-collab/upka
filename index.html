@@ -1,14 +1,144 @@
-<!-- ... existing code ... -->
-  <!-- html2canvas untuk Download Kartu ke PNG -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pembinaan KIP-K Asrama USK</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              usk: {
+                green: '#15803d',
+                navy: '#14532d',
+                gold: '#eab308',
+                goldHover: '#166534',
+                dark: '#14532d',
+                bg: '#f4f9f5'
+              }
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- html2canvas -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <!-- Supabase JS SDK (Database Cloud) -->
+  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-<!-- ... existing code ... -->
-    // Nama file foto latar belakang hero Anda
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .animate-kenburns { animation: kenBurns 18s ease-in-out infinite; }
+    .hero-animated-bg {
+      background: linear-gradient(135deg, #14532d 0%, #15803d 60%, #166534 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 8s ease infinite;
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .card-interactive {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+    }
+    .card-interactive:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px -14px rgba(20, 83, 45, 0.14);
+    }
+    .btn-formal { transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn-formal:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(20, 83, 45, 0.28); }
+    .btn-formal:active { transform: translateY(0) scale(0.98); }
+    .bg-texture {
+      background-color: #f8faf8;
+      background-image:
+        radial-gradient(rgba(20, 83, 45, 0.05) 1px, transparent 1px),
+        radial-gradient(rgba(234, 179, 8, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-texture text-[#14532d] min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 space-y-2 no-print"></div>
+
+  <!-- HEADER / NAVBAR -->
+  <header class="bg-white text-[#14532d] shadow-sm border-b-4 border-amber-400 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <img id="hdr-logo-1" src="logo asrama usk.jpg" onerror="this.src='https://placehold.co/40x40/15803d/ffffff?text=ASR'" alt="Logo UPT Asrama" class="w-9 h-9 rounded-full object-contain bg-white" title="UPT Asrama USK" />
+          <img id="hdr-logo-2" src="logo upt papk usk.jpg" onerror="this.src='https://placehold.co/40x40/14532d/ffffff?text=PAPK'" alt="Logo UPT PAPK" class="w-9 h-9 rounded-full object-contain bg-white" title="UPT PAPK USK" />
+          <img id="hdr-logo-3" src="logo upkm usk.jpg" onerror="this.src='https://placehold.co/40x40/eab308/14532d?text=KIPK'" alt="Logo UPKM KIP-K" class="w-9 h-9 rounded-full object-contain bg-white" title="UPKM KIP-K USK" />
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold text-[#14532d] leading-tight truncate">Portal KIP-K Asrama USK</h1>
+          <p class="text-[11px] text-emerald-700 font-medium truncate">Unit Pembinaan Karakter Mahasiswa</p>
+        </div>
+      </div>
+      <div id="header-actions" class="flex items-center gap-2 shrink-0"></div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#14532d] border-t-2 border-amber-400 py-4 text-center text-xs text-emerald-100 no-print">
+    &copy; 2026 UPKM KIP-K &amp; UPT Asrama Universitas Syiah Kuala. Hak cipta dilindungi.
+  </footer>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-root" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+    <div id="modal-box" class="bg-white rounded-[2rem] shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 animate-fade-up"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. KONFIGURASI EMAIL, LOGO, & SUPABASE
+    // =========================================================
+    const SENDER_EMAIL = 'email-github-anda@gmail.com';
+    const LOGO_URLS = {
+      asrama: 'logo asrama usk.jpg',
+      papk: 'logo upt papk usk.jpg',
+      upkm: 'logo upkm usk.jpg'
+    };
     const HERO_BG_URL = 'foto asrama.jpg';
 
-    // Konfigurasi Supabase (Database Cloud)
     const SUPABASE_URL = 'https://dnpkkoredridwrjxfepd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_KMf9T4BevTH8Id_xCZEd5A_5umwtOsE';
     let supabaseClient = null;
@@ -21,12 +151,552 @@
     }
 
     const GEDUNG_LIST = [
-<!-- ... existing code ... -->
+      'Kopma B', 'Kopma C', 'Kopma D', 'Kopma E',
+      'Rusunawa A', 'Rusunawa B',
+      'Kompas A', 'Kompas B',
+      'Kemenpera',
+      'Arun A', 'Arun B'
+    ];
+
+    const STORE_KEY = 'usk_kipk_portal_v3';
+
+    function defaultDB() {
+      return {
+        users: [
+          {
+            id: 'admin-1',
+            role: 'admin',
+            nama: 'Alwi Syukron',
+            username: 'alwi',
             npm: 'ADMIN-USK',
             email: 'alwi@usk.ac.id',
             password: 'alwik',
             verified: true,
-<!-- ... existing code ... -->
+            prodi: 'Pengelola UPKM',
+            gedung: 'Semua Gedung',
+            kamar: '-',
+            alamat: 'Banda Aceh',
+            namaAyah: '-',
+            namaIbu: '-',
+            kontakAyah: '-',
+            kontakIbu: '-',
+            foto: '',
+            rekeningBSI: '-',
+            instagram: '@upkmkipk_usk',
+            sertifikatTerbit: false
+          }
+        ],
+        perizinan: [],
+        program: [],
+        gaji: [],
+        informasi: [
+          {
+            id: 'info-1',
+            judul: 'Selamat Datang di Portal Pembinaan KIP-K Asrama USK',
+            isi: 'Seluruh mahasiswa penerima KIP-K wajib melengkapi biodata, mengunduh Kartu Keanggotaan Asrama USK, serta mengajukan perizinan secara daring melalui portal ini.',
+            tipe: 'Pengumuman',
+            targetUserId: null,
+            createdAt: new Date().toLocaleDateString('id-ID')
+          }
+        ]
+      };
+    }
+
+    let db = loadDB();
+    let currentUser = null;
+    let activeTab = 'dashboard';
+    let pendingAuth = null;
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return defaultDB();
+        const parsed = JSON.parse(raw);
+        if (!parsed.users || !parsed.users.some(u => u.role === 'admin')) {
+          return defaultDB();
+        }
+        return parsed;
+      } catch (e) {
+        return defaultDB();
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    }
+
+    async function sendRealVerificationEmail(toEmail, toName, otpCode, purpose = 'Verifikasi Akun') {
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: `${purpose} - Portal KIP-K Asrama USK`,
+            _captcha: 'false',
+            Pengirim: `Admin UPKM KIP-K USK (${SENDER_EMAIL})`,
+            Penerima: toName,
+            Email: toEmail,
+            Kode_OTP: otpCode,
+            Pesan: `Halo ${toName}, kode OTP ${purpose} Anda adalah: ${otpCode}`
+          })
+        });
+        return res.ok;
+      } catch (err) {
+        console.warn('Gagal mengirim email via FormSubmit:', err);
+        return false;
+      }
+    }
+
+    // =========================================================
+    // 2. HELPER UI (TOAST, MODAL, QR CODE, DOWNLOAD PNG)
+    // =========================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-[#14532d] text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 animate-fade-up max-w-sm`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4000);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      document.getElementById('modal-box').innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function renderQR(elementId, text, size = 84) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(el, {
+          text: String(text),
+          width: size,
+          height: size,
+          colorDark: '#14532d',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        el.innerHTML = `<div class="text-[10px] p-2 bg-slate-100 rounded">${text}</div>`;
+      }
+    }
+
+    function downloadCardPNG(elementId, filename) {
+      const el = document.getElementById(elementId);
+      if (!el || typeof html2canvas === 'undefined') {
+        showToast('Fitur download belum siap, silakan gunakan tombol Cetak/PDF.', 'info');
+        return;
+      }
+      html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `${filename}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Kartu berhasil diunduh!');
+      }).catch(() => {
+        showToast('Gagal mengunduh gambar kartu.', 'error');
+      });
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function updateHeader() {
+      const h1 = document.getElementById('hdr-logo-1');
+      const h2 = document.getElementById('hdr-logo-2');
+      const h3 = document.getElementById('hdr-logo-3');
+      if (h1) h1.src = LOGO_URLS.asrama;
+      if (h2) h2.src = LOGO_URLS.papk;
+      if (h3) h3.src = LOGO_URLS.upkm;
+
+      const actions = document.getElementById('header-actions');
+      if (!actions) return;
+      if (!currentUser) {
+        actions.innerHTML = `
+          <button onclick="renderAuth('login')" class="text-xs sm:text-sm font-bold text-[#14532d] hover:text-emerald-700 px-3 py-2 rounded-xl transition">Masuk</button>
+          <button onclick="renderAuth('register', 'mahasiswa')" class="bg-[#14532d] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl btn-formal">Daftar</button>
+        `;
+      } else {
+        const roleLabel = currentUser.role === 'admin' ? 'Administrator' : currentUser.role === 'mentor' ? 'Mentor' : 'Mahasiswa';
+        actions.innerHTML = `
+          <div class="hidden sm:flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span class="text-xs font-bold text-[#14532d]">${currentUser.nama}</span>
+            <span class="text-[10px] font-extrabold bg-[#14532d] text-white px-2 py-0.5 rounded-full">${roleLabel}</span>
+          </div>
+          <button onclick="logout()" class="bg-amber-400 hover:bg-amber-500 text-[#14532d] text-xs font-extrabold px-3.5 py-2 rounded-xl btn-formal">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+          </button>
+        `;
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      activeTab = 'dashboard';
+      showToast('Anda telah keluar dari portal.', 'info');
+      renderAuth('login');
+    }
+
+    // =========================================================
+    // 3. HALAMAN AUTH (LOGIN, REGISTER, VERIFIKASI OTP, RESET)
+    // =========================================================
+    function renderAuth(mode = 'login', selectedRole = 'mahasiswa') {
+      updateHeader();
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      if (mode === 'login') {
+        app.innerHTML = `
+          <div class="-mx-4 sm:-mx-6 -mt-6 sm:-mt-8 animate-fade-up">
+            <!-- HERO BANNER FOTO LATAR FULL-WIDTH -->
+            <section class="relative min-h-[300px] sm:min-h-[360px] flex flex-col justify-center items-center px-4 sm:px-6 py-16 overflow-hidden">
+              <div class="absolute inset-0 bg-cover bg-center animate-kenburns" style="background-image: url('${HERO_BG_URL}');"></div>
+              <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(20, 83, 45, 0.72) 0%, rgba(21, 128, 61, 0.55) 60%, rgba(240, 253, 244, 0.96) 100%);"></div>
+              <div class="max-w-5xl w-full mx-auto text-center relative z-10 pb-6">
+                <span class="inline-block bg-amber-400 text-[#14532d] text-[11px] font-extrabold uppercase tracking-wider px-4 py-1 rounded-full shadow mb-3 animate-float">Universitas Syiah Kuala</span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight drop-shadow-md mb-2">
+                  PORTAL TERPADU PEMBINAAN MAHASISWA KIPK USK
+                </h2>
+                <p class="text-sm sm:text-base text-emerald-50 drop-shadow max-w-2xl mx-auto">
+                  Layanan terpadu Asrama Universitas Syiah Kuala untuk Mahasiswa, Mentor, dan Administrator
+                </p>
+              </div>
+            </section>
+
+            <!-- KOTAK FORM LOGIN DI BAWAH GAMBAR DENGAN GRADASI HIJAU PUTIH -->
+            <section class="relative z-20 -mt-10 px-4 sm:px-6 pb-8 bg-gradient-to-b from-[#f0fdf4] via-white to-white">
+              <div class="bg-gradient-to-br from-emerald-50/90 via-white to-white rounded-3xl shadow-xl border border-emerald-200/80 p-5 sm:p-6 text-left max-w-4xl mx-auto">
+                <form onsubmit="handleLogin(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+                  <div class="md:col-span-5">
+                    <label class="block text-[11px] font-bold text-[#14532d] uppercase tracking-wider mb-1.5">Email atau Username</label>
+                    <input type="text" id="login-id" required placeholder="Masukkan email atau username" class="w-full px-4 py-3 rounded-xl border border-emerald-200 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition">
+                  </div>
+                  <div class="md:col-span-4">
+                    <label class="block text-[11px] font-bold text-[#14532d] uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                    <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-emerald-200 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition">
+                  </div>
+                  <div class="md:col-span-3">
+                    <button type="submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-extrabold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition text-sm btn-formal">
+                      Masuk
+                    </button>
+                  </div>
+                </form>
+                <div class="mt-4 pt-3.5 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-4 text-[#14532d]">
+                    <button type="button" onclick="renderAuth('register', 'mahasiswa')" class="hover:text-emerald-700 font-bold transition"><i class="fa-solid fa-user-graduate mr-1"></i>Daftar Mahasiswa</button>
+                    <button type="button" onclick="renderAuth('register', 'mentor')" class="hover:text-emerald-700 font-bold transition"><i class="fa-solid fa-chalkboard-user mr-1"></i>Daftar Mentor</button>
+                  </div>
+                  <button type="button" onclick="renderAuth('forgot')" class="text-emerald-700 hover:text-[#14532d] font-bold transition">Lupa kata sandi?</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- BARIS 6 IKON LAYANAN BULAT -->
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 border-b border-emerald-100/80">
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-6 text-center">
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-[#14532d] group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-id-card"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#14532d]">Biodata</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-emerald-700 group-hover:text-amber-300 text-2xl transition shadow-sm mb-2 relative">
+                    <span class="absolute -top-1 -right-1 bg-amber-400 text-[#14532d] text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow">QR</span>
+                    <i class="fa-solid fa-file-signature"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#14532d]">Perizinan</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-emerald-700 group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-qrcode"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#14532d]">Kartu Asrama</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-[#14532d] group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-calendar-check"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#14532d]">Program</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-emerald-700 group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-award"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#14532d]">Sertifikat</span>
+                </div>
+                <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-[#14532d] group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
+                    <i class="fa-solid fa-bullhorn"></i>
+                  </div>
+                  <span class="text-xs font-bold text-[#14532d]">Informasi</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- STATISTIK SINGKAT -->
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 text-center">
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#14532d] tracking-tight mb-7">Ringkasan Asrama KIP-K USK</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto">
+                <div class="p-6 rounded-3xl bg-white border border-emerald-200 shadow-sm card-interactive">
+                  <div class="text-3xl font-extrabold text-[#14532d]">${GEDUNG_LIST.length}</div>
+                  <div class="text-xs font-semibold text-emerald-700 mt-1.5">Gedung Asrama</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-[#14532d] text-white shadow-md card-interactive">
+                  <div class="text-3xl font-extrabold text-amber-300">${db.users.filter(u => u.role === 'mahasiswa').length}</div>
+                  <div class="text-xs font-medium text-emerald-100 mt-1.5">Mahasiswa Terdaftar</div>
+                </div>
+                <div class="p-6 rounded-3xl bg-amber-50 border border-amber-200 shadow-sm card-interactive">
+                  <div class="text-3xl font-extrabold text-[#14532d]">${db.users.filter(u => u.role === 'mentor').length}</div>
+                  <div class="text-xs font-semibold text-[#14532d]/80 mt-1.5">Mentor Aktif</div>
+                </div>
+              </div>
+            </section>
+          </div>`;
+      } else if (mode === 'register') {
+        const isMentor = selectedRole === 'mentor';
+        app.innerHTML = `
+          <div class="max-w-lg mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-emerald-100 animate-fade-up mt-4">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <span class="inline-block bg-emerald-50 text-emerald-700 font-bold text-[11px] uppercase tracking-wider px-3 py-1 rounded-full mb-2">Pendaftaran Akun</span>
+                <h2 class="text-2xl font-extrabold text-[#14532d]">Daftar ${isMentor ? 'Mentor' : 'Mahasiswa'}</h2>
+              </div>
+              <button onclick="renderAuth('login')" class="text-slate-400 hover:text-slate-700 text-sm font-bold"><i class="fa-solid fa-arrow-left mr-1"></i>Kembali</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-5">
+              <button onclick="renderAuth('register','mahasiswa')" class="py-2 rounded-xl text-xs font-bold transition ${!isMentor ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}">Mahasiswa</button>
+              <button onclick="renderAuth('register','mentor')" class="py-2 rounded-xl text-xs font-bold transition ${isMentor ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}">Mentor</button>
+            </div>
+            <form onsubmit="handleRegister(event, '${selectedRole}')" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+                <input type="text" id="reg-nama" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-emerald-600 outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPM</label>
+                <input type="text" id="reg-npm" required placeholder="Contoh: 2301102010001" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-emerald-600 outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email Aktif (untuk Konfirmasi)</label>
+                <input type="email" id="reg-email" required placeholder="nama@gmail.com" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-emerald-600 outline-none text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi</label>
+                <input type="password" id="reg-pass" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-emerald-600 outline-none text-sm">
+              </div>
+              <button type="submit" id="btn-reg-submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-bold py-3.5 rounded-2xl btn-formal text-sm">
+                Daftar &amp; Kirim Kode Verifikasi Email
+              </button>
+            </form>
+          </div>`;
+      } else if (mode === 'verify') {
+        app.innerHTML = `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-emerald-100 animate-fade-up mt-6 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Verifikasi Email Anda</h2>
+            <p class="text-xs text-slate-500 mb-5">Kode OTP 6 digit telah dikirim ke <b>${pendingAuth?.email || ''}</b> via FormSubmit.</p>
+            <form onsubmit="handleVerifyOTP(event)" class="space-y-4">
+              <input type="text" id="otp-input" required maxlength="6" placeholder="Masukkan 6 digit OTP" class="w-full text-center tracking-[0.4em] font-extrabold text-lg px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+              <button type="submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-bold py-3 rounded-2xl btn-formal text-sm">Konfirmasi &amp; Aktifkan</button>
+            </form>
+            <button onclick="renderAuth('login')" class="mt-4 text-xs text-slate-500 hover:underline">Batal &amp; kembali ke Login</button>
+          </div>`;
+      } else if (mode === 'forgot') {
+        app.innerHTML = `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-emerald-100 animate-fade-up mt-6">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Reset Kata Sandi</h2>
+            <p class="text-xs text-slate-500 mb-5">Masukkan email terdaftar Anda untuk menerima kode verifikasi.</p>
+            <form onsubmit="handleForgot(event)" class="space-y-4">
+              <input type="email" id="forgot-email" required placeholder="nama@gmail.com" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-600 outline-none text-sm">
+              <button type="submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Kode Reset</button>
+            </form>
+            <button onclick="renderAuth('login')" class="mt-4 w-full text-center text-xs text-emerald-700 font-bold hover:underline">Kembali ke Login</button>
+          </div>`;
+      } else if (mode === 'reset_new') {
+        app.innerHTML = `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-9 shadow-sm border border-emerald-100 animate-fade-up mt-6">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Buat Kata Sandi Baru</h2>
+            <p class="text-xs text-slate-500 mb-5">Masukkan kode OTP dari email dan kata sandi baru Anda.</p>
+            <form onsubmit="handleResetPassword(event)" class="space-y-4">
+              <input type="text" id="reset-otp" required maxlength="6" placeholder="6 digit OTP" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 outline-none text-sm">
+              <input type="password" id="reset-pass" required minlength="6" placeholder="Kata sandi baru" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 outline-none text-sm">
+              <button type="submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-bold py-3 rounded-2xl btn-formal text-sm">Simpan Kata Sandi Baru</button>
+            </form>
+          </div>`;
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const user = db.users.find(u =>
+        (u.email.toLowerCase() === id || (u.username && u.username.toLowerCase() === id)) &&
+        u.password === pass
+      );
+      if (!user) {
+        showToast('Email/username atau kata sandi salah.', 'error');
+        return;
+      }
+      if (!user.verified) {
+        showToast('Akun Anda belum dikonfirmasi email.', 'error');
+        return;
+      }
+      currentUser = user;
+      activeTab = user.role === 'admin' ? 'mahasiswa' : user.role === 'mentor' ? 'profil' : 'biodata';
+      showToast(`Selamat datang, ${user.nama}!`);
+      renderDashboard();
+    }
+
+    async function handleRegister(e, role) {
+      e.preventDefault();
+      const nama = document.getElementById('reg-nama').value.trim();
+      const npm = document.getElementById('reg-npm').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-pass').value;
+
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Email sudah terdaftar!', 'error');
+        return;
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const btn = document.getElementById('btn-reg-submit');
+      btn.disabled = true;
+      btn.innerText = 'Mengirim OTP ke email...';
+
+      const sent = await sendRealVerificationEmail(email, nama, otp, 'Verifikasi Pendaftaran');
+      pendingAuth = { type: 'register', role, nama, npm, email, password, otp };
+      if (sent) {
+        showToast('OTP terkirim ke email Anda via FormSubmit!');
+      } else {
+        showToast('Email tidak terkirim (cek konfigurasi SENDER_EMAIL).', 'info');
+      }
+      renderAuth('verify');
+    }
+
+    function handleVerifyOTP(e) {
+      e.preventDefault();
+      const input = document.getElementById('otp-input').value.trim();
+      if (!pendingAuth || input !== pendingAuth.otp) {
+        showToast('Kode OTP tidak cocok!', 'error');
+        return;
+      }
+      const newUser = {
+        id: 'u-' + Date.now(),
+        role: pendingAuth.role,
+        nama: pendingAuth.nama,
+        npm: pendingAuth.npm,
+        email: pendingAuth.email,
+        password: pendingAuth.password,
+        verified: true,
+        prodi: '',
+        gedung: GEDUNG_LIST[0],
+        kamar: '',
+        alamat: '',
+        namaAyah: '',
+        namaIbu: '',
+        kontakAyah: '',
+        kontakIbu: '',
+        foto: '',
+        rekeningBSI: '',
+        instagram: '',
+        sertifikatTerbit: false
+      };
+      db.users.push(newUser);
+      saveDB();
+      pushToSupabase('portal_users', newUser);
+      pendingAuth = null;
+      showToast('Akun berhasil dikonfirmasi! Silakan login.');
+      renderAuth('login');
+    }
+
+    async function handleForgot(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const user = db.users.find(u => u.email.toLowerCase() === email && u.role !== 'admin');
+      if (!user) {
+        showToast('Email tidak ditemukan atau tidak dapat direset.', 'error');
+        return;
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      await sendRealVerificationEmail(email, user.nama, otp, 'Reset Kata Sandi');
+      pendingAuth = { type: 'reset', email, otp };
+      showToast('Kode OTP reset kata sandi telah dikirim ke email.');
+      renderAuth('reset_new');
+    }
+
+    function handleResetPassword(e) {
+      e.preventDefault();
+      const otp = document.getElementById('reset-otp').value.trim();
+      const newPass = document.getElementById('reset-pass').value;
+      if (!pendingAuth || otp !== pendingAuth.otp) {
+        showToast('Kode OTP salah!', 'error');
+        return;
+      }
+      const user = db.users.find(u => u.email.toLowerCase() === pendingAuth.email);
+      if (user) {
+        user.password = newPass;
+        saveDB();
+        pushToSupabase('portal_users', user);
+      }
+      pendingAuth = null;
+      showToast('Kata sandi berhasil diperbarui! Silakan login.');
+      renderAuth('login');
+    }
+
+    // =========================================================
+    // 4. NAVIGASI DASHBOARD (3 PERAN)
+    // =========================================================
+    function setTab(tab) {
+      activeTab = tab;
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      if (!currentUser) { renderAuth('login'); return; }
+      const fresh = db.users.find(u => u.id === currentUser.id);
+      if (fresh) currentUser = fresh;
+      updateHeader();
+
+      let tabs = [];
+      if (currentUser.role === 'mahasiswa') {
+        tabs = [
+          { id: 'biodata', icon: 'fa-id-card', label: 'Biodata' },
+          { id: 'program', icon: 'fa-calendar-check', label: 'Program' },
+          { id: 'perizinan', icon: 'fa-file-signature', label: 'Perizinan' },
+          { id: 'kartu', icon: 'fa-qrcode', label: 'Kartu Asrama' },
+          { id: 'sertifikat', icon: 'fa-award', label: 'Sertifikat' },
+          { id: 'informasi', icon: 'fa-bullhorn', label: 'Informasi' }
+        ];
+      } else if (currentUser.role === 'mentor') {
+        tabs = [
+          { id: 'profil', icon: 'fa-user-tie', label: 'Profil Mentor' },
+          { id: 'mentee', icon: 'fa-users', label: 'Data Mahasiswa' },
+          { id: 'program', icon: 'fa-clipboard-list', label: 'Program & Lapor' },
+          { id: 'perizinan', icon: 'fa-file-signature', label: 'Perizinan' },
+          { id: 'kartu', icon: 'fa-qrcode', label: 'Kartu Mentor' },
+          { id: 'gaji', icon: 'fa-wallet', label: 'Informasi Gaji' }
+        ];
       } else {
         tabs = [
           { id: 'mahasiswa', icon: 'fa-user-graduate', label: 'Data Mahasiswa' },
@@ -38,9 +708,616 @@
           { id: 'password', icon: 'fa-key', label: 'Ubah Sandi' }
         ];
       }
-<!-- ... existing code ... -->
-          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
-            <h2 class="text-xl font-extrabold mb-1">Terbitkan Surat Pemanggilan</h2>
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="animate-fade-up space-y-6">
+          <div class="bg-white rounded-[2rem] p-2.5 shadow-sm border border-emerald-100 flex flex-wrap gap-1.5 no-print">
+            ${tabs.map(t => `
+              <button onclick="setTab('${t.id}')" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition ${activeTab === t.id ? 'bg-[#14532d] text-white shadow-md' : 'text-slate-600 hover:bg-emerald-50 hover:text-[#14532d]'}">
+                <i class="fa-solid ${t.icon}"></i><span>${t.label}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="tab-content"></div>
+        </div>
+      `;
+
+      const tc = document.getElementById('tab-content');
+      if (currentUser.role === 'mahasiswa') renderMahasiswaTab(tc);
+      else if (currentUser.role === 'mentor') renderMentorTab(tc);
+      else renderAdminTab(tc);
+    }
+
+    // =========================================================
+    // 5. DASHBOARD MAHASISWA
+    // =========================================================
+    function renderMahasiswaTab(el) {
+      if (activeTab === 'biodata') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Biodata Mahasiswa KIP-K</h2>
+            <p class="text-xs text-slate-500 mb-6">Lengkapi data diri dan pilih gedung asrama Anda.</p>
+            <form onsubmit="saveBiodata(event)" class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2 flex items-center gap-4 mb-2">
+                <img id="preview-foto" src="${currentUser.foto || 'https://placehold.co/96x96/dcfce7/14532d?text=Foto'}" class="w-20 h-20 rounded-2xl object-cover border border-emerald-200" />
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Perbarui Foto Profil</label>
+                  <input type="file" accept="image/*" onchange="handleFotoUpload(event)" class="text-xs text-slate-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+                <input id="bio-nama" value="${currentUser.nama || ''}" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NPM</label>
+                <input id="bio-npm" value="${currentUser.npm || ''}" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Gedung Asrama</label>
+                <select id="bio-gedung" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+                  ${GEDUNG_LIST.map(g => `<option value="${g}" ${currentUser.gedung === g ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Kamar</label>
+                <input id="bio-kamar" value="${currentUser.kamar || ''}" placeholder="Contoh: 204" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi</label>
+                <input id="bio-prodi" value="${currentUser.prodi || ''}" placeholder="Contoh: Informatika" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Asal</label>
+                <input id="bio-alamat" value="${currentUser.alamat || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ayah</label>
+                <input id="bio-ayah" value="${currentUser.namaAyah || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kontak Ayah (HP/WA)</label>
+                <input id="bio-kontak-ayah" value="${currentUser.kontakAyah || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ibu</label>
+                <input id="bio-ibu" value="${currentUser.namaIbu || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kontak Ibu (HP/WA)</label>
+                <input id="bio-kontak-ibu" value="${currentUser.kontakIbu || ''}" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div class="sm:col-span-2 pt-2">
+                <button type="submit" class="bg-[#14532d] hover:bg-emerald-800 text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Biodata
+                </button>
+              </div>
+            </form>
+          </div>`;
+      } else if (activeTab === 'program') {
+        const logs = db.program.filter(p => p.mahasiswaId === currentUser.id);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Riwayat Program &amp; Kehadiran</h2>
+            <p class="text-xs text-slate-500 mb-5">Laporan kehadiran dan catatan pembinaan yang diinput oleh mentor Anda.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]">
+                  <tr><th class="p-3 rounded-l-xl">Bulan</th><th class="p-3">Jenis</th><th class="p-3">Keterangan</th><th class="p-3 rounded-r-xl">Mentor</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${logs.length ? logs.map(l => `
+                    <tr>
+                      <td class="p-3 font-bold">${l.bulan}</td>
+                      <td class="p-3"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${l.tipe === 'Kehadiran' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${l.tipe}</span></td>
+                      <td class="p-3">${l.keterangan}</td>
+                      <td class="p-3 text-slate-500">${l.mentorNama}</td>
+                    </tr>`).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada laporan program.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'perizinan') {
+        renderPerizinanSection(el);
+      } else if (activeTab === 'kartu') {
+        renderKartuKeanggotaan(el);
+      } else if (activeTab === 'sertifikat') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100 text-center">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-2">Sertifikat Kelulusan Asrama</h2>
+            ${currentUser.sertifikatTerbit ? `
+              <div id="sertifikat-box" class="max-w-2xl mx-auto mt-4 p-8 rounded-3xl border-4 border-[#14532d] bg-gradient-to-br from-white via-emerald-50/40 to-amber-50/40 text-center">
+                <div class="flex justify-center gap-3 mb-4">
+                  <img src="${LOGO_URLS.asrama}" class="w-10 h-10 rounded-lg object-cover" />
+                  <img src="${LOGO_URLS.papk}" class="w-10 h-10 rounded-lg object-cover" />
+                  <img src="${LOGO_URLS.upkm}" class="w-10 h-10 rounded-lg object-cover" />
+                </div>
+                <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">Sertifikat Kelulusan</p>
+                <h3 class="text-2xl font-extrabold text-[#14532d] mt-2">Pembinaan Karakter KIP-K Asrama USK</h3>
+                <p class="text-xs text-slate-500 mt-4">Diberikan kepada:</p>
+                <p class="text-xl font-extrabold text-[#14532d] mt-1">${currentUser.nama}</p>
+                <p class="text-xs text-slate-600">NPM: ${currentUser.npm} • Gedung ${currentUser.gedung}</p>
+                <div class="mt-6 pt-4 border-t border-emerald-100 text-xs text-slate-600">
+                  <p class="font-bold text-[#14532d]">Aditya Rivaldi, S.H., L.LM</p>
+                  <p>Kepala Unit Pembinaan Karakter Mahasiswa KIP-K Asrama</p>
+                </div>
+              </div>
+              <button onclick="downloadCardPNG('sertifikat-box', 'Sertifikat_${currentUser.npm}')" class="mt-5 bg-[#14532d] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">
+                <i class="fa-solid fa-download mr-1.5"></i> Unduh Sertifikat (PNG)
+              </button>
+            ` : `
+              <div class="py-12 text-slate-400">
+                <i class="fa-solid fa-lock text-4xl mb-3"></i>
+                <p class="text-sm font-semibold">Sertifikat belum diterbitkan oleh Administrator.</p>
+              </div>
+            `}
+          </div>`;
+      } else if (activeTab === 'informasi') {
+        const infos = db.informasi.filter(i => !i.targetUserId || i.targetUserId === currentUser.id);
+        el.innerHTML = `
+          <div class="space-y-4">
+            ${infos.map(i => `
+              <div class="bg-white rounded-[2rem] p-6 shadow-sm border ${i.tipe === 'Pemanggilan' ? 'border-rose-300 bg-rose-50/40' : 'border-emerald-100'}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-3 py-1 rounded-full text-[11px] font-bold ${i.tipe === 'Pemanggilan' ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-[#14532d]'}">${i.tipe}</span>
+                  <span class="text-xs text-slate-400">${i.createdAt}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-[#14532d]">${i.judul}</h3>
+                <p class="text-sm text-slate-600 mt-1">${i.isi}</p>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+    }
+
+    function handleFotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentUser.foto = ev.target.result;
+        saveDB();
+        pushToSupabase('portal_users', currentUser);
+        const img = document.getElementById('preview-foto');
+        if (img) img.src = currentUser.foto;
+        showToast('Foto profil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveBiodata(e) {
+      e.preventDefault();
+      currentUser.nama = document.getElementById('bio-nama').value.trim();
+      currentUser.npm = document.getElementById('bio-npm').value.trim();
+      currentUser.gedung = document.getElementById('bio-gedung').value;
+      currentUser.kamar = document.getElementById('bio-kamar').value.trim();
+      currentUser.prodi = document.getElementById('bio-prodi').value.trim();
+      currentUser.alamat = document.getElementById('bio-alamat').value.trim();
+      currentUser.namaAyah = document.getElementById('bio-ayah').value.trim();
+      currentUser.kontakAyah = document.getElementById('bio-kontak-ayah').value.trim();
+      currentUser.namaIbu = document.getElementById('bio-ibu').value.trim();
+      currentUser.kontakIbu = document.getElementById('bio-kontak-ibu').value.trim();
+      saveDB();
+      pushToSupabase('portal_users', currentUser);
+      showToast('Biodata berhasil disimpan!');
+    }
+
+    // =========================================================
+    // 6. PERIZINAN
+    // =========================================================
+    function renderPerizinanSection(el) {
+      const list = db.perizinan.filter(p => p.userId === currentUser.id);
+      el.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+            <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Ajukan Perizinan Baru</h2>
+            <form onsubmit="submitIzin(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Izin</label>
+                <input type="date" id="izin-tgl" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kembali</label>
+                <input type="date" id="izin-kembali" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Keperluan</label>
+                <textarea id="izin-keperluan" required rows="3" placeholder="Jelaskan alasan izin..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti (Foto/PDF)</label>
+                <input type="file" id="izin-bukti" class="w-full text-xs text-slate-500">
+              </div>
+              <button type="submit" class="w-full bg-[#14532d] text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Pengajuan Izin</button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+            <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Riwayat Perizinan Anda</h2>
+            <div class="space-y-3">
+              ${list.length ? list.map(p => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-extrabold text-xs text-[#14532d]">${p.id}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : p.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
+                      ${p.returned ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Sudah Kembali</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1"><b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b> — ${p.keperluan}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${p.status === 'Disetujui' ? `
+                      <button onclick="openKartuIzinModal('${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal"><i class="fa-solid fa-qrcode mr-1"></i>Kartu</button>
+                      ${!p.returned ? `<button onclick="confirmReturn('${p.id}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal">Konfirmasi Kembali</button>` : ''}
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('') : `<p class="text-sm text-slate-400 text-center py-8">Belum ada riwayat perizinan.</p>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function submitIzin(e) {
+      e.preventDefault();
+      const tglIzin = document.getElementById('izin-tgl').value;
+      const tglKembali = document.getElementById('izin-kembali').value;
+      const keperluan = document.getElementById('izin-keperluan').value.trim();
+      const fileInput = document.getElementById('izin-bukti');
+      const id = `ASR-IZN-${tglIzin.replaceAll('-', '')}`;
+      const record = {
+        id,
+        userId: currentUser.id,
+        role: currentUser.role,
+        nama: currentUser.nama,
+        npm: currentUser.npm,
+        gedung: currentUser.gedung,
+        tglIzin,
+        tglKembali,
+        keperluan,
+        buktiNama: fileInput.files[0]?.name || 'Tidak ada lampiran',
+        status: 'Menunggu',
+        returned: false,
+        createdAt: new Date().toLocaleDateString('id-ID')
+      };
+      db.perizinan.unshift(record);
+      saveDB();
+      pushToSupabase('portal_perizinan', record);
+      showToast(`Pengajuan izin ${id} berhasil dikirim!`);
+      renderDashboard();
+    }
+
+    function confirmReturn(izinId) {
+      const p = db.perizinan.find(x => x.id === izinId);
+      if (p) {
+        p.returned = true;
+        p.returnedAt = new Date().toLocaleString('id-ID');
+        saveDB();
+        pushToSupabase('portal_perizinan', p);
+        showToast('Kehadiran kembali ke asrama telah dikonfirmasi!');
+        renderDashboard();
+      }
+    }
+
+    function openKartuIzinModal(izinId) {
+      const p = db.perizinan.find(x => x.id === izinId);
+      if (!p) return;
+      openModal(`
+        <div id="kartu-izin-print" class="p-6 rounded-3xl border-2 border-[#14532d] bg-white">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-4">
+            <div class="flex items-center gap-1.5">
+              <img src="${LOGO_URLS.asrama}" class="w-8 h-8 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.papk}" class="w-8 h-8 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.upkm}" class="w-8 h-8 rounded-lg object-cover" />
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-bold uppercase text-emerald-700">Surat Bukti Izin</p>
+              <p class="text-xs font-extrabold text-[#14532d]">${p.id}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-4 items-center">
+            <div class="col-span-2 text-xs space-y-1.5">
+              <p><span class="text-slate-400">Nama:</span> <b>${p.nama}</b></p>
+              <p><span class="text-slate-400">NPM:</span> <b>${p.npm}</b></p>
+              <p><span class="text-slate-400">Gedung:</span> <b>${p.gedung}</b></p>
+              <p><span class="text-slate-400">Izin:</span> <b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b></p>
+              <p><span class="text-slate-400">Keperluan:</span> ${p.keperluan}</p>
+            </div>
+            <div class="flex flex-col items-center">
+              <div id="qr-izin-box" class="p-1.5 border border-slate-200 rounded-xl bg-white"></div>
+              <span class="text-[9px] text-slate-400 mt-1">Scan Validasi</span>
+            </div>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Sah &amp; Disetujui Elektronik</span>
+            <div class="text-right">
+              <p class="font-bold text-[#14532d]">Aditya Rivaldi, S.H., L.LM</p>
+              <p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button onclick="downloadCardPNG('kartu-izin-print','${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
+          <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
+        </div>
+      `);
+      setTimeout(() => renderQR('qr-izin-box', `${p.id}|${p.npm}|${p.status}`, 84), 80);
+    }
+
+    // =========================================================
+    // 7. KARTU KEANGGOTAAN ASRAMA USK
+    // =========================================================
+    function renderKartuKeanggotaan(el) {
+      el.innerHTML = `
+        <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100 flex flex-col items-center">
+          <div id="kartu-asrama-box" class="w-full max-w-md rounded-3xl hero-animated-bg text-white p-6 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/15"></div>
+            <div class="relative z-10 flex items-center justify-between border-b border-white/20 pb-3 mb-4">
+              <div class="flex items-center gap-1.5">
+                <img src="${LOGO_URLS.asrama}" class="w-8 h-8 rounded-lg bg-white p-0.5 object-cover" />
+                <img src="${LOGO_URLS.papk}" class="w-8 h-8 rounded-lg bg-white p-0.5 object-cover" />
+                <img src="${LOGO_URLS.upkm}" class="w-8 h-8 rounded-lg bg-white p-0.5 object-cover" />
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-[#14532d] px-2.5 py-1 rounded-full">${currentUser.role === 'mentor' ? 'MENTOR' : 'MAHASISWA'}</span>
+            </div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wide text-emerald-100 mb-3">Kartu Keanggotaan Asrama USK</h3>
+            <div class="flex items-center justify-between gap-4">
+              <div class="text-xs space-y-1">
+                <p class="text-base font-extrabold">${currentUser.nama}</p>
+                <p class="text-emerald-100">NPM: <b class="text-white">${currentUser.npm}</b></p>
+                <p class="text-emerald-100">Prodi: <b class="text-white">${currentUser.prodi || '-'}</b></p>
+                <p class="text-emerald-100">Gedung: <b class="text-white">${currentUser.gedung}</b> / Kamar <b class="text-white">${currentUser.kamar || '-'}</b></p>
+              </div>
+              <div class="bg-white p-1.5 rounded-2xl shrink-0">
+                <div id="qr-kartu-box"></div>
+              </div>
+            </div>
+          </div>
+          <button onclick="downloadCardPNG('kartu-asrama-box','Kartu_Asrama_${currentUser.npm}')" class="mt-6 bg-[#14532d] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">
+            <i class="fa-solid fa-download mr-1.5"></i> Download Kartu (PNG)
+          </button>
+        </div>`;
+      setTimeout(() => renderQR('qr-kartu-box', `USK-ASR|${currentUser.role}|${currentUser.npm}|${currentUser.gedung}`, 80), 80);
+    }
+
+    // =========================================================
+    // 8. DASHBOARD MENTOR
+    // =========================================================
+    function renderMentorTab(el) {
+      if (activeTab === 'profil') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-5">Profil Mentor Asrama</h2>
+            <form onsubmit="saveMentorProfil(event)" class="grid sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-bold mb-1">Nama</label><input id="mp-nama" value="${currentUser.nama || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">NPM</label><input id="mp-npm" value="${currentUser.npm || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Prodi</label><input id="mp-prodi" value="${currentUser.prodi || ''}" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Gedung Tugas</label>
+                <select id="mp-gedung" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  ${GEDUNG_LIST.map(g => `<option value="${g}" ${currentUser.gedung === g ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold mb-1">No. Rekening BSI</label><input id="mp-bsi" value="${currentUser.rekeningBSI || ''}" placeholder="7123456789" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Instagram</label><input id="mp-ig" value="${currentUser.instagram || ''}" placeholder="@username" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div class="sm:col-span-2"><button type="submit" class="bg-[#14532d] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">Simpan Profil</button></div>
+            </form>
+          </div>`;
+      } else if (activeTab === 'mentee') {
+        const mentees = db.users.filter(u => u.role === 'mahasiswa' && u.gedung === currentUser.gedung);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Data Mahasiswa Binaan (${currentUser.gedung})</h2>
+            <p class="text-xs text-slate-500 mb-4">Otomatis menampilkan mahasiswa sesuai gedung Anda.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Nama</th><th class="p-3">NPM</th><th class="p-3">Prodi</th><th class="p-3">Kamar</th><th class="p-3">Kontak Ortu</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${mentees.length ? mentees.map(m => `<tr><td class="p-3 font-bold">${m.nama}</td><td class="p-3">${m.npm}</td><td class="p-3">${m.prodi || '-'}</td><td class="p-3">${m.kamar || '-'}</td><td class="p-3">${m.kontakAyah || m.kontakIbu || '-'}</td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada mahasiswa di gedung ini.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'program') {
+        const mentees = db.users.filter(u => u.role === 'mahasiswa' && u.gedung === currentUser.gedung);
+        const logs = db.program.filter(p => p.mentorId === currentUser.id);
+        el.innerHTML = `
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+              <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Laporkan Kehadiran / Permasalahan</h2>
+              <form onsubmit="submitProgramLog(event)" class="space-y-3">
+                <select id="prog-mhs" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="">-- Pilih Mahasiswa --</option>
+                  ${mentees.map(m => `<option value="${m.id}">${m.nama} (${m.npm})</option>`).join('')}
+                </select>
+                <input type="month" id="prog-bulan" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                <select id="prog-tipe" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="Kehadiran">Kehadiran</option>
+                  <option value="Permasalahan">Permasalahan</option>
+                </select>
+                <textarea id="prog-ket" required rows="3" placeholder="Tulis detail laporan..." class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></textarea>
+                <button type="submit" class="w-full bg-[#14532d] text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Laporan</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+              <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Riwayat Laporan Anda</h2>
+              <div class="space-y-2.5">
+                ${logs.length ? logs.map(l => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border text-xs">
+                    <div class="flex justify-between font-bold mb-1"><span>${l.mahasiswaNama} (${l.bulan})</span><span class="${l.tipe === 'Kehadiran' ? 'text-emerald-600' : 'text-rose-600'}">${l.tipe}</span></div>
+                    <p class="text-slate-600">${l.keterangan}</p>
+                  </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Belum ada laporan.</p>`}
+              </div>
+            </div>
+          </div>`;
+      } else if (activeTab === 'perizinan') {
+        renderPerizinanSection(el);
+      } else if (activeTab === 'kartu') {
+        renderKartuKeanggotaan(el);
+      } else if (activeTab === 'gaji') {
+        const myGaji = db.gaji.filter(g => g.mentorId === currentUser.id);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-4">Riwayat Pencairan Gaji Mentor</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Bulan</th><th class="p-3">Bruto</th><th class="p-3">PPh (5%)</th><th class="p-3">Bersih</th><th class="p-3">Status</th></tr></thead>
+                <tbody class="divide-y">
+                  ${myGaji.length ? myGaji.map(g => `<tr><td class="p-3 font-bold">${g.bulan}</td><td class="p-3">${formatRupiah(g.nominalBruto)}</td><td class="p-3 text-rose-600">-${formatRupiah(g.pph)}</td><td class="p-3 font-extrabold text-emerald-700">${formatRupiah(g.nominalBersih)}</td><td class="p-3"><span class="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold">${g.status}</span></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat pencairan gaji.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+    }
+
+    function saveMentorProfil(e) {
+      e.preventDefault();
+      currentUser.nama = document.getElementById('mp-nama').value.trim();
+      currentUser.npm = document.getElementById('mp-npm').value.trim();
+      currentUser.prodi = document.getElementById('mp-prodi').value.trim();
+      currentUser.gedung = document.getElementById('mp-gedung').value;
+      currentUser.rekeningBSI = document.getElementById('mp-bsi').value.trim();
+      currentUser.instagram = document.getElementById('mp-ig').value.trim();
+      saveDB();
+      pushToSupabase('portal_users', currentUser);
+      showToast('Profil mentor berhasil disimpan!');
+    }
+
+    function submitProgramLog(e) {
+      e.preventDefault();
+      const mId = document.getElementById('prog-mhs').value;
+      const mhs = db.users.find(u => u.id === mId);
+      if (!mhs) return;
+      const record = {
+        id: 'prg-' + Date.now(),
+        mentorId: currentUser.id,
+        mentorNama: currentUser.nama,
+        mahasiswaId: mhs.id,
+        mahasiswaNama: mhs.nama,
+        npm: mhs.npm,
+        gedung: mhs.gedung,
+        bulan: document.getElementById('prog-bulan').value,
+        tipe: document.getElementById('prog-tipe').value,
+        keterangan: document.getElementById('prog-ket').value.trim(),
+        createdAt: new Date().toLocaleDateString('id-ID')
+      };
+      db.program.unshift(record);
+      saveDB();
+      pushToSupabase('portal_program', record);
+      showToast('Laporan program berhasil dikirim!');
+      renderDashboard();
+    }
+
+    // =========================================================
+    // 9. DASHBOARD ADMINISTRATOR
+    // =========================================================
+    function filterTable(inputId, tableId) {
+      const q = document.getElementById(inputId).value.toLowerCase();
+      document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    function renderAdminTab(el) {
+      if (activeTab === 'mahasiswa' || activeTab === 'mentor') {
+        const targetRole = activeTab;
+        const rows = db.users.filter(u => u.role === targetRole);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <h2 class="text-xl font-extrabold text-[#14532d]">Data ${targetRole === 'mahasiswa' ? 'Mahasiswa' : 'Mentor'}</h2>
+              <input id="search-${targetRole}" onkeyup="filterTable('search-${targetRole}','tbl-${targetRole}')" placeholder="Cari nama, NPM, gedung..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+            <div class="overflow-x-auto">
+              <table id="tbl-${targetRole}" class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Nama</th><th class="p-3">NPM</th><th class="p-3">Email</th><th class="p-3">Gedung</th><th class="p-3">Aksi</th></tr></thead>
+                <tbody class="divide-y">
+                  ${rows.length ? rows.map(u => `
+                    <tr>
+                      <td class="p-3 font-bold">${u.nama}</td>
+                      <td class="p-3">${u.npm}</td>
+                      <td class="p-3">${u.email}</td>
+                      <td class="p-3">${u.gedung}</td>
+                      <td class="p-3"><button onclick="deleteUser('${u.id}')" class="text-rose-600 hover:underline text-xs font-bold">Hapus</button></td>
+                    </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data ${targetRole}.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'perizinan') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <div class="flex flex-col sm:flex-row justify-between gap-3 mb-5">
+              <h2 class="text-xl font-extrabold text-[#14532d]">Validasi Perizinan</h2>
+              <input id="search-izin" onkeyup="filterTable('search-izin','tbl-izin')" placeholder="Cari ID, nama, gedung..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs outline-none">
+            </div>
+            <div class="overflow-x-auto">
+              <table id="tbl-izin" class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">ID Izin</th><th class="p-3">Nama</th><th class="p-3">Tanggal</th><th class="p-3">Status</th><th class="p-3">Aksi</th></tr></thead>
+                <tbody class="divide-y">
+                  ${db.perizinan.length ? db.perizinan.map(p => `
+                    <tr>
+                      <td class="p-3 font-bold text-[#14532d]">${p.id}</td>
+                      <td class="p-3">${p.nama} (${p.gedung})</td>
+                      <td class="p-3">${p.tglIzin} s/d ${p.tglKembali}</td>
+                      <td class="p-3 font-bold">${p.status} ${p.returned ? '(Kembali)' : ''}</td>
+                      <td class="p-3 flex gap-1.5">
+                        <button onclick="setIzinStatus('${p.id}','Disetujui')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Setujui</button>
+                        <button onclick="setIzinStatus('${p.id}','Ditolak')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Tolak</button>
+                      </td>
+                    </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada pengajuan izin.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'gaji') {
+        const mentors = db.users.filter(u => u.role === 'mentor');
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100 space-y-6">
+            <div>
+              <h2 class="text-xl font-extrabold text-[#14532d] mb-3">Pencairan Gaji Mentor (Rp 500.000 - PPh 5%)</h2>
+              <form onsubmit="cairkanGaji(event)" class="flex flex-wrap gap-3">
+                <select id="gaji-mentor" required class="px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="">-- Pilih Mentor --</option>
+                  ${mentors.map(m => `<option value="${m.id}">${m.nama} (BSI: ${m.rekeningBSI || '-'})</option>`).join('')}
+                </select>
+                <input type="month" id="gaji-bulan" required class="px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                <button type="submit" class="bg-[#14532d] text-white font-bold px-5 py-2.5 rounded-2xl btn-formal text-sm">Cairkan Gaji</button>
+              </form>
+            </div>
+            <div class="overflow-x-auto">
+              <h3 class="font-bold text-sm mb-2">Riwayat Pencairan</h3>
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Mentor</th><th class="p-3">Bulan</th><th class="p-3">Bersih</th><th class="p-3">Tanggal</th></tr></thead>
+                <tbody class="divide-y">
+                  ${db.gaji.length ? db.gaji.map(g => `<tr><td class="p-3 font-bold">${g.mentorNama}</td><td class="p-3">${g.bulan}</td><td class="p-3 text-emerald-700 font-bold">${formatRupiah(g.nominalBersih)}</td><td class="p-3">${g.createdAt}</td></tr>`).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada riwayat gaji.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (activeTab === 'sertifikat') {
+        const mhs = db.users.filter(u => u.role === 'mahasiswa');
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5">
+              <h2 class="text-xl font-extrabold text-[#14532d]">Terbitkan Sertifikat Kelulusan</h2>
+              <button onclick="terbitkanSemuaSertifikat()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-2xl btn-formal text-xs sm:text-sm">
+                <i class="fa-solid fa-check-double mr-1.5"></i> Terbitkan untuk Semua
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${mhs.length ? mhs.map(m => `
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border">
+                  <div><p class="font-bold text-sm">${m.nama}</p><p class="text-xs text-slate-500">${m.npm} • ${m.gedung}</p></div>
+                  <button onclick="toggleSertifikat('${m.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${m.sertifikatTerbit ? 'bg-emerald-100 text-emerald-700' : 'bg-[#14532d] text-white'}">${m.sertifikatTerbit ? 'Sudah Terbit' : 'Terbitkan'}</button>
+                </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Belum ada mahasiswa.</p>`}
+            </div>
+          </div>`;
+      } else if (activeTab === 'pemanggilan') {
+        const masalah = db.program.filter(p => p.tipe === 'Permasalahan');
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Terbitkan Surat Pemanggilan</h2>
             <p class="text-xs text-slate-500 mb-5">Berdasarkan laporan permasalahan yang masuk dari mentor.</p>
             <div class="space-y-3">
               ${masalah.length ? masalah.map(p => `
@@ -55,21 +1332,21 @@
           </div>`;
       } else if (activeTab === 'password') {
         el.innerHTML = `
-          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-indigo-100/80">
-            <h2 class="text-xl font-extrabold text-slate-900 mb-1">Ubah Kata Sandi Administrator</h2>
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-1">Ubah Kata Sandi Administrator</h2>
             <p class="text-xs text-slate-500 mb-5">Perbarui kata sandi untuk akun <b>${currentUser.username || currentUser.email}</b>.</p>
             <form onsubmit="handleAdminChangePassword(event)" class="space-y-4">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Lama</label>
-                <input type="password" id="adm-old-pass" required placeholder="Masukkan kata sandi lama" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+                <input type="password" id="adm-old-pass" required placeholder="Masukkan kata sandi lama" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Baru</label>
-                <input type="password" id="adm-new-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+                <input type="password" id="adm-new-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Kata Sandi Baru</label>
-                <input type="password" id="adm-conf-pass" required minlength="4" placeholder="Ulangi kata sandi baru" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-usk-green">
+                <input type="password" id="adm-conf-pass" required minlength="4" placeholder="Ulangi kata sandi baru" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-emerald-600">
               </div>
               <button type="submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-bold py-3 rounded-2xl btn-formal text-sm">
                 <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Kata Sandi Baru
@@ -109,7 +1386,83 @@
       showToast('Data pengguna dihapus.', 'info');
       renderDashboard();
     }
-<!-- ... existing code ... -->
+
+    function setIzinStatus(id, status) {
+      const p = db.perizinan.find(x => x.id === id);
+      if (p) {
+        p.status = status;
+        saveDB();
+        pushToSupabase('portal_perizinan', p);
+        showToast(`Status izin ${id} diubah menjadi ${status}.`);
+        renderDashboard();
+      }
+    }
+
+    function cairkanGaji(e) {
+      e.preventDefault();
+      const mId = document.getElementById('gaji-mentor').value;
+      const bulan = document.getElementById('gaji-bulan').value;
+      const mentor = db.users.find(u => u.id === mId);
+      if (!mentor) return;
+      const bruto = 500000;
+      const pph = 25000;
+      const record = {
+        id: 'gj-' + Date.now(),
+        mentorId: mentor.id,
+        mentorNama: mentor.nama,
+        npm: mentor.npm,
+        rekeningBSI: mentor.rekeningBSI || '-',
+        bulan,
+        nominalBruto: bruto,
+        pph,
+        nominalBersih: bruto - pph,
+        status: 'Cair',
+        createdAt: new Date().toLocaleDateString('id-ID')
+      };
+      db.gaji.unshift(record);
+      saveDB();
+      pushToSupabase('portal_gaji', record);
+      showToast(`Gaji ${mentor.nama} bulan ${bulan} berhasil dicairkan!`);
+      renderDashboard();
+    }
+
+    function toggleSertifikat(id) {
+      const u = db.users.find(x => x.id === id);
+      if (u) {
+        u.sertifikatTerbit = !u.sertifikatTerbit;
+        saveDB();
+        pushToSupabase('portal_users', u);
+        renderDashboard();
+      }
+    }
+
+    function terbitkanSemuaSertifikat() {
+      db.users.forEach(u => {
+        if (u.role === 'mahasiswa') {
+          u.sertifikatTerbit = true;
+          pushToSupabase('portal_users', u);
+        }
+      });
+      saveDB();
+      showToast('Sertifikat berhasil diterbitkan untuk semua mahasiswa!');
+      renderDashboard();
+    }
+
+    function kirimPemanggilan(mhsId, mhsNama, alasan) {
+      const record = {
+        id: 'info-' + Date.now(),
+        judul: `Surat Pemanggilan Pembinaan - ${mhsNama}`,
+        isi: `Dimohon kepada ${mhsNama} untuk segera menghadap pengurus UPKM KIP-K Asrama terkait laporan: "${alasan}".`,
+        tipe: 'Pemanggilan',
+        targetUserId: mhsId,
+        createdAt: new Date().toLocaleDateString('id-ID')
+      };
+      db.informasi.unshift(record);
+      saveDB();
+      pushToSupabase('portal_informasi', record);
+      showToast(`Surat pemanggilan terkirim ke dashboard ${mhsNama}.`);
+    }
+
     // =========================================================
     // 10. SINKRONISASI SUPABASE & INISIALISASI
     // =========================================================
@@ -129,7 +1482,6 @@
         if (!gRes.error && gRes.data) db.gaji = gRes.data;
         if (!iRes.error && iRes.data) db.informasi = iRes.data;
         localStorage.setItem(STORE_KEY, JSON.stringify(db));
-        console.log('Sinkronisasi Supabase berhasil.');
       } catch (err) {
         console.warn('Sinkronisasi Supabase gagal (pakai data lokal):', err);
       }
@@ -149,7 +1501,6 @@
       renderAuth('login');
       syncFromSupabase();
     });
-    // Render langsung agar Pratinjau/Preview selalu muncul seketika
     try {
       if (document.getElementById('app')) {
         renderAuth('login');
