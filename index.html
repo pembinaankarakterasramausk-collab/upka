@@ -13,12 +13,12 @@
           extend: {
             colors: {
               usk: {
-                green: '#0ea5e9',       // Biru muda cerah
-                navy: '#0f294a',        // Biru tua tegas
-                gold: '#facc15',        // Kuning emas segar
-                goldHover: '#0284c7',   // Biru muda hover
-                dark: '#0f294a',        // Tombol aksi biru tua
-                bg: '#f0f9ff'           // Latar biru muda sangat lembut
+                green: '#15803d',       // Hijau USK nyaman di mata
+                navy: '#14532d',        // Hijau tua tegas
+                gold: '#eab308',        // Kuning emas lembut
+                goldHover: '#166534',   // Hijau hover
+                dark: '#14532d',        // Tombol aksi hijau tua
+                bg: '#f4f9f5'           // Latar putih kehijauan sangat lembut
               }
             },
             fontFamily: {
@@ -61,7 +61,7 @@
       animation: kenBurns 18s ease-in-out infinite;
     }
     .hero-animated-bg {
-      background: linear-gradient(135deg, #0f294a 0%, #0284c7 55%, #38bdf8 100%);
+      background: linear-gradient(135deg, #14532d 0%, #15803d 60%, #166534 100%);
       background-size: 200% 200%;
       animation: gradientShift 8s ease infinite;
     }
@@ -72,16 +72,16 @@
     }
     .card-interactive:hover {
       transform: translateY(-3px);
-      box-shadow: 0 18px 36px -14px rgba(47, 91, 234, 0.16);
+      box-shadow: 0 18px 36px -14px rgba(20, 83, 45, 0.14);
     }
     .btn-formal { transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
-    .btn-formal:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(47, 91, 234, 0.32); }
+    .btn-formal:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(20, 83, 45, 0.28); }
     .btn-formal:active { transform: translateY(0) scale(0.98); }
     .bg-texture {
-      background-color: #f8fbff;
+      background-color: #f8faf8;
       background-image:
-        radial-gradient(rgba(15, 41, 74, 0.06) 1px, transparent 1px),
-        radial-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+        radial-gradient(rgba(20, 83, 45, 0.05) 1px, transparent 1px),
+        radial-gradient(rgba(234, 179, 8, 0.06) 1px, transparent 1px);
       background-size: 24px 24px;
       background-position: 0 0, 12px 12px;
     }
@@ -91,24 +91,24 @@
     }
   </style>
 </head>
-<body class="bg-texture text-[#0f294a] min-h-screen flex flex-col">
+<body class="bg-texture text-[#14532d] min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast-container" class="fixed top-5 right-5 z-50 space-y-2 no-print"></div>
 
   <!-- HEADER / NAVBAR -->
-  <header class="bg-white text-[#0f294a] shadow-sm border-b-4 border-sky-400 sticky top-0 z-30 no-print">
+  <header class="bg-white text-[#14532d] shadow-sm border-b-4 border-amber-400 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <!-- 3 LOGO GITHUB: Gunakan file lokal / raw GitHub Anda -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <img id="hdr-logo-1" src="logo asrama usk.jpg" onerror="this.src='https://placehold.co/40x40/0284c7/ffffff?text=ASR'" alt="Logo UPT Asrama" class="w-9 h-9 rounded-xl object-cover border border-sky-200 bg-white shadow-sm" title="UPT Asrama USK" />
-          <img id="hdr-logo-2" src="logo upt papk usk.jpg" onerror="this.src='https://placehold.co/40x40/0f294a/ffffff?text=PAPK'" alt="Logo UPT PAPK" class="w-9 h-9 rounded-xl object-cover border border-sky-200 bg-white shadow-sm" title="UPT PAPK USK" />
-          <img id="hdr-logo-3" src="logo upkm usk.jpg" onerror="this.src='https://placehold.co/40x40/38bdf8/0f294a?text=KIPK'" alt="Logo UPKM KIP-K" class="w-9 h-9 rounded-xl object-cover border border-sky-200 bg-white shadow-sm" title="UPKM KIP-K USK" />
+          <img id="hdr-logo-1" src="logo asrama usk.jpg" onerror="this.src='https://placehold.co/40x40/15803d/ffffff?text=ASR'" alt="Logo UPT Asrama" class="w-9 h-9 rounded-full object-contain bg-white" title="UPT Asrama USK" />
+          <img id="hdr-logo-2" src="logo upt papk usk.jpg" onerror="this.src='https://placehold.co/40x40/14532d/ffffff?text=PAPK'" alt="Logo UPT PAPK" class="w-9 h-9 rounded-full object-contain bg-white" title="UPT PAPK USK" />
+          <img id="hdr-logo-3" src="logo upkm usk.jpg" onerror="this.src='https://placehold.co/40x40/eab308/14532d?text=KIPK'" alt="Logo UPKM KIP-K" class="w-9 h-9 rounded-full object-contain bg-white" title="UPKM KIP-K USK" />
         </div>
         <div class="truncate">
-          <h1 class="text-sm sm:text-base font-extrabold text-[#0f294a] leading-tight truncate">Portal KIP-K Asrama USK</h1>
-          <p class="text-[11px] text-sky-600 font-medium truncate">Unit Pembinaan Karakter Mahasiswa</p>
+          <h1 class="text-sm sm:text-base font-extrabold text-[#14532d] leading-tight truncate">Portal KIP-K Asrama USK</h1>
+          <p class="text-[11px] text-emerald-700 font-medium truncate">Unit Pembinaan Karakter Mahasiswa</p>
         </div>
       </div>
       <div id="header-actions" class="flex items-center gap-2 shrink-0"></div>
@@ -119,7 +119,7 @@
   <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
 
   <!-- FOOTER -->
-  <footer class="bg-[#0f294a] border-t-2 border-sky-400 py-4 text-center text-xs text-sky-100 no-print">
+  <footer class="bg-[#14532d] border-t-2 border-amber-400 py-4 text-center text-xs text-emerald-100 no-print">
     &copy; 2026 UPKM KIP-K &amp; UPT Asrama Universitas Syiah Kuala. Hak cipta dilindungi.
   </footer>
 
@@ -326,18 +326,18 @@
       const actions = document.getElementById('header-actions');
       if (!currentUser) {
         actions.innerHTML = `
-          <button onclick="renderAuth('login')" class="text-xs sm:text-sm font-bold text-[#0f294a] hover:text-sky-600 px-3 py-2 rounded-xl transition">Masuk</button>
-          <button onclick="renderAuth('register', 'mahasiswa')" class="bg-[#0f294a] hover:bg-sky-600 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl btn-formal">Daftar</button>
+          <button onclick="renderAuth('login')" class="text-xs sm:text-sm font-bold text-[#14532d] hover:text-emerald-700 px-3 py-2 rounded-xl transition">Masuk</button>
+          <button onclick="renderAuth('register', 'mahasiswa')" class="bg-[#14532d] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl btn-formal">Daftar</button>
         `;
       } else {
         const roleLabel = currentUser.role === 'admin' ? 'Administrator' : currentUser.role === 'mentor' ? 'Mentor' : 'Mahasiswa';
         actions.innerHTML = `
-          <div class="hidden sm:flex items-center gap-2 bg-sky-50 px-3 py-1.5 rounded-xl border border-sky-200">
-            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-            <span class="text-xs font-bold text-[#0f294a]">${currentUser.nama}</span>
-            <span class="text-[10px] font-extrabold bg-[#0f294a] text-white px-2 py-0.5 rounded-full">${roleLabel}</span>
+          <div class="hidden sm:flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span class="text-xs font-bold text-[#14532d]">${currentUser.nama}</span>
+            <span class="text-[10px] font-extrabold bg-[#14532d] text-white px-2 py-0.5 rounded-full">${roleLabel}</span>
           </div>
-          <button onclick="logout()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl btn-formal">
+          <button onclick="logout()" class="bg-amber-400 hover:bg-amber-500 text-[#14532d] text-xs font-extrabold px-3.5 py-2 rounded-xl btn-formal">
             <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
           </button>
         `;
@@ -370,107 +370,109 @@
       if (mode === 'login') {
         app.innerHTML = `
           <div class="-mx-4 sm:-mx-6 -mt-6 sm:-mt-8 animate-fade-up">
-            <!-- HERO BANNER FOTO LATAR FULL-WIDTH -->
-            <section class="relative min-h-[420px] sm:min-h-[460px] flex flex-col justify-center items-center px-4 sm:px-6 py-14 overflow-hidden">
+            <!-- HERO BANNER FOTO LATAR FULL-WIDTH (Hanya Judul & Subjudul) -->
+            <section class="relative min-h-[300px] sm:min-h-[360px] flex flex-col justify-center items-center px-4 sm:px-6 py-16 overflow-hidden">
               <!-- Layer Foto Latar dengan Animasi Ken Burns -->
               <div class="absolute inset-0 bg-cover bg-center animate-kenburns" style="background-image: url('${HERO_BG_URL}');"></div>
-              <!-- Layer Overlay Biru Tua - Biru Muda agar teks tetap jelas -->
-              <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(15, 41, 74, 0.62), rgba(2, 132, 199, 0.68));"></div>
-              <div class="max-w-5xl w-full mx-auto text-center relative z-10">
-                <span class="inline-block bg-sky-400 text-[#0f294a] text-[11px] font-extrabold uppercase tracking-wider px-4 py-1 rounded-full shadow mb-3 animate-float">Universitas Syiah Kuala</span>
+              <!-- Layer Overlay Hijau USK dengan Gradasi Hijau ke Putih lembut di bagian bawah -->
+              <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(20, 83, 45, 0.72) 0%, rgba(21, 128, 61, 0.55) 60%, rgba(240, 253, 244, 0.96) 100%);"></div>
+              <div class="max-w-5xl w-full mx-auto text-center relative z-10 pb-6">
+                <span class="inline-block bg-amber-400 text-[#14532d] text-[11px] font-extrabold uppercase tracking-wider px-4 py-1 rounded-full shadow mb-3 animate-float">Universitas Syiah Kuala</span>
                 <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight drop-shadow-md mb-2">
-                  Portal Pembinaan KIP-K USK
+                  PORTAL TERPADU PEMBINAAN MAHASISWA KIPK USK
                 </h2>
-                <p class="text-sm sm:text-base text-sky-100 drop-shadow mb-8">
+                <p class="text-sm sm:text-base text-emerald-50 drop-shadow max-w-2xl mx-auto">
                   Layanan terpadu Asrama Universitas Syiah Kuala untuk Mahasiswa, Mentor, dan Administrator
                 </p>
+              </div>
+            </section>
 
-                <!-- KOTAK FORM LOGIN HORIZONTAL PUTIH MODERN -->
-                <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_24px_50px_-12px_rgba(15,41,74,0.35)] border border-white/60 border-t-4 border-t-sky-400 p-5 sm:p-6 text-left">
-                  <form onsubmit="handleLogin(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
-                    <div class="md:col-span-5">
-                      <label class="block text-[11px] font-bold text-[#0f294a] uppercase tracking-wider mb-1.5">Email atau Username</label>
-                      <input type="text" id="login-id" required placeholder="Masukkan email atau username" class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/50 text-slate-800 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
-                    </div>
-                    <div class="md:col-span-4">
-                      <label class="block text-[11px] font-bold text-[#0f294a] uppercase tracking-wider mb-1.5">Kata Sandi</label>
-                      <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/50 text-slate-800 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
-                    </div>
-                    <div class="md:col-span-3">
-                      <button type="submit" class="w-full bg-[#0f294a] hover:bg-sky-700 text-white font-extrabold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition text-sm btn-formal">
-                        Masuk
-                      </button>
-                    </div>
-                  </form>
-                  <div class="mt-4 pt-3.5 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="flex flex-wrap items-center gap-4 text-[#0f294a]">
-                      <button type="button" onclick="renderAuth('register', 'mahasiswa')" class="hover:text-sky-600 font-bold transition"><i class="fa-solid fa-user-graduate mr-1"></i>Daftar Mahasiswa</button>
-                      <button type="button" onclick="renderAuth('register', 'mentor')" class="hover:text-sky-600 font-bold transition"><i class="fa-solid fa-chalkboard-user mr-1"></i>Daftar Mentor</button>
-                    </div>
-                    <button type="button" onclick="renderAuth('forgot')" class="text-sky-600 hover:text-[#0f294a] font-bold transition">Lupa kata sandi?</button>
+            <!-- KOTAK FORM LOGIN DIPINDAHKAN KE BAWAH GAMBAR DENGAN GRADASI HIJAU PUTIH -->
+            <section class="relative z-20 -mt-10 px-4 sm:px-6 pb-8 bg-gradient-to-b from-[#f0fdf4] via-white to-white">
+              <div class="bg-gradient-to-br from-emerald-50/90 via-white to-white rounded-3xl shadow-xl border border-emerald-200/80 p-5 sm:p-6 text-left max-w-4xl mx-auto">
+                <form onsubmit="handleLogin(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+                  <div class="md:col-span-5">
+                    <label class="block text-[11px] font-bold text-[#14532d] uppercase tracking-wider mb-1.5">Email atau Username</label>
+                    <input type="text" id="login-id" required placeholder="Masukkan email atau username" class="w-full px-4 py-3 rounded-xl border border-emerald-200 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition">
                   </div>
+                  <div class="md:col-span-4">
+                    <label class="block text-[11px] font-bold text-[#14532d] uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                    <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-emerald-200 bg-white text-slate-800 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none transition">
+                  </div>
+                  <div class="md:col-span-3">
+                    <button type="submit" class="w-full bg-[#14532d] hover:bg-emerald-800 text-white font-extrabold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition text-sm btn-formal">
+                      Masuk
+                    </button>
+                  </div>
+                </form>
+                <div class="mt-4 pt-3.5 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-4 text-[#14532d]">
+                    <button type="button" onclick="renderAuth('register', 'mahasiswa')" class="hover:text-emerald-700 font-bold transition"><i class="fa-solid fa-user-graduate mr-1"></i>Daftar Mahasiswa</button>
+                    <button type="button" onclick="renderAuth('register', 'mentor')" class="hover:text-emerald-700 font-bold transition"><i class="fa-solid fa-chalkboard-user mr-1"></i>Daftar Mentor</button>
+                  </div>
+                  <button type="button" onclick="renderAuth('forgot')" class="text-emerald-700 hover:text-[#14532d] font-bold transition">Lupa kata sandi?</button>
                 </div>
               </div>
             </section>
 
             <!-- BARIS 6 IKON LAYANAN BULAT -->
-            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 border-b border-sky-100/80">
+            <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 border-b border-emerald-100/80">
               <div class="grid grid-cols-3 sm:grid-cols-6 gap-6 text-center">
                 <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-[#0f294a] group-hover:text-white text-2xl transition shadow-sm mb-2">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-[#14532d] group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
                     <i class="fa-solid fa-id-card"></i>
                   </div>
-                  <span class="text-xs font-bold text-[#0f294a]">Biodata</span>
+                  <span class="text-xs font-bold text-[#14532d]">Biodata</span>
                 </div>
                 <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-sky-600 group-hover:text-white text-2xl transition shadow-sm mb-2 relative">
-                    <span class="absolute -top-1 -right-1 bg-sky-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow">QR</span>
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-emerald-700 group-hover:text-amber-300 text-2xl transition shadow-sm mb-2 relative">
+                    <span class="absolute -top-1 -right-1 bg-amber-400 text-[#14532d] text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow">QR</span>
                     <i class="fa-solid fa-file-signature"></i>
                   </div>
-                  <span class="text-xs font-bold text-[#0f294a]">Perizinan</span>
+                  <span class="text-xs font-bold text-[#14532d]">Perizinan</span>
                 </div>
                 <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-sky-600 group-hover:text-white text-2xl transition shadow-sm mb-2">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-emerald-700 group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
                     <i class="fa-solid fa-qrcode"></i>
                   </div>
-                  <span class="text-xs font-bold text-[#0f294a]">Kartu Asrama</span>
+                  <span class="text-xs font-bold text-[#14532d]">Kartu Asrama</span>
                 </div>
                 <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-[#0f294a] group-hover:text-white text-2xl transition shadow-sm mb-2">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-[#14532d] group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
                     <i class="fa-solid fa-calendar-check"></i>
                   </div>
-                  <span class="text-xs font-bold text-[#0f294a]">Program</span>
+                  <span class="text-xs font-bold text-[#14532d]">Program</span>
                 </div>
                 <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-sky-600 group-hover:text-white text-2xl transition shadow-sm mb-2">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-emerald-700 group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
                     <i class="fa-solid fa-award"></i>
                   </div>
-                  <span class="text-xs font-bold text-[#0f294a]">Sertifikat</span>
+                  <span class="text-xs font-bold text-[#14532d]">Sertifikat</span>
                 </div>
                 <div class="flex flex-col items-center group cursor-pointer" onclick="document.getElementById('login-id')?.focus()">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-sky-200 group-hover:bg-[#0f294a] flex items-center justify-center text-[#0f294a] group-hover:text-white text-2xl transition shadow-sm mb-2">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-emerald-200 group-hover:bg-[#14532d] flex items-center justify-center text-[#14532d] group-hover:text-amber-300 text-2xl transition shadow-sm mb-2">
                     <i class="fa-solid fa-bullhorn"></i>
                   </div>
-                  <span class="text-xs font-bold text-[#0f294a]">Informasi</span>
+                  <span class="text-xs font-bold text-[#14532d]">Informasi</span>
                 </div>
               </div>
             </section>
 
             <!-- STATISTIK SINGKAT -->
             <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 text-center">
-              <h3 class="text-xl sm:text-2xl font-extrabold text-[#0f294a] tracking-tight mb-7">Ringkasan Asrama KIP-K USK</h3>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#14532d] tracking-tight mb-7">Ringkasan Asrama KIP-K USK</h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto">
-                <div class="p-6 rounded-3xl bg-white border border-sky-200 shadow-sm card-interactive">
-                  <div class="text-3xl font-extrabold text-[#0f294a]">${GEDUNG_LIST.length}</div>
-                  <div class="text-xs font-semibold text-sky-700 mt-1.5">Gedung Asrama</div>
+                <div class="p-6 rounded-3xl bg-white border border-emerald-200 shadow-sm card-interactive">
+                  <div class="text-3xl font-extrabold text-[#14532d]">${GEDUNG_LIST.length}</div>
+                  <div class="text-xs font-semibold text-emerald-700 mt-1.5">Gedung Asrama</div>
                 </div>
-                <div class="p-6 rounded-3xl bg-[#0f294a] text-white shadow-md card-interactive">
-                  <div class="text-3xl font-extrabold text-sky-300">${db.users.filter(u => u.role === 'mahasiswa').length}</div>
-                  <div class="text-xs font-medium text-sky-100 mt-1.5">Mahasiswa Terdaftar</div>
+                <div class="p-6 rounded-3xl bg-[#14532d] text-white shadow-md card-interactive">
+                  <div class="text-3xl font-extrabold text-amber-300">${db.users.filter(u => u.role === 'mahasiswa').length}</div>
+                  <div class="text-xs font-medium text-emerald-100 mt-1.5">Mahasiswa Terdaftar</div>
                 </div>
-                <div class="p-6 rounded-3xl bg-sky-100 border border-sky-200 shadow-sm card-interactive">
-                  <div class="text-3xl font-extrabold text-[#0f294a]">${db.users.filter(u => u.role === 'mentor').length}</div>
-                  <div class="text-xs font-semibold text-[#0f294a]/80 mt-1.5">Mentor Aktif</div>
+                <div class="p-6 rounded-3xl bg-amber-50 border border-amber-200 shadow-sm card-interactive">
+                  <div class="text-3xl font-extrabold text-[#14532d]">${db.users.filter(u => u.role === 'mentor').length}</div>
+                  <div class="text-xs font-semibold text-[#14532d]/80 mt-1.5">Mentor Aktif</div>
                 </div>
               </div>
             </section>
