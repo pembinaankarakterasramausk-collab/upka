@@ -85,9 +85,24 @@
       background-size: 24px 24px;
       background-position: 0 0, 12px 12px;
     }
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 18mm 20mm;
+      margin: 0 auto;
+      background: #ffffff;
+      box-sizing: border-box;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      color: #000000;
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
+      @page { size: A4 portrait; margin: 0; }
+      #modal-root { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+      #modal-box { max-width: none !important; max-height: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+      .a4-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; width: 210mm !important; min-height: 297mm !important; }
     }
   </style>
 </head>
@@ -115,7 +130,7 @@
   </header>
 
   <!-- MAIN APP CONTAINER -->
-  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8"></main>
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 no-print"></main>
 
   <!-- FOOTER -->
   <footer class="bg-[#14532d] border-t-2 border-amber-400 py-4 text-center text-xs text-emerald-100 no-print">
@@ -123,8 +138,8 @@
   </footer>
 
   <!-- MODAL CONTAINER -->
-  <div id="modal-root" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
-    <div id="modal-box" class="bg-white rounded-[2rem] shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 animate-fade-up"></div>
+  <div id="modal-root" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div id="modal-box" class="bg-white rounded-[2rem] shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 animate-fade-up"></div>
   </div>
 
   <script>
@@ -158,6 +173,25 @@
           layer.style.opacity = '1';
         }, 500);
       }, 5000);
+    }
+
+    function getKopSuratHTML() {
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:3px double #000; padding-bottom:10px; margin-bottom:18px; gap:12px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+            <img src="${LOGO_URLS.papk}" onerror="this.style.display='none'" style="width:62px; height:62px; object-fit:contain;" />
+          </div>
+          <div style="text-align:center; flex:1; line-height:1.3; font-family:'Times New Roman', Times, serif;">
+            <div style="font-size:14pt; font-weight:normal; letter-spacing:0.2px;">KEMENTRIAN PENDIDIKAN TINGGI, SAINS DAN TEKNOLOGI</div>
+            <div style="font-size:14pt; font-weight:bold; letter-spacing:0.4px;">UNIVERSITAS SYIAH KUALA</div>
+            <div style="font-size:14pt; font-weight:bold;">UPT PENDIDIKAN AGAMA DAN PEMBINAAN KARAKTER</div>
+            <div style="font-size:10pt; font-style:italic; margin-top:3px;">Sekretariat: Jln. Tgk. Syech Abdurrauf No.1 Gedung Gelanggang Mahasiswa USK Lt.2, Darussalam, Banda Aceh</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+            <img src="${LOGO_URLS.upkm}" onerror="this.style.display='none'" style="width:62px; height:62px; object-fit:contain;" />
+          </div>
+        </div>
+      `;
     }
 
     const TEMPLATE_KEY = 'usk_kipk_surat_template_v1';
@@ -943,11 +977,11 @@
           <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100 text-center">
             <h2 class="text-xl font-extrabold text-[#14532d] mb-2">Sertifikat Kelulusan Asrama</h2>
             ${currentUser.sertifikatTerbit ? (db.certificateTemplate ? `
-              <div id="sertifikat-box" class="relative w-full max-w-3xl mx-auto mt-4 rounded-2xl overflow-hidden shadow-lg border border-emerald-200 bg-white">
-                <img src="${db.certificateTemplate}" class="w-full h-auto block" />
-                <div class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-                  <p class="text-xl sm:text-3xl font-extrabold text-[#14532d] drop-shadow-sm">${currentUser.nama}</p>
-                  <p class="text-xs sm:text-sm font-bold text-slate-700 mt-1">NPM: ${currentUser.npm} &bull; Gedung ${currentUser.gedung}</p>
+              <div id="sertifikat-box" class="relative w-full max-w-4xl mx-auto mt-4 rounded-2xl overflow-hidden shadow-lg border border-emerald-200 bg-white">
+                <img src="${db.certificateTemplate}" class="w-full h-auto block object-contain" />
+                <div class="absolute inset-x-[12%] top-[33%] h-[16%] flex flex-col items-center justify-center text-center pointer-events-none">
+                  <p class="text-lg sm:text-2xl md:text-3xl font-extrabold text-[#1a1a1a] tracking-wide leading-tight">${currentUser.nama}</p>
+                  <p class="text-[10px] sm:text-xs md:text-sm font-semibold text-slate-700 mt-1">NPM: ${currentUser.npm} &bull; Gedung ${currentUser.gedung}</p>
                 </div>
               </div>
               <button onclick="downloadCardPNG('sertifikat-box', 'Sertifikat_${currentUser.npm}')" class="mt-5 bg-[#14532d] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">
@@ -988,7 +1022,10 @@
               <div class="bg-white rounded-[2rem] p-6 shadow-sm border ${i.tipe === 'Pemanggilan' ? 'border-rose-300 bg-rose-50/40' : 'border-emerald-100'}">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="px-3 py-1 rounded-full text-[11px] font-bold ${i.tipe === 'Pemanggilan' ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-[#14532d]'}">${i.tipe}</span>
-                  <span class="text-xs text-slate-400">${i.createdAt}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">${i.createdAt}</span>
+                    ${currentUser.role === 'admin' ? `<button onclick="deleteInformasi('${i.id}')" class="text-rose-600 hover:underline text-[11px] font-bold">Hapus</button>` : ''}
+                  </div>
                 </div>
                 <h3 class="text-base font-extrabold text-[#14532d]">${i.judul}</h3>
                 <p class="text-sm text-slate-600 mt-1 whitespace-pre-line">${i.isi}</p>
@@ -1010,39 +1047,31 @@
       const info = db.informasi.find(x => x.id === infoId);
       if (!info) return;
       openModal(`
-        <div id="surat-pemanggilan-print" class="p-6 sm:p-8 rounded-3xl border-2 border-[#14532d] bg-white text-slate-800">
-          <div class="flex items-center justify-between gap-3 pb-4 border-b-4 border-double border-[#14532d] mb-5">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <img src="${LOGO_URLS.asrama}" class="w-9 h-9 rounded-lg object-cover" />
-              <img src="${LOGO_URLS.papk}" class="w-9 h-9 rounded-lg object-cover" />
-              <img src="${LOGO_URLS.upkm}" class="w-9 h-9 rounded-lg object-cover" />
-            </div>
-            <div class="text-right">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">UPKM KIP-K &amp; UPT Asrama USK</p>
-              <p class="text-xs font-extrabold text-[#14532d]">Universitas Syiah Kuala</p>
-            </div>
+        <div id="surat-pemanggilan-print" class="a4-sheet border border-slate-300 shadow-md">
+          ${getKopSuratHTML()}
+          <div style="text-align:center; margin:20px 0;">
+            <h3 style="font-size:12pt; font-weight:bold; text-decoration:underline; margin:0;">${info.judul}</h3>
+            <p style="font-size:12pt; margin-top:4px;">Nomor: ${info.nomorSurat || suratTemplate.nomor} &bull; Tanggal: ${info.createdAt}</p>
           </div>
-          <div class="text-center mb-5">
-            <h3 class="text-lg font-extrabold text-[#14532d] underline">${info.judul}</h3>
-            <p class="text-[11px] text-slate-500 mt-1">Nomor: ${info.nomorSurat || suratTemplate.nomor} • Tanggal: ${info.createdAt}</p>
-          </div>
-          <p class="text-xs sm:text-sm leading-relaxed text-slate-700 whitespace-pre-line mb-6">${info.isi}</p>
-          ${info.lampiranData && info.lampiranTipe && info.lampiranTipe.startsWith('image/') ? `<img src="${info.lampiranData}" class="w-full max-h-64 object-contain rounded-xl border border-slate-200 mb-5" />` : ''}
-          <div class="pt-4 border-t border-slate-200 flex items-end justify-between text-[11px]">
-            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold">Wajib Hadir</span>
-            <div class="text-right">
-              <p class="text-[10px] text-slate-400">Tertanda Elektronik,</p>
-              <p class="font-bold text-[#14532d] mt-3">Aditya Rivaldi, S.H., L.LM</p>
-              <p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p>
+          <p style="font-size:12pt; line-height:1.7; text-align:justify; white-space:pre-line; margin-bottom:24px;">${info.isi}</p>
+          ${info.lampiranData && info.lampiranTipe && info.lampiranTipe.startsWith('image/') ? `<img src="${info.lampiranData}" style="max-width:100%; max-height:360px; object-fit:contain; border:1px solid #cbd5e1; margin-bottom:20px;" />` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:40px; font-size:12pt;">
+            <span style="padding:4px 12px; border:1px solid #b91c1c; color:#b91c1c; font-weight:bold; font-size:11pt;">Wajib Hadir</span>
+            <div style="text-align:left; width:260px;">
+              <p style="margin:0;">Darussalam, ${info.createdAt}</p>
+              <p style="margin:2px 0 50px 0;">Kepala UPKM KIP-K Asrama,</p>
+              <p style="font-weight:bold; text-decoration:underline; margin:0;">Aditya Rivaldi, S.H., L.LM</p>
             </div>
           </div>
         </div>
-        <div class="mt-4 flex justify-end gap-2">
+        <div class="mt-4 flex justify-end gap-2 no-print">
+          <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-500 text-[#14532d] text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-print mr-1"></i>Cetak / PDF A4</button>
           <button onclick="downloadCardPNG('surat-pemanggilan-print','Surat_Pemanggilan_${info.id}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
           <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
         </div>
       `);
     }
+
     // =========================================================
     // 7. KARTU KEANGGOTAAN ASRAMA USK (DESAIN MAHASISWA VS MENTOR)
     // =========================================================
@@ -1269,6 +1298,8 @@
                       <td class="p-3 flex gap-1.5">
                         <button onclick="setIzinStatus('${p.id}','Disetujui')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Setujui</button>
                         <button onclick="setIzinStatus('${p.id}','Ditolak')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Tolak</button>
+                        <button onclick="openKartuIzinModal('${p.id}')" class="bg-[#14532d] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold" title="Lihat Surat Izin A4"><i class="fa-solid fa-file-lines"></i></button>
+                        <button onclick="deleteIzin('${p.id}')" class="bg-slate-200 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
                       </td>
                     </tr>`).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada pengajuan izin.</td></tr>`}
                 </tbody>
@@ -1293,9 +1324,9 @@
             <div class="overflow-x-auto">
               <h3 class="font-bold text-sm mb-2">Riwayat Pencairan</h3>
               <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Mentor</th><th class="p-3">Bulan</th><th class="p-3">Bersih</th><th class="p-3">Tanggal</th><th class="p-3">Invoice</th></tr></thead>
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Mentor</th><th class="p-3">Bulan</th><th class="p-3">Bersih</th><th class="p-3">Tanggal</th><th class="p-3">Aksi</th></tr></thead>
                 <tbody class="divide-y">
-                  ${db.gaji.length ? db.gaji.map(g => `<tr><td class="p-3 font-bold">${g.mentorNama}</td><td class="p-3">${g.bulan}</td><td class="p-3 text-emerald-700 font-bold">${formatRupiah(g.nominalBersih)}</td><td class="p-3">${g.createdAt}</td><td class="p-3"><button onclick="openInvoiceGajiModal('${g.id}')" class="bg-[#14532d] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Lihat</button></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat gaji.</td></tr>`}
+                  ${db.gaji.length ? db.gaji.map(g => `<tr><td class="p-3 font-bold">${g.mentorNama}</td><td class="p-3">${g.bulan}</td><td class="p-3 text-emerald-700 font-bold">${formatRupiah(g.nominalBersih)}</td><td class="p-3">${g.createdAt}</td><td class="p-3 flex gap-1.5"><button onclick="openInvoiceGajiModal('${g.id}')" class="bg-[#14532d] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Lihat A4</button><button onclick="deleteGaji('${g.id}')" class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg text-[11px] font-bold">Hapus</button></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat gaji.</td></tr>`}
                 </tbody>
               </table>
             </div>
@@ -1323,7 +1354,9 @@
               ${mhs.length ? mhs.map(m => `
                 <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border">
                   <div><p class="font-bold text-sm">${m.nama}</p><p class="text-xs text-slate-500">${m.npm} • ${m.gedung}</p></div>
-                  <button onclick="toggleSertifikat('${m.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${m.sertifikatTerbit ? 'bg-emerald-100 text-emerald-700' : 'bg-[#14532d] text-white'}">${m.sertifikatTerbit ? 'Sudah Terbit' : 'Terbitkan'}</button>
+                  <div class="flex items-center gap-2">
+                    <button onclick="toggleSertifikat('${m.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${m.sertifikatTerbit ? 'bg-emerald-100 text-emerald-700' : 'bg-[#14532d] text-white'}">${m.sertifikatTerbit ? 'Batalkan Terbit' : 'Terbitkan'}</button>
+                  </div>
                 </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Belum ada mahasiswa.</p>`}
             </div>
           </div>`;
@@ -1353,10 +1386,13 @@
                 ${masalah.length ? masalah.map(p => `
                   <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <p class="font-bold text-sm text-slate-900">${p.mahasiswaNama} (${p.npm}) — ${p.gedung}</p>
-                      <p class="text-xs text-slate-600">Bulan ${p.bulan}: ${p.keterangan}</p>
+                      <p class="font-bold text-sm text-[#14532d]">${p.mahasiswaNama} (${p.npm})</p>
+                      <p class="text-xs text-slate-600">${p.bulan} &bull; ${p.keterangan}</p>
                     </div>
-                    <button onclick="kirimPemanggilan('${p.mahasiswaId}','${p.mahasiswaNama}','${p.keterangan.replace(/'/g, '')}')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl btn-formal shrink-0">Kirim Surat</button>
+                    <div class="flex gap-2 shrink-0">
+                      <button onclick="kirimPemanggilan('${p.mahasiswaId}','${p.mahasiswaNama}','${p.keterangan.replace(/'/g, '')}')" class="bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded-xl btn-formal shrink-0">Kirim Surat</button>
+                      <button onclick="deleteProgramLog('${p.id}')" class="bg-slate-200 hover:bg-rose-100 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-trash"></i></button>
+                    </div>
                   </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Tidak ada laporan permasalahan dari mentor.</p>`}
               </div>
             </div>
@@ -1427,7 +1463,9 @@
         isi: `Dimohon kepada ${mhsNama} untuk segera menghadap pengurus UPKM KIP-K Asrama terkait laporan: "${alasan}".`,
         tipe: 'Pemanggilan',
         targetUserId: mhsId,
-        lampiran: db.pemanggilanTemplate || '',
+        lampiranData: suratTemplate.lampiranData || '',
+        lampiranNama: suratTemplate.lampiranNama || '',
+        lampiranTipe: suratTemplate.lampiranTipe || '',
         createdAt: new Date().toLocaleDateString('id-ID')
       };
       db.informasi.unshift(record);
@@ -1507,9 +1545,9 @@
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
                     ${p.status === 'Disetujui' ? `
-                      <button onclick="openKartuIzinModal('${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal"><i class="fa-solid fa-qrcode mr-1"></i>Kartu</button>
+                      <button onclick="openKartuIzinModal('${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal"><i class="fa-solid fa-file-lines mr-1"></i>Surat A4</button>
                       ${!p.returned ? `<button onclick="confirmReturn('${p.id}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal">Konfirmasi Kembali</button>` : ''}
-                    ` : ''}
+                    ` : `<button onclick="deleteIzin('${p.id}')" class="bg-rose-100 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-trash mr-1"></i>Hapus</button>`}
                   </div>
                 </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-8">Belum ada riwayat perizinan.</p>`}
             </div>
@@ -1537,6 +1575,17 @@
       renderDashboard();
     }
 
+    function setIzinStatus(id, status) {
+      const p = db.perizinan.find(x => x.id === id);
+      if (p) {
+        p.status = status;
+        saveDB();
+        pushToSupabase('portal_perizinan', p);
+        showToast(`Status izin ${id} diubah menjadi ${status}.`);
+        renderDashboard();
+      }
+    }
+
     function confirmReturn(izinId) {
       const p = db.perizinan.find(x => x.id === izinId);
       if (p) {
@@ -1554,74 +1603,152 @@
       if (!p) return;
       const verifyUrl = `${getVerifyBaseUrl()}?verify=izin&id=${encodeURIComponent(p.id)}`;
       openModal(`
-        <div id="kartu-izin-print" class="p-6 rounded-3xl border-2 border-[#14532d] bg-white">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-4">
-            <div class="flex items-center gap-1.5">
-              <img src="${LOGO_URLS.asrama}" class="w-8 h-8 rounded-lg object-cover" />
-              <img src="${LOGO_URLS.papk}" class="w-8 h-8 rounded-lg object-cover" />
-              <img src="${LOGO_URLS.upkm}" class="w-8 h-8 rounded-lg object-cover" />
+        <div class="overflow-x-auto pb-2">
+          <div id="kartu-izin-print" class="a4-sheet border border-slate-300 shadow-md">
+            ${getKopSuratHTML()}
+            <div style="text-align:center; margin:20px 0 24px 0;">
+              <h2 style="font-size:12pt; font-weight:bold; text-decoration:underline; letter-spacing:0.5px; margin:0;">SURAT KETERANGAN / BUKTI PERIZINAN ASRAMA</h2>
+              <p style="font-size:12pt; margin-top:4px;">Nomor: ${p.id}</p>
             </div>
-            <div class="text-right"><p class="text-[10px] font-bold uppercase text-emerald-700">Surat Bukti Izin</p><p class="text-xs font-extrabold text-[#14532d]">${p.id}</p></div>
-          </div>
-          <div class="grid grid-cols-3 gap-4 items-center">
-            <div class="col-span-2 text-xs space-y-1.5">
-              <p><span class="text-slate-400">Nama:</span> <b>${p.nama}</b></p>
-              <p><span class="text-slate-400">NPM:</span> <b>${p.npm}</b></p>
-              <p><span class="text-slate-400">Gedung:</span> <b>${p.gedung}</b></p>
-              <p><span class="text-slate-400">Izin:</span> <b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b></p>
-              <p><span class="text-slate-400">Keperluan:</span> ${p.keperluan}</p>
+            <p style="font-size:12pt; line-height:1.65; margin-bottom:16px;">
+              Yang bertanda tangan di bawah ini, Pengurus Unit Pembinaan Karakter Mahasiswa (UPKM) KIP-K Asrama Universitas Syiah Kuala, dengan ini menerangkan bahwa:
+            </p>
+            <table style="width:100%; font-size:12pt; line-height:1.75; margin-bottom:18px; border-collapse:collapse;">
+              <tr><td style="width:185px; padding:2px 0;">Nama Lengkap</td><td style="width:16px;">:</td><td><b>${p.nama}</b></td></tr>
+              <tr><td style="padding:2px 0;">NPM</td><td>:</td><td><b>${p.npm}</b></td></tr>
+              <tr><td style="padding:2px 0;">Status / Peran</td><td>:</td><td>${p.role === 'mentor' ? 'Mentor Asrama' : 'Mahasiswa KIP-K'}</td></tr>
+              <tr><td style="padding:2px 0;">Gedung Asrama</td><td>:</td><td>${p.gedung}</td></tr>
+              <tr><td style="padding:2px 0;">Tanggal Izin</td><td>:</td><td><b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b></td></tr>
+              <tr><td style="padding:2px 0; vertical-align:top;">Keperluan / Alasan</td><td style="vertical-align:top;">:</td><td>${p.keperluan}</td></tr>
+              <tr><td style="padding:2px 0;">Lampiran Bukti</td><td>:</td><td>${p.buktiNama || 'Tidak ada lampiran'}</td></tr>
+              <tr><td style="padding:2px 0;">Status Persetujuan</td><td>:</td><td><b style="color:#15803d;">${p.status}${p.returned ? ' (Telah Kembali ke Asrama)' : ''}</b></td></tr>
+            </table>
+            <p style="font-size:12pt; line-height:1.65; margin-bottom:32px; text-align:justify;">
+              Demikian surat bukti perizinan ini diterbitkan secara resmi melalui Portal Pembinaan KIP-K Asrama USK untuk dapat dipergunakan sebagaimana mestinya. Yang bersangkutan diharapkan kembali ke asrama tepat waktu sesuai jadwal yang tertera.
+            </p>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:44px; font-size:12pt;">
+              <div style="text-align:center;">
+                <div id="qr-izin-box" style="padding:6px; border:1px solid #cbd5e1; display:inline-block; background:#fff;"></div>
+                <p style="font-size:9pt; color:#475569; margin:4px 0 0 0;">Scan QR untuk Validasi Elektronik</p>
+              </div>
+              <div style="text-align:left; width:270px;">
+                <p style="margin:0;">Darussalam, ${p.createdAt}</p>
+                <p style="margin:2px 0 6px 0;">Kepala Unit PKM KIP-K Asrama,</p>
+                <div style="height:56px; display:flex; align-items:center;">
+                  <span style="font-size:9pt; color:#15803d; border:1px dashed #15803d; padding:4px 10px; font-family:sans-serif; font-weight:bold;">Ditandatangani Elektronik</span>
+                </div>
+                <p style="font-weight:bold; text-decoration:underline; margin:4px 0 0 0;">Aditya Rivaldi, S.H., L.LM</p>
+              </div>
             </div>
-            <div class="flex flex-col items-center"><div id="qr-izin-box" class="p-1.5 border border-slate-200 rounded-xl bg-white"></div><span class="text-[9px] text-slate-400 mt-1">Scan Validasi</span></div>
-          </div>
-          <div class="mt-5 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Sah &amp; Disetujui Elektronik</span>
-            <div class="text-right"><p class="font-bold text-[#14532d]">Aditya Rivaldi, S.H., L.LM</p><p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p></div>
           </div>
         </div>
-        <div class="mt-4 flex justify-end gap-2">
-          <button onclick="downloadCardPNG('kartu-izin-print','${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
+        <div class="mt-4 flex flex-wrap justify-end gap-2 no-print">
+          <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-500 text-[#14532d] text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-print mr-1"></i>Cetak / PDF A4</button>
+          <button onclick="downloadCardPNG('kartu-izin-print','Surat_Izin_${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG (A4)</button>
           <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
         </div>
       `);
-      setTimeout(() => renderQR('qr-izin-box', verifyUrl, 84), 80);
+      setTimeout(() => renderQR('qr-izin-box', verifyUrl, 96), 80);
     }
 
     function openInvoiceGajiModal(gajiId) {
       const g = db.gaji.find(x => x.id === gajiId);
       if (!g) return;
       openModal(`
-        <div id="invoice-gaji-print" class="p-6 sm:p-8 rounded-3xl border-2 border-[#14532d] bg-white">
-          <div class="flex items-center justify-between gap-2 pb-4 border-b-2 border-[#14532d] mb-5">
-            <div class="flex items-center gap-1.5">
-              <img src="${LOGO_URLS.asrama}" class="w-9 h-9 rounded-lg object-cover" />
-              <img src="${LOGO_URLS.papk}" class="w-9 h-9 rounded-lg object-cover" />
-              <img src="${LOGO_URLS.upkm}" class="w-9 h-9 rounded-lg object-cover" />
+        <div class="overflow-x-auto pb-2">
+          <div id="invoice-gaji-print" class="a4-sheet border border-slate-300 shadow-md">
+            ${getKopSuratHTML()}
+            <div style="text-align:center; margin:20px 0 26px 0;">
+              <h2 style="font-size:12pt; font-weight:bold; text-decoration:underline; letter-spacing:0.5px; margin:0;">INVOICE / SLIP HONORARIUM MENTOR ASRAMA</h2>
+              <p style="font-size:12pt; margin-top:4px;">Nomor: ${g.id.toUpperCase()}</p>
             </div>
-            <div class="text-right"><p class="text-[10px] font-bold uppercase text-emerald-700">Invoice Honorarium Mentor</p><p class="text-xs font-extrabold text-[#14532d]">#${g.id.toUpperCase()}</p></div>
-          </div>
-          <div class="text-xs space-y-2 mb-5">
-            <p><span class="text-slate-400">Nama Mentor:</span> <b>${g.mentorNama}</b> (${g.npm})</p>
-            <p><span class="text-slate-400">No. Rekening BSI:</span> <b>${g.rekeningBSI || '-'}</b></p>
-            <p><span class="text-slate-400">Bulan:</span> <b>${g.bulan}</b> &bull; Tanggal Cair: ${g.createdAt}</p>
-          </div>
-          <table class="w-full text-xs border border-slate-200 mb-5">
-            <thead class="bg-emerald-50 text-[#14532d]"><tr><th class="p-2.5 text-left">Keterangan</th><th class="p-2.5 text-right">Nominal</th></tr></thead>
-            <tbody class="divide-y">
-              <tr><td class="p-2.5">Honorarium Pembinaan Mentor</td><td class="p-2.5 text-right">${formatRupiah(g.nominalBruto)}</td></tr>
-              <tr><td class="p-2.5 text-rose-600">Potongan PPh (5%)</td><td class="p-2.5 text-right text-rose-600">-${formatRupiah(g.pph)}</td></tr>
-              <tr class="bg-slate-50 font-extrabold text-[#14532d]"><td class="p-2.5">Total Bersih Diterima</td><td class="p-2.5 text-right">${formatRupiah(g.nominalBersih)}</td></tr>
-            </tbody>
-          </table>
-          <div class="flex items-end justify-between text-[11px] pt-3 border-t border-slate-200">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Lunas / Cair</span>
-            <div class="text-right"><p class="text-[10px] text-slate-400">Tertanda Elektronik,</p><p class="font-bold text-[#14532d] mt-2">Aditya Rivaldi, S.H., L.LM</p><p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p></div>
+            <table style="width:100%; font-size:12pt; line-height:1.7; margin-bottom:20px; border-collapse:collapse;">
+              <tr><td style="width:185px; padding:2px 0;">Nama Mentor</td><td style="width:16px;">:</td><td><b>${g.mentorNama}</b></td></tr>
+              <tr><td style="padding:2px 0;">NPM</td><td>:</td><td>${g.npm}</td></tr>
+              <tr><td style="padding:2px 0;">No. Rekening BSI</td><td>:</td><td><b>${g.rekeningBSI || '-'}</b></td></tr>
+              <tr><td style="padding:2px 0;">Periode Bulan</td><td>:</td><td><b>${g.bulan}</b></td></tr>
+              <tr><td style="padding:2px 0;">Tanggal Pencairan</td><td>:</td><td>${g.createdAt}</td></tr>
+              <tr><td style="padding:2px 0;">Status Pembayaran</td><td>:</td><td><b style="color:#15803d;">LUNAS / CAIR</b></td></tr>
+            </table>
+            <table style="width:100%; font-size:12pt; border-collapse:collapse; margin-bottom:26px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #000; padding:8px 12px; text-align:center; width:48px;">No</th>
+                  <th style="border:1px solid #000; padding:8px 12px; text-align:left;">Uraian Pembayaran</th>
+                  <th style="border:1px solid #000; padding:8px 12px; text-align:right; width:170px;">Nominal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="border:1px solid #000; padding:8px 12px; text-align:center;">1</td>
+                  <td style="border:1px solid #000; padding:8px 12px;">Honorarium Pembinaan Mentor Asrama KIP-K (${g.bulan})</td>
+                  <td style="border:1px solid #000; padding:8px 12px; text-align:right;">${formatRupiah(g.nominalBruto)}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #000; padding:8px 12px; text-align:center;">2</td>
+                  <td style="border:1px solid #000; padding:8px 12px; color:#b91c1c;">Potongan Pajak Penghasilan (PPh 5%)</td>
+                  <td style="border:1px solid #000; padding:8px 12px; text-align:right; color:#b91c1c;">- ${formatRupiah(g.pph)}</td>
+                </tr>
+                <tr style="background:#f8fafc; font-weight:bold;">
+                  <td colspan="2" style="border:1px solid #000; padding:10px 12px; text-align:right;">Total Bersih Diterima</td>
+                  <td style="border:1px solid #000; padding:10px 12px; text-align:right; font-size:12pt;">${formatRupiah(g.nominalBersih)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="font-size:12pt; line-height:1.6; margin-bottom:36px;">
+              <i>Catatan: Bukti pembayaran / invoice ini diterbitkan secara elektronik oleh sistem Portal Pembinaan KIP-K Asrama USK dan sah sebagai bukti penerimaan honorarium tanpa memerlukan tanda tangan basah.</i>
+            </p>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:44px; font-size:12pt;">
+              <div style="text-align:left; width:240px;">
+                <p style="margin:0 0 60px 0;">Penerima (Mentor),</p>
+                <p style="font-weight:bold; text-decoration:underline; margin:0;">${g.mentorNama}</p>
+                <p style="font-size:11pt; margin:2px 0 0 0;">NPM: ${g.npm}</p>
+              </div>
+              <div style="text-align:left; width:270px;">
+                <p style="margin:0;">Darussalam, ${g.createdAt}</p>
+                <p style="margin:2px 0 6px 0;">Kepala Unit PKM KIP-K Asrama,</p>
+                <div style="height:56px; display:flex; align-items:center;">
+                  <span style="font-size:9pt; color:#15803d; border:1px dashed #15803d; padding:4px 10px; font-family:sans-serif; font-weight:bold;">Ditandatangani Elektronik</span>
+                </div>
+                <p style="font-weight:bold; text-decoration:underline; margin:4px 0 0 0;">Aditya Rivaldi, S.H., L.LM</p>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="mt-4 flex justify-end gap-2">
-          <button onclick="downloadCardPNG('invoice-gaji-print','Invoice_Gaji_${g.npm}_${g.bulan}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
+        <div class="mt-4 flex flex-wrap justify-end gap-2 no-print">
+          <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-500 text-[#14532d] text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-print mr-1"></i>Cetak / PDF A4</button>
+          <button onclick="downloadCardPNG('invoice-gaji-print','Invoice_Gaji_${g.npm}_${g.bulan}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG (A4)</button>
           <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
         </div>
       `);
+    }
+
+    function cairkanGaji(e) {
+      e.preventDefault();
+      const mId = document.getElementById('gaji-mentor').value;
+      const bulan = document.getElementById('gaji-bulan').value;
+      const mentor = db.users.find(u => u.id === mId);
+      if (!mentor) return;
+      const bruto = 500000;
+      const pph = 25000;
+      const record = {
+        id: 'gj-' + Date.now(),
+        mentorId: mentor.id,
+        mentorNama: mentor.nama,
+        npm: mentor.npm,
+        rekeningBSI: mentor.rekeningBSI || '-',
+        bulan,
+        nominalBruto: bruto,
+        pph,
+        nominalBersih: bruto - pph,
+        status: 'Cair',
+        createdAt: new Date().toLocaleDateString('id-ID')
+      };
+      db.gaji.unshift(record);
+      saveDB();
+      pushToSupabase('portal_gaji', record);
+      showToast(`Gaji ${mentor.nama} bulan ${bulan} berhasil dicairkan!`);
+      renderDashboard();
     }
 
     function handleCertTemplateUpload(e) {
@@ -1736,7 +1863,13 @@
               <div class="space-y-2.5">
                 ${logs.length ? logs.map(l => `
                   <div class="p-3.5 rounded-2xl bg-slate-50 border text-xs">
-                    <div class="flex justify-between font-bold mb-1"><span>${l.mahasiswaNama} (${l.bulan})</span><span class="${l.tipe === 'Kehadiran' ? 'text-emerald-600' : 'text-rose-600'}">${l.tipe}</span></div>
+                    <div class="flex justify-between items-center font-bold mb-1">
+                      <span>${l.mahasiswaNama} (${l.bulan})</span>
+                      <div class="flex items-center gap-2">
+                        <span class="${l.tipe === 'Kehadiran' ? 'text-emerald-600' : 'text-rose-600'}">${l.tipe}</span>
+                        <button onclick="deleteProgramLog('${l.id}')" class="text-rose-600 hover:underline text-[11px] font-bold">Hapus</button>
+                      </div>
+                    </div>
                     ${l.tipe === 'Kehadiran' && l.subuh ? `<p class="text-[11px] text-slate-600">Subuh (S:${l.subuh.s} I:${l.subuh.i} A:${l.subuh.a}) &bull; Maghrib (S:${l.maghrib.s} I:${l.maghrib.i} A:${l.maghrib.a}) &bull; Isya (S:${l.isya.s} I:${l.isya.i} A:${l.isya.a})</p>` : ''}
                     ${l.keterangan ? `<p class="text-slate-600 mt-0.5">${l.keterangan}</p>` : ''}
                   </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Belum ada laporan.</p>`}
@@ -1756,7 +1889,7 @@
               <table class="w-full text-left text-xs sm:text-sm">
                 <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Bulan</th><th class="p-3">Bruto</th><th class="p-3">PPh (5%)</th><th class="p-3">Bersih</th><th class="p-3">Invoice</th></tr></thead>
                 <tbody class="divide-y">
-                  ${myGaji.length ? myGaji.map(g => `<tr><td class="p-3 font-bold">${g.bulan}</td><td class="p-3">${formatRupiah(g.nominalBruto)}</td><td class="p-3 text-rose-600">-${formatRupiah(g.pph)}</td><td class="p-3 font-extrabold text-emerald-700">${formatRupiah(g.nominalBersih)}</td><td class="p-3"><button onclick="openInvoiceGajiModal('${g.id}')" class="bg-[#14532d] text-white px-3 py-1 rounded-lg text-[11px] font-bold">Download</button></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat pencairan gaji.</td></tr>`}
+                  ${myGaji.length ? myGaji.map(g => `<tr><td class="p-3 font-bold">${g.bulan}</td><td class="p-3">${formatRupiah(g.nominalBruto)}</td><td class="p-3 text-rose-600">-${formatRupiah(g.pph)}</td><td class="p-3 font-extrabold text-emerald-700">${formatRupiah(g.nominalBersih)}</td><td class="p-3"><button onclick="openInvoiceGajiModal('${g.id}')" class="bg-[#14532d] text-white px-3 py-1 rounded-lg text-[11px] font-bold">Invoice A4</button></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat pencairan gaji.</td></tr>`}
                 </tbody>
               </table>
             </div>
@@ -1846,42 +1979,43 @@
       renderDashboard();
     }
 
-    function setIzinStatus(id, status) {
-      const p = db.perizinan.find(x => x.id === id);
-      if (p) {
-        p.status = status;
-        saveDB();
-        pushToSupabase('portal_perizinan', p);
-        showToast(`Status izin ${id} diubah menjadi ${status}.`);
-        renderDashboard();
+    function deleteIzin(id) {
+      db.perizinan = db.perizinan.filter(x => x.id !== id);
+      saveDB();
+      if (supabaseClient) {
+        supabaseClient.from('portal_perizinan').delete().eq('id', id).then(() => {});
       }
+      showToast('Data perizinan dihapus.', 'info');
+      renderDashboard();
     }
 
-    function cairkanGaji(e) {
-      e.preventDefault();
-      const mId = document.getElementById('gaji-mentor').value;
-      const bulan = document.getElementById('gaji-bulan').value;
-      const mentor = db.users.find(u => u.id === mId);
-      if (!mentor) return;
-      const bruto = 500000;
-      const pph = 25000;
-      const record = {
-        id: 'gj-' + Date.now(),
-        mentorId: mentor.id,
-        mentorNama: mentor.nama,
-        npm: mentor.npm,
-        rekeningBSI: mentor.rekeningBSI || '-',
-        bulan,
-        nominalBruto: bruto,
-        pph,
-        nominalBersih: bruto - pph,
-        status: 'Cair',
-        createdAt: new Date().toLocaleDateString('id-ID')
-      };
-      db.gaji.unshift(record);
+    function deleteProgramLog(id) {
+      db.program = db.program.filter(x => x.id !== id);
       saveDB();
-      pushToSupabase('portal_gaji', record);
-      showToast(`Gaji ${mentor.nama} bulan ${bulan} berhasil dicairkan!`);
+      if (supabaseClient) {
+        supabaseClient.from('portal_program').delete().eq('id', id).then(() => {});
+      }
+      showToast('Laporan bulanan dihapus.', 'info');
+      renderDashboard();
+    }
+
+    function deleteGaji(id) {
+      db.gaji = db.gaji.filter(x => x.id !== id);
+      saveDB();
+      if (supabaseClient) {
+        supabaseClient.from('portal_gaji').delete().eq('id', id).then(() => {});
+      }
+      showToast('Riwayat gaji dihapus.', 'info');
+      renderDashboard();
+    }
+
+    function deleteInformasi(id) {
+      db.informasi = db.informasi.filter(x => x.id !== id);
+      saveDB();
+      if (supabaseClient) {
+        supabaseClient.from('portal_informasi').delete().eq('id', id).then(() => {});
+      }
+      showToast('Informasi/surat dihapus.', 'info');
       renderDashboard();
     }
 
