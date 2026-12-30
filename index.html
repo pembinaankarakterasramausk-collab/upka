@@ -1525,9 +1525,21 @@
       renderAuth('login');
       syncFromSupabase();
       if (supabaseClient) {
-        supabaseClient.auth.onAuthStateChange((event) => {
+        supabaseClient.auth.onAuthStateChange((event, session) => {
           if (event === 'PASSWORD_RECOVERY') {
             renderAuth('reset_new');
+          } else if (event === 'SIGNED_IN' && window.location.hash.includes('type=signup')) {
+            const email = session?.user?.email?.toLowerCase();
+            if (email) {
+              const user = db.users.find(u => u.email.toLowerCase() === email);
+              if (user) {
+                user.verified = true;
+                saveDB();
+                pushToSupabase('portal_users', user);
+              }
+            }
+            showToast('Email berhasil dikonfirmasi! Silakan login dengan akun Anda.');
+            renderAuth('login');
           }
         });
       }
