@@ -1436,37 +1436,391 @@
       showToast(`Surat pemanggilan terkirim ke menu Info ${mhsNama}.`);
     }
 
-    function handleTemplatePemanggilanUpload(e) {
+    // =========================================================
+    // 8. FUNGSI PENDUKUNG MAHASISWA, PERIZINAN, MENTOR & INVOICE
+    // =========================================================
+    function filterTable(inputId, tableId) {
+      const q = (document.getElementById(inputId)?.value || '').toLowerCase();
+      document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr => {
+        tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    function handleFotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        db.pemanggilanTemplate = ev.target.result;
+        currentUser.foto = ev.target.result;
         saveDB();
-        showToast('Template surat pemanggilan berhasil diunggah!');
+        pushToSupabase('portal_users', currentUser);
+        const img = document.getElementById('preview-foto');
+        if (img) img.src = currentUser.foto;
+        showToast('Foto profil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveBiodata(e) {
+      e.preventDefault();
+      currentUser.nama = document.getElementById('bio-nama').value.trim();
+      currentUser.npm = document.getElementById('bio-npm').value.trim();
+      currentUser.gedung = document.getElementById('bio-gedung').value;
+      currentUser.kamar = document.getElementById('bio-kamar').value.trim();
+      currentUser.prodi = document.getElementById('bio-prodi').value.trim();
+      currentUser.alamat = document.getElementById('bio-alamat').value.trim();
+      currentUser.namaAyah = document.getElementById('bio-ayah').value.trim();
+      currentUser.kontakAyah = document.getElementById('bio-kontak-ayah').value.trim();
+      currentUser.namaIbu = document.getElementById('bio-ibu').value.trim();
+      currentUser.kontakIbu = document.getElementById('bio-kontak-ibu').value.trim();
+      saveDB();
+      pushToSupabase('portal_users', currentUser);
+      showToast('Biodata berhasil disimpan!');
+    }
+
+    function renderPerizinanSection(el) {
+      const list = db.perizinan.filter(p => p.userId === currentUser.id);
+      el.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+            <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Ajukan Perizinan Baru</h2>
+            <form onsubmit="submitIzin(event)" class="space-y-3.5">
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Izin</label><input type="date" id="izin-tgl" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kembali</label><input type="date" id="izin-kembali" required class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Keperluan</label><textarea id="izin-keperluan" required rows="3" placeholder="Jelaskan alasan izin..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm"></textarea></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Upload Bukti (Foto/PDF)</label><input type="file" id="izin-bukti" class="w-full text-xs text-slate-500"></div>
+              <button type="submit" class="w-full bg-[#14532d] text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Pengajuan Izin</button>
+            </form>
+          </div>
+          <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+            <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Riwayat Perizinan Anda</h2>
+            <div class="space-y-3">
+              ${list.length ? list.map(p => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-extrabold text-xs text-[#14532d]">${p.id}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : p.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${p.status}</span>
+                      ${p.returned ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Sudah Kembali</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1"><b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b> — ${p.keperluan}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${p.status === 'Disetujui' ? `
+                      <button onclick="openKartuIzinModal('${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal"><i class="fa-solid fa-qrcode mr-1"></i>Kartu</button>
+                      ${!p.returned ? `<button onclick="confirmReturn('${p.id}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl btn-formal">Konfirmasi Kembali</button>` : ''}
+                    ` : ''}
+                  </div>
+                </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-8">Belum ada riwayat perizinan.</p>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function submitIzin(e) {
+      e.preventDefault();
+      const tglIzin = document.getElementById('izin-tgl').value;
+      const tglKembali = document.getElementById('izin-kembali').value;
+      const keperluan = document.getElementById('izin-keperluan').value.trim();
+      const fileInput = document.getElementById('izin-bukti');
+      const id = `ASR-IZN-${tglIzin.replaceAll('-', '')}-${Math.floor(Math.random() * 90 + 10)}`;
+      const record = {
+        id, userId: currentUser.id, role: currentUser.role, nama: currentUser.nama,
+        npm: currentUser.npm, gedung: currentUser.gedung, tglIzin, tglKembali,
+        keperluan, buktiNama: fileInput.files[0]?.name || 'Tidak ada lampiran',
+        status: 'Menunggu', returned: false, createdAt: new Date().toLocaleDateString('id-ID')
+      };
+      db.perizinan.unshift(record);
+      saveDB();
+      pushToSupabase('portal_perizinan', record);
+      showToast(`Pengajuan izin ${id} berhasil dikirim!`);
+      renderDashboard();
+    }
+
+    function confirmReturn(izinId) {
+      const p = db.perizinan.find(x => x.id === izinId);
+      if (p) {
+        p.returned = true;
+        p.returnedAt = new Date().toLocaleString('id-ID');
+        saveDB();
+        pushToSupabase('portal_perizinan', p);
+        showToast('Kehadiran kembali ke asrama telah dikonfirmasi!');
+        renderDashboard();
+      }
+    }
+
+    function openKartuIzinModal(izinId) {
+      const p = db.perizinan.find(x => x.id === izinId);
+      if (!p) return;
+      const verifyUrl = `${getVerifyBaseUrl()}?verify=izin&id=${encodeURIComponent(p.id)}`;
+      openModal(`
+        <div id="kartu-izin-print" class="p-6 rounded-3xl border-2 border-[#14532d] bg-white">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-4">
+            <div class="flex items-center gap-1.5">
+              <img src="${LOGO_URLS.asrama}" class="w-8 h-8 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.papk}" class="w-8 h-8 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.upkm}" class="w-8 h-8 rounded-lg object-cover" />
+            </div>
+            <div class="text-right"><p class="text-[10px] font-bold uppercase text-emerald-700">Surat Bukti Izin</p><p class="text-xs font-extrabold text-[#14532d]">${p.id}</p></div>
+          </div>
+          <div class="grid grid-cols-3 gap-4 items-center">
+            <div class="col-span-2 text-xs space-y-1.5">
+              <p><span class="text-slate-400">Nama:</span> <b>${p.nama}</b></p>
+              <p><span class="text-slate-400">NPM:</span> <b>${p.npm}</b></p>
+              <p><span class="text-slate-400">Gedung:</span> <b>${p.gedung}</b></p>
+              <p><span class="text-slate-400">Izin:</span> <b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b></p>
+              <p><span class="text-slate-400">Keperluan:</span> ${p.keperluan}</p>
+            </div>
+            <div class="flex flex-col items-center"><div id="qr-izin-box" class="p-1.5 border border-slate-200 rounded-xl bg-white"></div><span class="text-[9px] text-slate-400 mt-1">Scan Validasi</span></div>
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Sah &amp; Disetujui Elektronik</span>
+            <div class="text-right"><p class="font-bold text-[#14532d]">Aditya Rivaldi, S.H., L.LM</p><p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p></div>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button onclick="downloadCardPNG('kartu-izin-print','${p.id}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
+          <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
+        </div>
+      `);
+      setTimeout(() => renderQR('qr-izin-box', verifyUrl, 84), 80);
+    }
+
+    function openInvoiceGajiModal(gajiId) {
+      const g = db.gaji.find(x => x.id === gajiId);
+      if (!g) return;
+      openModal(`
+        <div id="invoice-gaji-print" class="p-6 sm:p-8 rounded-3xl border-2 border-[#14532d] bg-white">
+          <div class="flex items-center justify-between gap-2 pb-4 border-b-2 border-[#14532d] mb-5">
+            <div class="flex items-center gap-1.5">
+              <img src="${LOGO_URLS.asrama}" class="w-9 h-9 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.papk}" class="w-9 h-9 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.upkm}" class="w-9 h-9 rounded-lg object-cover" />
+            </div>
+            <div class="text-right"><p class="text-[10px] font-bold uppercase text-emerald-700">Invoice Honorarium Mentor</p><p class="text-xs font-extrabold text-[#14532d]">#${g.id.toUpperCase()}</p></div>
+          </div>
+          <div class="text-xs space-y-2 mb-5">
+            <p><span class="text-slate-400">Nama Mentor:</span> <b>${g.mentorNama}</b> (${g.npm})</p>
+            <p><span class="text-slate-400">No. Rekening BSI:</span> <b>${g.rekeningBSI || '-'}</b></p>
+            <p><span class="text-slate-400">Bulan:</span> <b>${g.bulan}</b> &bull; Tanggal Cair: ${g.createdAt}</p>
+          </div>
+          <table class="w-full text-xs border border-slate-200 mb-5">
+            <thead class="bg-emerald-50 text-[#14532d]"><tr><th class="p-2.5 text-left">Keterangan</th><th class="p-2.5 text-right">Nominal</th></tr></thead>
+            <tbody class="divide-y">
+              <tr><td class="p-2.5">Honorarium Pembinaan Mentor</td><td class="p-2.5 text-right">${formatRupiah(g.nominalBruto)}</td></tr>
+              <tr><td class="p-2.5 text-rose-600">Potongan PPh (5%)</td><td class="p-2.5 text-right text-rose-600">-${formatRupiah(g.pph)}</td></tr>
+              <tr class="bg-slate-50 font-extrabold text-[#14532d]"><td class="p-2.5">Total Bersih Diterima</td><td class="p-2.5 text-right">${formatRupiah(g.nominalBersih)}</td></tr>
+            </tbody>
+          </table>
+          <div class="flex items-end justify-between text-[11px] pt-3 border-t border-slate-200">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Lunas / Cair</span>
+            <div class="text-right"><p class="text-[10px] text-slate-400">Tertanda Elektronik,</p><p class="font-bold text-[#14532d] mt-2">Aditya Rivaldi, S.H., L.LM</p><p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p></div>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button onclick="downloadCardPNG('invoice-gaji-print','Invoice_Gaji_${g.npm}_${g.bulan}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
+          <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
+        </div>
+      `);
+    }
+
+    function handleCertTemplateUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        db.certificateTemplate = ev.target.result;
+        saveDB();
+        showToast('Template sertifikat berhasil diunggah!');
         renderDashboard();
       };
       reader.readAsDataURL(file);
     }
 
-    function kirimSemuaPemanggilan() {
-      const masalah = db.program.filter(p => p.tipe === 'Permasalahan');
-      if (!masalah.length) {
-        showToast('Tidak ada laporan permasalahan.', 'info');
-        return;
-      }
-      masalah.forEach(p => {
-        kirimPemanggilan(p.mahasiswaId, p.mahasiswaNama, p.keterangan.replace(/'/g, ''));
-      });
-      showToast(`Surat pemanggilan berhasil dikirim ke ${masalah.length} mahasiswa!`);
+    function clearCertTemplate() {
+      db.certificateTemplate = '';
+      saveDB();
+      showToast('Template sertifikat dihapus.', 'info');
+      renderDashboard();
     }
 
+    function renderMentorTab(el) {
+      if (activeTab === 'profil') {
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-5">Profil Mentor Asrama</h2>
+            <form onsubmit="saveMentorProfil(event)" class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2 flex items-center gap-4 mb-2">
+                <img id="preview-foto" src="${currentUser.foto || 'https://placehold.co/96x96/1e293b/fbbf24?text=Mentor'}" class="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400" />
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Foto Profil Mentor (Tampil di Kartu)</label>
+                  <input type="file" accept="image/*" onchange="handleFotoUpload(event)" class="text-xs text-slate-500" />
+                </div>
+              </div>
+              <div><label class="block text-xs font-bold mb-1">Nama</label><input id="mp-nama" value="${currentUser.nama || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">NPM</label><input id="mp-npm" value="${currentUser.npm || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Prodi</label><input id="mp-prodi" value="${currentUser.prodi || ''}" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Gedung Tugas</label>
+                <select id="mp-gedung" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  ${GEDUNG_LIST.map(g => `<option value="${g}" ${currentUser.gedung === g ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold mb-1">No. Rekening BSI</label><input id="mp-bsi" value="${currentUser.rekeningBSI || ''}" placeholder="7123456789" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">Instagram</label><input id="mp-ig" value="${currentUser.instagram || ''}" placeholder="@username" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
+              <div class="sm:col-span-2"><button type="submit" class="bg-[#14532d] text-white font-bold px-6 py-3 rounded-2xl btn-formal text-sm">Simpan Profil</button></div>
+            </form>
+          </div>`;
+      } else if (activeTab === 'mentee') {
+        const myList = currentUser.mentees || [];
+        const allInGedung = db.users.filter(u => u.role === 'mahasiswa' && u.gedung === currentUser.gedung);
+        const mentoringMhs = allInGedung.filter(u => myList.includes(u.id));
+        el.innerHTML = `
+          <div class="space-y-6">
+            <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+              <h2 class="text-lg font-extrabold text-[#14532d] mb-1">1. Data Mahasiswa per Gedung (${currentUser.gedung})</h2>
+              <p class="text-xs text-slate-500 mb-4">Pilih mahasiswa untuk dimasukkan ke daftar binaan (mentoring) Anda.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Nama</th><th class="p-3">NPM</th><th class="p-3">Kamar</th><th class="p-3">Aksi</th></tr></thead>
+                  <tbody class="divide-y">
+                    ${allInGedung.length ? allInGedung.map(m => {
+                      const picked = myList.includes(m.id);
+                      return `<tr><td class="p-3 font-bold">${m.nama}</td><td class="p-3">${m.npm}</td><td class="p-3">${m.kamar || '-'}</td><td class="p-3"><button onclick="toggleMentee('${m.id}')" class="px-3 py-1 rounded-xl text-[11px] font-bold ${picked ? 'bg-rose-100 text-rose-700' : 'bg-emerald-600 text-white'}">${picked ? 'Keluarkan' : '+ Pilih Mentoring'}</button></td></tr>`;
+                    }).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada mahasiswa di gedung ini.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-amber-200">
+              <h2 class="text-lg font-extrabold text-[#14532d] mb-1">2. Data Mahasiswa Mentoring Anda (${mentoringMhs.length})</h2>
+              <p class="text-xs text-slate-500 mb-4">Hanya mahasiswa di daftar ini yang muncul pada form Pelaporan.</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                  <thead class="bg-amber-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Nama</th><th class="p-3">NPM</th><th class="p-3">Prodi</th><th class="p-3">Kontak Ortu</th></tr></thead>
+                  <tbody class="divide-y">
+                    ${mentoringMhs.length ? mentoringMhs.map(m => `<tr><td class="p-3 font-bold">${m.nama}</td><td class="p-3">${m.npm}</td><td class="p-3">${m.prodi || '-'}</td><td class="p-3">${m.kontakAyah || m.kontakIbu || '-'}</td></tr>`).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada mahasiswa dipilih.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      } else if (activeTab === 'program') {
+        const myList = currentUser.mentees || [];
+        const mentees = db.users.filter(u => u.role === 'mahasiswa' && myList.includes(u.id));
+        const logs = db.program.filter(p => p.mentorId === currentUser.id);
+        el.innerHTML = `
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+              <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Pelaporan Bulanan</h2>
+              <form onsubmit="submitProgramLog(event)" class="space-y-3 text-xs">
+                <select id="prog-mhs" required class="w-full px-3.5 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="">-- Pilih Mahasiswa Mentoring --</option>
+                  ${mentees.map(m => `<option value="${m.id}">${m.nama} (${m.npm})</option>`).join('')}
+                </select>
+                <input type="month" id="prog-bulan" required class="w-full px-3.5 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                <select id="prog-tipe" onchange="document.getElementById('rekap-kehadiran-fields').classList.toggle('hidden', this.value !== 'Kehadiran')" class="w-full px-3.5 py-2.5 rounded-2xl border bg-slate-50 text-sm">
+                  <option value="Kehadiran">Kehadiran (Subuh, Maghrib, Isya)</option>
+                  <option value="Permasalahan">Permasalahan</option>
+                </select>
+                <div id="rekap-kehadiran-fields" class="space-y-2 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                  <div class="grid grid-cols-4 gap-1.5 items-center"><b>Subuh</b><input id="subuh-s" type="number" min="0" value="0" placeholder="S" class="px-2 py-1 rounded-lg border bg-white text-center"><input id="subuh-i" type="number" min="0" value="0" placeholder="I" class="px-2 py-1 rounded-lg border bg-white text-center"><input id="subuh-a" type="number" min="0" value="0" placeholder="A" class="px-2 py-1 rounded-lg border bg-white text-center"></div>
+                  <div class="grid grid-cols-4 gap-1.5 items-center"><b>Maghrib</b><input id="maghrib-s" type="number" min="0" value="0" placeholder="S" class="px-2 py-1 rounded-lg border bg-white text-center"><input id="maghrib-i" type="number" min="0" value="0" placeholder="I" class="px-2 py-1 rounded-lg border bg-white text-center"><input id="maghrib-a" type="number" min="0" value="0" placeholder="A" class="px-2 py-1 rounded-lg border bg-white text-center"></div>
+                  <div class="grid grid-cols-4 gap-1.5 items-center"><b>Isya</b><input id="isya-s" type="number" min="0" value="0" placeholder="S" class="px-2 py-1 rounded-lg border bg-white text-center"><input id="isya-i" type="number" min="0" value="0" placeholder="I" class="px-2 py-1 rounded-lg border bg-white text-center"><input id="isya-a" type="number" min="0" value="0" placeholder="A" class="px-2 py-1 rounded-lg border bg-white text-center"></div>
+                </div>
+                <textarea id="prog-ket" rows="3" placeholder="Catatan tambahan / rincian permasalahan..." class="w-full px-3.5 py-2.5 rounded-2xl border bg-slate-50 text-sm"></textarea>
+                <button type="submit" class="w-full bg-[#14532d] text-white font-bold py-3 rounded-2xl btn-formal text-sm">Kirim Laporan</button>
+              </form>
+            </div>
+            <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 shadow-sm border border-emerald-100">
+              <h2 class="text-lg font-extrabold text-[#14532d] mb-4">Rekap Laporan Anda</h2>
+              <div class="space-y-2.5">
+                ${logs.length ? logs.map(l => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border text-xs">
+                    <div class="flex justify-between font-bold mb-1"><span>${l.mahasiswaNama} (${l.bulan})</span><span class="${l.tipe === 'Kehadiran' ? 'text-emerald-600' : 'text-rose-600'}">${l.tipe}</span></div>
+                    ${l.tipe === 'Kehadiran' && l.subuh ? `<p class="text-[11px] text-slate-600">Subuh (S:${l.subuh.s} I:${l.subuh.i} A:${l.subuh.a}) &bull; Maghrib (S:${l.maghrib.s} I:${l.maghrib.i} A:${l.maghrib.a}) &bull; Isya (S:${l.isya.s} I:${l.isya.i} A:${l.isya.a})</p>` : ''}
+                    ${l.keterangan ? `<p class="text-slate-600 mt-0.5">${l.keterangan}</p>` : ''}
+                  </div>`).join('') : `<p class="text-sm text-slate-400 text-center py-6">Belum ada laporan.</p>`}
+              </div>
+            </div>
+          </div>`;
+      } else if (activeTab === 'perizinan') {
+        renderPerizinanSection(el);
+      } else if (activeTab === 'kartu') {
+        renderKartuKeanggotaan(el);
+      } else if (activeTab === 'gaji') {
+        const myGaji = db.gaji.filter(g => g.mentorId === currentUser.id);
+        el.innerHTML = `
+          <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
+            <h2 class="text-xl font-extrabold text-[#14532d] mb-4">Riwayat Pencairan Gaji Mentor</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Bulan</th><th class="p-3">Bruto</th><th class="p-3">PPh (5%)</th><th class="p-3">Bersih</th><th class="p-3">Invoice</th></tr></thead>
+                <tbody class="divide-y">
+                  ${myGaji.length ? myGaji.map(g => `<tr><td class="p-3 font-bold">${g.bulan}</td><td class="p-3">${formatRupiah(g.nominalBruto)}</td><td class="p-3 text-rose-600">-${formatRupiah(g.pph)}</td><td class="p-3 font-extrabold text-emerald-700">${formatRupiah(g.nominalBersih)}</td><td class="p-3"><button onclick="openInvoiceGajiModal('${g.id}')" class="bg-[#14532d] text-white px-3 py-1 rounded-lg text-[11px] font-bold">Download</button></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat pencairan gaji.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+    }
+
+    function toggleMentee(mhsId) {
+      if (!Array.isArray(currentUser.mentees)) currentUser.mentees = [];
+      const idx = currentUser.mentees.indexOf(mhsId);
+      if (idx >= 0) currentUser.mentees.splice(idx, 1);
+      else currentUser.mentees.push(mhsId);
+      saveDB();
+      pushToSupabase('portal_users', currentUser);
+      renderDashboard();
+    }
+
+    function saveMentorProfil(e) {
+      e.preventDefault();
+      currentUser.nama = document.getElementById('mp-nama').value.trim();
+      currentUser.npm = document.getElementById('mp-npm').value.trim();
+      currentUser.prodi = document.getElementById('mp-prodi').value.trim();
+      currentUser.gedung = document.getElementById('mp-gedung').value;
+      currentUser.rekeningBSI = document.getElementById('mp-bsi').value.trim();
+      currentUser.instagram = document.getElementById('mp-ig').value.trim();
+      saveDB();
+      pushToSupabase('portal_users', currentUser);
+      showToast('Profil mentor berhasil disimpan!');
+    }
+
+    function submitProgramLog(e) {
+      e.preventDefault();
+      const mId = document.getElementById('prog-mhs').value;
+      const mhs = db.users.find(u => u.id === mId);
+      if (!mhs) return;
+      const tipe = document.getElementById('prog-tipe').value;
+      const record = {
+        id: 'prg-' + Date.now(),
+        mentorId: currentUser.id, mentorNama: currentUser.nama,
+        mahasiswaId: mhs.id, mahasiswaNama: mhs.nama, npm: mhs.npm, gedung: mhs.gedung,
+        bulan: document.getElementById('prog-bulan').value, tipe,
+        keterangan: document.getElementById('prog-ket').value.trim(),
+        createdAt: new Date().toLocaleDateString('id-ID')
+      };
+      if (tipe === 'Kehadiran') {
+        record.subuh = { s: +document.getElementById('subuh-s').value || 0, i: +document.getElementById('subuh-i').value || 0, a: +document.getElementById('subuh-a').value || 0 };
+        record.maghrib = { s: +document.getElementById('maghrib-s').value || 0, i: +document.getElementById('maghrib-i').value || 0, a: +document.getElementById('maghrib-a').value || 0 };
+        record.isya = { s: +document.getElementById('isya-s').value || 0, i: +document.getElementById('isya-i').value || 0, a: +document.getElementById('isya-a').value || 0 };
+      }
+      db.program.unshift(record);
+      saveDB();
+      pushToSupabase('portal_program', record);
+      showToast('Laporan bulanan berhasil dikirim!');
+      renderDashboard();
+    }
+
+    // =========================================================
+    // 10. SINKRONISASI SUPABASE & INISIALISASI
+    // =========================================================
     function handleAdminChangePassword(e) {
       e.preventDefault();
       const oldPass = document.getElementById('adm-old-pass').value;
       const newPass = document.getElementById('adm-new-pass').value;
       const confPass = document.getElementById('adm-conf-pass').value;
-
       if (oldPass !== currentUser.password) {
         showToast('Kata sandi lama tidak sesuai!', 'error');
         return;
@@ -1553,6 +1907,14 @@
       renderDashboard();
     }
 
+    function kirimSemuaPemanggilan() {
+      const masalah = db.program.filter(p => p.tipe === 'Permasalahan');
+      masalah.forEach(p => {
+        kirimPemanggilan(p.mahasiswaId, p.mahasiswaNama, p.keterangan);
+      });
+      showToast(`Surat pemanggilan otomatis terkirim ke ${masalah.length} laporan.`);
+    }
+
     async function syncFromSupabase() {
       if (!supabaseClient) return;
       try {
@@ -1585,15 +1947,39 @@
     }
 
     function initApp() {
-      if (checkVerifyParams()) return;
-      renderAuth('login');
-      syncFromSupabase();
+      try {
+        if (!checkVerifyParams()) {
+          renderAuth('login');
+        }
+        syncFromSupabase();
+        if (supabaseClient) {
+          supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'PASSWORD_RECOVERY') {
+              renderAuth('reset_new');
+            } else if (event === 'SIGNED_IN' && window.location.hash.includes('type=signup')) {
+              const email = session?.user?.email?.toLowerCase();
+              if (email) {
+                const user = db.users.find(u => u.email.toLowerCase() === email);
+                if (user) {
+                  user.verified = true;
+                  saveDB();
+                  pushToSupabase('portal_users', user);
+                }
+              }
+              showToast('Email berhasil dikonfirmasi! Silakan login dengan akun Anda.');
+              renderAuth('login');
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Gagal menginisialisasi portal:', err);
+      }
     }
 
-    try {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
       initApp();
-    } catch (err) {
-      console.error('Gagal menginisialisasi portal:', err);
     }
   </script>
 </body>
