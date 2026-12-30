@@ -306,14 +306,18 @@
         link.download = `${filename}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-        showToast('Kartu berhasil diunduh!');
+        showToast('File berhasil diunduh!');
       }).catch(() => {
-        showToast('Gagal mengunduh gambar kartu.', 'error');
+        showToast('Gagal mengunduh gambar.', 'error');
       });
     }
 
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function getVerifyBaseUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
     }
 
     function updateHeader() {
@@ -354,7 +358,69 @@
     }
 
     // =========================================================
-    // 3. HALAMAN AUTH (LOGIN, REGISTER, VERIFIKASI OTP, RESET)
+    // 2B. TAMPILAN VERIFIKASI QR ELEKTRONIK
+    // =========================================================
+    function checkVerifyParams() {
+      const params = new URLSearchParams(window.location.search);
+      const verifyType = params.get('verify');
+      if (!verifyType) return false;
+      updateHeader();
+      const app = document.getElementById('app');
+      if (verifyType === 'kartu') {
+        const npm = params.get('npm');
+        const user = db.users.find(u => u.npm === npm);
+        app.innerHTML = user ? `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-8 shadow-lg border-2 border-emerald-600 animate-fade-up text-center">
+            <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full mb-4"><i class="fa-solid fa-circle-check mr-1"></i>TERVERIFIKASI RESMI</span>
+            <img src="${user.foto || 'https://placehold.co/112x112/dcfce7/14532d?text=Foto'}" class="w-24 h-24 rounded-2xl object-cover mx-auto border-2 border-[#14532d] mb-3" />
+            <h2 class="text-xl font-extrabold text-[#14532d]">${user.nama}</h2>
+            <p class="text-xs font-bold uppercase text-amber-600 mt-1">${user.role === 'mentor' ? 'MENTOR ASRAMA' : 'MAHASISWA KIP-K'}</p>
+            <div class="mt-4 text-left text-xs space-y-2 bg-slate-50 p-4 rounded-2xl border">
+              <p><span class="text-slate-400">NPM:</span> <b>${user.npm}</b></p>
+              <p><span class="text-slate-400">Prodi:</span> <b>${user.prodi || '-'}</b></p>
+              <p><span class="text-slate-400">Gedung:</span> <b>${user.gedung}</b></p>
+              <p><span class="text-slate-400">Kamar:</span> <b>${user.kamar || '-'}</b></p>
+            </div>
+            <button onclick="window.location.href=getVerifyBaseUrl()" class="mt-5 w-full bg-[#14532d] text-white font-bold py-3 rounded-2xl text-sm">Kembali ke Portal</button>
+          </div>` : `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-8 text-center shadow border border-rose-200">
+            <i class="fa-solid fa-circle-xmark text-4xl text-rose-600 mb-3"></i>
+            <h2 class="text-lg font-extrabold text-slate-800">Kartu Tidak Ditemukan</h2>
+            <button onclick="window.location.href=getVerifyBaseUrl()" class="mt-4 bg-[#14532d] text-white font-bold px-5 py-2.5 rounded-xl text-xs">Kembali ke Portal</button>
+          </div>`;
+        return true;
+      }
+      if (verifyType === 'izin') {
+        const id = params.get('id');
+        const p = db.perizinan.find(x => x.id === id);
+        app.innerHTML = p ? `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-6 sm:p-8 shadow-lg border-2 border-[#14532d] animate-fade-up">
+            <div class="text-center mb-4">
+              <span class="inline-block bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full"><i class="fa-solid fa-shield-check mr-1"></i>IZIN ELEKTRONIK VALID</span>
+              <h2 class="text-lg font-extrabold text-[#14532d] mt-2">${p.id}</h2>
+            </div>
+            <div class="text-xs space-y-2 bg-slate-50 p-4 rounded-2xl border">
+              <p><span class="text-slate-400">Nama:</span> <b>${p.nama}</b></p>
+              <p><span class="text-slate-400">NPM:</span> <b>${p.npm}</b></p>
+              <p><span class="text-slate-400">Gedung:</span> <b>${p.gedung}</b></p>
+              <p><span class="text-slate-400">Periode:</span> <b>${p.tglIzin}</b> s/d <b>${p.tglKembali}</b></p>
+              <p><span class="text-slate-400">Alasan/Keperluan:</span> <b>${p.keperluan}</b></p>
+              <p><span class="text-slate-400">Status:</span> <b class="text-emerald-700">${p.status}</b></p>
+            </div>
+            <button onclick="window.location.href=getVerifyBaseUrl()" class="mt-5 w-full bg-[#14532d] text-white font-bold py-3 rounded-2xl text-sm">Kembali ke Portal</button>
+          </div>` : `
+          <div class="max-w-md mx-auto bg-white rounded-[2rem] p-8 text-center shadow border border-rose-200">
+            <i class="fa-solid fa-circle-xmark text-4xl text-rose-600 mb-3"></i>
+            <h2 class="text-lg font-extrabold text-slate-800">Surat Izin Tidak Ditemukan</h2>
+            <button onclick="window.location.href=getVerifyBaseUrl()" class="mt-4 bg-[#14532d] text-white font-bold px-5 py-2.5 rounded-xl text-xs">Kembali ke Portal</button>
+          </div>`;
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================
+    // 3. HALAMAN AUTH (LOGIN, REGISTER, VERIFIKASI LINK, RESET)
     // =========================================================
     function renderAuth(mode = 'login', selectedRole = 'mahasiswa') {
       updateHeader();
@@ -584,7 +650,7 @@
       btn.innerText = 'Mengirim link konfirmasi...';
 
       try {
-        const redirectUrl = window.location.origin + window.location.pathname;
+        const redirectUrl = getVerifyBaseUrl();
         const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
@@ -641,9 +707,8 @@
         return;
       }
       try {
-        const redirectUrl = window.location.origin + window.location.pathname;
         const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-          redirectTo: redirectUrl
+          redirectTo: getVerifyBaseUrl()
         });
         if (error) {
           showToast(error.message || 'Gagal mengirim link reset.', 'error');
@@ -725,6 +790,7 @@
         tabs = [
           { id: 'mahasiswa', icon: 'fa-user-graduate', label: 'Data Mahasiswa' },
           { id: 'mentor', icon: 'fa-chalkboard-user', label: 'Data Mentor' },
+          { id: 'admin', icon: 'fa-user-shield', label: 'Kelola Admin' },
           { id: 'perizinan', icon: 'fa-file-circle-check', label: 'Perizinan' },
           { id: 'gaji', icon: 'fa-money-bill-wave', label: 'Gaji Mentor' },
           { id: 'sertifikat', icon: 'fa-award', label: 'Terbitkan Sertifikat' },
@@ -905,7 +971,9 @@
         pushToSupabase('portal_users', currentUser);
         const img = document.getElementById('preview-foto');
         if (img) img.src = currentUser.foto;
-        showToast('Foto profil diperbarui!');
+        const imgM = document.getElementById('preview-foto-mentor');
+        if (imgM) imgM.src = currentUser.foto;
+        showToast('Foto profil berhasil diperbarui!');
       };
       reader.readAsDataURL(file);
     }
@@ -988,7 +1056,7 @@
       const tglKembali = document.getElementById('izin-kembali').value;
       const keperluan = document.getElementById('izin-keperluan').value.trim();
       const fileInput = document.getElementById('izin-bukti');
-      const id = `ASR-IZN-${tglIzin.replaceAll('-', '')}`;
+      const id = `ASR-IZN-${tglIzin.replaceAll('-', '')}-${String(Date.now()).slice(-3)}`;
       const record = {
         id,
         userId: currentUser.id,
@@ -1026,6 +1094,7 @@
     function openKartuIzinModal(izinId) {
       const p = db.perizinan.find(x => x.id === izinId);
       if (!p) return;
+      const izinVerifyUrl = `${getVerifyBaseUrl()}?verify=izin&id=${encodeURIComponent(p.id)}`;
       openModal(`
         <div id="kartu-izin-print" class="p-6 rounded-3xl border-2 border-[#14532d] bg-white">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 mb-4">
@@ -1065,13 +1134,14 @@
           <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
         </div>
       `);
-      setTimeout(() => renderQR('qr-izin-box', `${p.id}|${p.npm}|${p.status}`, 84), 80);
+      setTimeout(() => renderQR('qr-izin-box', izinVerifyUrl, 84), 80);
     }
 
     // =========================================================
-    // 7. KARTU KEANGGOTAAN ASRAMA USK
+    // 7. KARTU KEANGGOTAAN ASRAMA USK (DENGAN FOTO & QR URL)
     // =========================================================
     function renderKartuKeanggotaan(el) {
+      const kartuVerifyUrl = `${getVerifyBaseUrl()}?verify=kartu&npm=${encodeURIComponent(currentUser.npm)}`;
       el.innerHTML = `
         <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100 flex flex-col items-center">
           <div id="kartu-asrama-box" class="w-full max-w-md rounded-3xl hero-animated-bg text-white p-6 shadow-xl relative overflow-hidden">
@@ -1085,12 +1155,13 @@
               <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-[#14532d] px-2.5 py-1 rounded-full">${currentUser.role === 'mentor' ? 'MENTOR' : 'MAHASISWA'}</span>
             </div>
             <h3 class="text-sm font-extrabold uppercase tracking-wide text-emerald-100 mb-3">Kartu Keanggotaan Asrama USK</h3>
-            <div class="flex items-center justify-between gap-4">
-              <div class="text-xs space-y-1">
-                <p class="text-base font-extrabold">${currentUser.nama}</p>
+            <div class="flex items-center gap-3.5">
+              <img src="${currentUser.foto || 'https://placehold.co/80x96/dcfce7/14532d?text=Foto'}" class="w-16 h-20 rounded-xl object-cover border-2 border-amber-300 bg-white shrink-0" />
+              <div class="text-xs space-y-1 flex-1 min-w-0">
+                <p class="text-base font-extrabold truncate">${currentUser.nama}</p>
                 <p class="text-emerald-100">NPM: <b class="text-white">${currentUser.npm}</b></p>
-                <p class="text-emerald-100">Prodi: <b class="text-white">${currentUser.prodi || '-'}</b></p>
-                <p class="text-emerald-100">Gedung: <b class="text-white">${currentUser.gedung}</b> / Kamar <b class="text-white">${currentUser.kamar || '-'}</b></p>
+                <p class="text-emerald-100 truncate">Prodi: <b class="text-white">${currentUser.prodi || '-'}</b></p>
+                <p class="text-emerald-100">Gedung: <b class="text-white">${currentUser.gedung}</b>${currentUser.role !== 'mentor' ? ` / Kamar <b class="text-white">${currentUser.kamar || '-'}</b>` : ''}</p>
               </div>
               <div class="bg-white p-1.5 rounded-2xl shrink-0">
                 <div id="qr-kartu-box"></div>
@@ -1101,11 +1172,11 @@
             <i class="fa-solid fa-download mr-1.5"></i> Download Kartu (PNG)
           </button>
         </div>`;
-      setTimeout(() => renderQR('qr-kartu-box', `USK-ASR|${currentUser.role}|${currentUser.npm}|${currentUser.gedung}`, 80), 80);
+      setTimeout(() => renderQR('qr-kartu-box', kartuVerifyUrl, 72), 80);
     }
 
     // =========================================================
-    // 8. DASHBOARD MENTOR
+    // 8. DASHBOARD MENTOR (DENGAN FOTO PROFIL & INVOICE GAJI)
     // =========================================================
     function renderMentorTab(el) {
       if (activeTab === 'profil') {
@@ -1113,6 +1184,13 @@
           <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
             <h2 class="text-xl font-extrabold text-[#14532d] mb-5">Profil Mentor Asrama</h2>
             <form onsubmit="saveMentorProfil(event)" class="grid sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2 flex items-center gap-4 mb-2">
+                <img id="preview-foto-mentor" src="${currentUser.foto || 'https://placehold.co/96x96/dcfce7/14532d?text=Foto'}" class="w-20 h-20 rounded-2xl object-cover border border-emerald-200" />
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Foto Profil Mentor (tampil di Kartu)</label>
+                  <input type="file" accept="image/*" onchange="handleFotoUpload(event)" class="text-xs text-slate-500" />
+                </div>
+              </div>
               <div><label class="block text-xs font-bold mb-1">Nama</label><input id="mp-nama" value="${currentUser.nama || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
               <div><label class="block text-xs font-bold mb-1">NPM</label><input id="mp-npm" value="${currentUser.npm || ''}" required class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
               <div><label class="block text-xs font-bold mb-1">Prodi</label><input id="mp-prodi" value="${currentUser.prodi || ''}" class="w-full px-4 py-2.5 rounded-2xl border bg-slate-50 text-sm"></div>
@@ -1184,14 +1262,68 @@
             <h2 class="text-xl font-extrabold text-[#14532d] mb-4">Riwayat Pencairan Gaji Mentor</h2>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Bulan</th><th class="p-3">Bruto</th><th class="p-3">PPh (5%)</th><th class="p-3">Bersih</th><th class="p-3">Status</th></tr></thead>
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Bulan</th><th class="p-3">Bruto</th><th class="p-3">PPh (5%)</th><th class="p-3">Bersih</th><th class="p-3">Status</th><th class="p-3">Invoice</th></tr></thead>
                 <tbody class="divide-y">
-                  ${myGaji.length ? myGaji.map(g => `<tr><td class="p-3 font-bold">${g.bulan}</td><td class="p-3">${formatRupiah(g.nominalBruto)}</td><td class="p-3 text-rose-600">-${formatRupiah(g.pph)}</td><td class="p-3 font-extrabold text-emerald-700">${formatRupiah(g.nominalBersih)}</td><td class="p-3"><span class="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold">${g.status}</span></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat pencairan gaji.</td></tr>`}
+                  ${myGaji.length ? myGaji.map(g => `
+                    <tr>
+                      <td class="p-3 font-bold">${g.bulan}</td>
+                      <td class="p-3">${formatRupiah(g.nominalBruto)}</td>
+                      <td class="p-3 text-rose-600">-${formatRupiah(g.pph)}</td>
+                      <td class="p-3 font-extrabold text-emerald-700">${formatRupiah(g.nominalBersih)}</td>
+                      <td class="p-3"><span class="bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold">${g.status}</span></td>
+                      <td class="p-3"><button onclick="openInvoiceGajiModal('${g.id}')" class="bg-[#14532d] text-white px-3 py-1.5 rounded-xl text-[11px] font-bold btn-formal"><i class="fa-solid fa-file-invoice mr-1"></i>Invoice</button></td>
+                    </tr>`).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada riwayat pencairan gaji.</td></tr>`}
                 </tbody>
               </table>
             </div>
           </div>`;
       }
+    }
+
+    function openInvoiceGajiModal(gajiId) {
+      const g = db.gaji.find(x => x.id === gajiId);
+      if (!g) return;
+      openModal(`
+        <div id="invoice-gaji-print" class="p-6 rounded-3xl border-2 border-[#14532d] bg-white text-slate-800">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b-2 border-amber-400 mb-4">
+            <div class="flex items-center gap-1.5">
+              <img src="${LOGO_URLS.asrama}" class="w-9 h-9 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.papk}" class="w-9 h-9 rounded-lg object-cover" />
+              <img src="${LOGO_URLS.upkm}" class="w-9 h-9 rounded-lg object-cover" />
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-bold uppercase text-emerald-700">Invoice / Slip Gaji Mentor</p>
+              <p class="text-xs font-extrabold text-[#14532d]">${g.id.toUpperCase()}</p>
+            </div>
+          </div>
+          <div class="text-xs space-y-1.5 mb-4">
+            <p><span class="text-slate-400">Nama Mentor:</span> <b>${g.mentorNama}</b></p>
+            <p><span class="text-slate-400">NPM:</span> <b>${g.npm}</b></p>
+            <p><span class="text-slate-400">Rekening BSI:</span> <b>${g.rekeningBSI || '-'}</b></p>
+            <p><span class="text-slate-400">Periode Bulan:</span> <b>${g.bulan}</b></p>
+            <p><span class="text-slate-400">Tanggal Cair:</span> <b>${g.createdAt}</b></p>
+          </div>
+          <div class="bg-emerald-50/70 rounded-2xl p-4 text-xs space-y-2 border border-emerald-100">
+            <div class="flex justify-between"><span>Honorarium Bruto</span><b>${formatRupiah(g.nominalBruto)}</b></div>
+            <div class="flex justify-between text-rose-600"><span>Potongan PPh 21 (5%)</span><b>-${formatRupiah(g.pph)}</b></div>
+            <div class="flex justify-between pt-2 border-t border-emerald-200 text-sm font-extrabold text-[#14532d]"><span>Total Diterima (Bersih)</span><span>${formatRupiah(g.nominalBersih)}</span></div>
+          </div>
+          <div class="mt-6 pt-3 border-t border-slate-200 flex items-end justify-between text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold">Lunas &amp; Sah Elektronik</span>
+            <div class="text-right">
+              <p class="text-[10px] text-slate-400 mb-1">Tertanda Elektronik,</p>
+              <div class="w-14 h-14 ml-auto p-1 border border-slate-200 rounded-lg bg-white mb-1" id="qr-invoice-box"></div>
+              <p class="font-bold text-[#14532d]">Aditya Rivaldi, S.H., L.LM</p>
+              <p class="text-[10px] text-slate-500">Kepala UPKM KIP-K Asrama</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button onclick="downloadCardPNG('invoice-gaji-print','Invoice_Gaji_${g.npm}_${g.bulan}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2.5 rounded-xl btn-formal"><i class="fa-solid fa-download mr-1"></i>Download PNG</button>
+          <button onclick="closeModal()" class="bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl">Tutup</button>
+        </div>
+      `);
+      setTimeout(() => renderQR('qr-invoice-box', `INVOICE|${g.id}|${g.npm}|${g.nominalBersih}`, 48), 80);
     }
 
     function saveMentorProfil(e) {
@@ -1233,7 +1365,7 @@
     }
 
     // =========================================================
-    // 9. DASHBOARD ADMINISTRATOR
+    // 9. DASHBOARD ADMINISTRATOR (CRUD MANUAL + KELOLA ADMIN)
     // =========================================================
     function filterTable(inputId, tableId) {
       const q = document.getElementById(inputId).value.toLowerCase();
@@ -1242,27 +1374,121 @@
       });
     }
 
+    function openUserFormModal(role, userId = null) {
+      const isEdit = Boolean(userId);
+      const u = isEdit ? db.users.find(x => x.id === userId) : { role, nama: '', username: '', npm: '', email: '', password: '', gedung: role === 'admin' ? 'Semua Gedung' : GEDUNG_LIST[0], kamar: '', prodi: '', rekeningBSI: '' };
+      if (!u) return;
+      const labelRole = role === 'admin' ? 'Administrator' : role === 'mentor' ? 'Mentor' : 'Mahasiswa';
+      openModal(`
+        <h2 class="text-xl font-extrabold text-[#14532d] mb-4">${isEdit ? 'Edit' : 'Tambah'} Data ${labelRole}</h2>
+        <form onsubmit="saveManualUser(event, '${role}', '${userId || ''}')" class="grid sm:grid-cols-2 gap-3.5 text-xs">
+          <div class="sm:col-span-2"><label class="block font-bold mb-1">Nama Lengkap</label><input id="mu-nama" value="${u.nama || ''}" required class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm"></div>
+          ${role === 'admin' ? `<div><label class="block font-bold mb-1">Username Login</label><input id="mu-user" value="${u.username || ''}" required class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm"></div>` : `<div><label class="block font-bold mb-1">NPM</label><input id="mu-npm" value="${u.npm || ''}" required class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm"></div>`}
+          <div><label class="block font-bold mb-1">Email</label><input type="email" id="mu-email" value="${u.email || ''}" required class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm"></div>
+          <div><label class="block font-bold mb-1">Kata Sandi</label><input type="text" id="mu-pass" value="${u.password || ''}" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm"></div>
+          ${role !== 'admin' ? `
+            <div><label class="block font-bold mb-1">Gedung</label><select id="mu-gedung" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm">${GEDUNG_LIST.map(g => `<option value="${g}" ${u.gedung === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+            <div><label class="block font-bold mb-1">Program Studi</label><input id="mu-prodi" value="${u.prodi || ''}" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm"></div>
+            <div><label class="block font-bold mb-1">${role === 'mentor' ? 'No. Rekening BSI' : 'Nomor Kamar'}</label><input id="mu-extra" value="${role === 'mentor' ? (u.rekeningBSI || '') : (u.kamar || '')}" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm"></div>
+          ` : ''}
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-3">
+            <button type="button" onclick="closeModal()" class="bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl">Batal</button>
+            <button type="submit" class="bg-[#14532d] text-white font-bold px-5 py-2.5 rounded-xl btn-formal">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveManualUser(e, role, userId) {
+      e.preventDefault();
+      const nama = document.getElementById('mu-nama').value.trim();
+      const email = document.getElementById('mu-email').value.trim().toLowerCase();
+      const password = document.getElementById('mu-pass').value;
+
+      if (userId) {
+        const u = db.users.find(x => x.id === userId);
+        if (!u) return;
+        u.nama = nama;
+        u.email = email;
+        u.password = password;
+        if (role === 'admin') {
+          u.username = document.getElementById('mu-user').value.trim().toLowerCase();
+        } else {
+          u.npm = document.getElementById('mu-npm').value.trim();
+          u.gedung = document.getElementById('mu-gedung').value;
+          u.prodi = document.getElementById('mu-prodi').value.trim();
+          if (role === 'mentor') u.rekeningBSI = document.getElementById('mu-extra').value.trim();
+          else u.kamar = document.getElementById('mu-extra').value.trim();
+        }
+        saveDB();
+        pushToSupabase('portal_users', u);
+        showToast('Data berhasil diperbarui!');
+      } else {
+        if (db.users.some(x => x.email.toLowerCase() === email)) {
+          showToast('Email sudah digunakan!', 'error');
+          return;
+        }
+        const newUser = {
+          id: (role === 'admin' ? 'admin-' : 'u-') + Date.now(),
+          role,
+          nama,
+          username: role === 'admin' ? document.getElementById('mu-user').value.trim().toLowerCase() : '',
+          npm: role === 'admin' ? 'ADMIN-USK' : document.getElementById('mu-npm').value.trim(),
+          email,
+          password,
+          verified: true,
+          prodi: role === 'admin' ? 'Pengelola UPKM' : document.getElementById('mu-prodi').value.trim(),
+          gedung: role === 'admin' ? 'Semua Gedung' : document.getElementById('mu-gedung').value,
+          kamar: role === 'mahasiswa' ? document.getElementById('mu-extra').value.trim() : '-',
+          alamat: '',
+          namaAyah: '',
+          namaIbu: '',
+          kontakAyah: '',
+          kontakIbu: '',
+          foto: '',
+          rekeningBSI: role === 'mentor' ? document.getElementById('mu-extra').value.trim() : '-',
+          instagram: '',
+          sertifikatTerbit: false
+        };
+        db.users.push(newUser);
+        saveDB();
+        pushToSupabase('portal_users', newUser);
+        showToast('Data baru berhasil ditambahkan!');
+      }
+      closeModal();
+      renderDashboard();
+    }
+
     function renderAdminTab(el) {
-      if (activeTab === 'mahasiswa' || activeTab === 'mentor') {
+      if (activeTab === 'mahasiswa' || activeTab === 'mentor' || activeTab === 'admin') {
         const targetRole = activeTab;
         const rows = db.users.filter(u => u.role === targetRole);
+        const title = targetRole === 'admin' ? 'Kelola Administrator' : targetRole === 'mentor' ? 'Data Mentor' : 'Data Mahasiswa';
         el.innerHTML = `
           <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-              <h2 class="text-xl font-extrabold text-[#14532d]">Data ${targetRole === 'mahasiswa' ? 'Mahasiswa' : 'Mentor'}</h2>
-              <input id="search-${targetRole}" onkeyup="filterTable('search-${targetRole}','tbl-${targetRole}')" placeholder="Cari nama, NPM, gedung..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+              <h2 class="text-xl font-extrabold text-[#14532d]">${title}</h2>
+              <div class="flex flex-wrap gap-2">
+                <input id="search-${targetRole}" onkeyup="filterTable('search-${targetRole}','tbl-${targetRole}')" placeholder="Cari data..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-600">
+                <button onclick="openUserFormModal('${targetRole}')" class="bg-[#14532d] text-white text-xs font-bold px-4 py-2 rounded-2xl btn-formal"><i class="fa-solid fa-plus mr-1"></i>Tambah ${targetRole === 'admin' ? 'Admin' : targetRole === 'mentor' ? 'Mentor' : 'Mahasiswa'}</button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table id="tbl-${targetRole}" class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Nama</th><th class="p-3">NPM</th><th class="p-3">Email</th><th class="p-3">Gedung</th><th class="p-3">Aksi</th></tr></thead>
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]">
+                  <tr><th class="p-3">Nama</th><th class="p-3">${targetRole === 'admin' ? 'Username' : 'NPM'}</th><th class="p-3">Email</th><th class="p-3">${targetRole === 'admin' ? 'Role' : 'Gedung'}</th><th class="p-3">Aksi</th></tr>
+                </thead>
                 <tbody class="divide-y">
                   ${rows.length ? rows.map(u => `
                     <tr>
                       <td class="p-3 font-bold">${u.nama}</td>
-                      <td class="p-3">${u.npm}</td>
+                      <td class="p-3">${targetRole === 'admin' ? (u.username || '-') : u.npm}</td>
                       <td class="p-3">${u.email}</td>
-                      <td class="p-3">${u.gedung}</td>
-                      <td class="p-3"><button onclick="deleteUser('${u.id}')" class="text-rose-600 hover:underline text-xs font-bold">Hapus</button></td>
+                      <td class="p-3">${targetRole === 'admin' ? '<span class="bg-amber-100 text-[#14532d] px-2 py-0.5 rounded-full text-[10px] font-bold">Admin</span>' : u.gedung}</td>
+                      <td class="p-3 flex gap-2">
+                        <button onclick="openUserFormModal('${targetRole}','${u.id}')" class="text-emerald-700 hover:underline text-xs font-bold">Edit</button>
+                        ${u.id !== currentUser.id ? `<button onclick="deleteUser('${u.id}')" class="text-rose-600 hover:underline text-xs font-bold">Hapus</button>` : ''}
+                      </td>
                     </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data ${targetRole}.</td></tr>`}
                 </tbody>
               </table>
@@ -1273,23 +1499,29 @@
           <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-sm border border-emerald-100">
             <div class="flex flex-col sm:flex-row justify-between gap-3 mb-5">
               <h2 class="text-xl font-extrabold text-[#14532d]">Validasi Perizinan</h2>
-              <input id="search-izin" onkeyup="filterTable('search-izin','tbl-izin')" placeholder="Cari ID, nama, gedung..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs outline-none">
+              <input id="search-izin" onkeyup="filterTable('search-izin','tbl-izin')" placeholder="Cari ID, nama, gedung, alasan..." class="px-4 py-2 rounded-2xl border bg-slate-50 text-xs outline-none">
             </div>
             <div class="overflow-x-auto">
               <table id="tbl-izin" class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">ID Izin</th><th class="p-3">Nama</th><th class="p-3">Tanggal</th><th class="p-3">Status</th><th class="p-3">Aksi</th></tr></thead>
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]">
+                  <tr><th class="p-3">ID Izin</th><th class="p-3">Nama</th><th class="p-3">Tanggal</th><th class="p-3">Alasan / Keperluan</th><th class="p-3">Status</th><th class="p-3">Aksi</th></tr>
+                </thead>
                 <tbody class="divide-y">
                   ${db.perizinan.length ? db.perizinan.map(p => `
                     <tr>
                       <td class="p-3 font-bold text-[#14532d]">${p.id}</td>
                       <td class="p-3">${p.nama} (${p.gedung})</td>
                       <td class="p-3">${p.tglIzin} s/d ${p.tglKembali}</td>
+                      <td class="p-3 max-w-xs">
+                        <p class="text-slate-700">${p.keperluan}</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5"><i class="fa-solid fa-paperclip mr-1"></i>${p.buktiNama || '-'}</p>
+                      </td>
                       <td class="p-3 font-bold">${p.status} ${p.returned ? '(Kembali)' : ''}</td>
                       <td class="p-3 flex gap-1.5">
                         <button onclick="setIzinStatus('${p.id}','Disetujui')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Setujui</button>
                         <button onclick="setIzinStatus('${p.id}','Ditolak')" class="bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Tolak</button>
                       </td>
-                    </tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada pengajuan izin.</td></tr>`}
+                    </tr>`).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada pengajuan izin.</td></tr>`}
                 </tbody>
               </table>
             </div>
@@ -1312,9 +1544,9 @@
             <div class="overflow-x-auto">
               <h3 class="font-bold text-sm mb-2">Riwayat Pencairan</h3>
               <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Mentor</th><th class="p-3">Bulan</th><th class="p-3">Bersih</th><th class="p-3">Tanggal</th></tr></thead>
+                <thead class="bg-emerald-50 text-[#14532d] uppercase text-[11px]"><tr><th class="p-3">Mentor</th><th class="p-3">Bulan</th><th class="p-3">Bersih</th><th class="p-3">Tanggal</th><th class="p-3">Invoice</th></tr></thead>
                 <tbody class="divide-y">
-                  ${db.gaji.length ? db.gaji.map(g => `<tr><td class="p-3 font-bold">${g.mentorNama}</td><td class="p-3">${g.bulan}</td><td class="p-3 text-emerald-700 font-bold">${formatRupiah(g.nominalBersih)}</td><td class="p-3">${g.createdAt}</td></tr>`).join('') : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada riwayat gaji.</td></tr>`}
+                  ${db.gaji.length ? db.gaji.map(g => `<tr><td class="p-3 font-bold">${g.mentorNama}</td><td class="p-3">${g.bulan}</td><td class="p-3 text-emerald-700 font-bold">${formatRupiah(g.nominalBersih)}</td><td class="p-3">${g.createdAt}</td><td class="p-3"><button onclick="openInvoiceGajiModal('${g.id}')" class="bg-[#14532d] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold">Lihat</button></td></tr>`).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada riwayat gaji.</td></tr>`}
                 </tbody>
               </table>
             </div>
@@ -1521,29 +1753,37 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAuth('login');
-      syncFromSupabase();
-      if (supabaseClient) {
-        supabaseClient.auth.onAuthStateChange((event, session) => {
-          if (event === 'PASSWORD_RECOVERY') {
-            renderAuth('reset_new');
-          } else if (event === 'SIGNED_IN' && window.location.hash.includes('type=signup')) {
-            const email = session?.user?.email?.toLowerCase();
-            if (email) {
-              const user = db.users.find(u => u.email.toLowerCase() === email);
-              if (user) {
-                user.verified = true;
-                saveDB();
-                pushToSupabase('portal_users', user);
+    function initApp() {
+      try {
+        if (!checkVerifyParams()) {
+          renderAuth('login');
+        }
+        syncFromSupabase();
+        if (supabaseClient) {
+          supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === 'PASSWORD_RECOVERY') {
+              renderAuth('reset_new');
+            } else if (event === 'SIGNED_IN' && window.location.hash.includes('type=signup')) {
+              const email = session?.user?.email?.toLowerCase();
+              if (email) {
+                const user = db.users.find(u => u.email.toLowerCase() === email);
+                if (user) {
+                  user.verified = true;
+                  saveDB();
+                  pushToSupabase('portal_users', user);
+                }
               }
+              showToast('Email berhasil dikonfirmasi! Silakan login dengan akun Anda.');
+              renderAuth('login');
             }
-            showToast('Email berhasil dikonfirmasi! Silakan login dengan akun Anda.');
-            renderAuth('login');
-          }
-        });
+          });
+        }
+      } catch (err) {
+        console.error('Gagal menginisialisasi portal:', err);
       }
-    });
+    }
+
+    initApp();
   </script>
 </body>
 </html>
