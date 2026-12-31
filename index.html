@@ -276,6 +276,17 @@
     @keyframes portalSpin {
       to { transform: rotate(360deg); }
     }
+    .btn-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffb423;
+      animation: portalSpin 0.7s linear infinite;
+      vertical-align: middle;
+    }
+    .login-pill-btn:disabled { opacity: 0.85; cursor: not-allowed; }
     /* ===== Responsive & Layout Smartphone (Gaya Paytin: Biru & Emas) ===== */
     .mobile-bottom-nav {
       display: none;
@@ -551,13 +562,13 @@
               </div>
               <h2 class="text-2xl font-extrabold text-[#030a45]">Verifikasi Kode OTP</h2>
               <p class="text-xs text-[#3b2f0e]/90 mt-1 leading-5">
-                Masukkan 6 digit kode OTP yang dikirim ke <b id="otpEmailLabel">email Anda</b>.
+                Masukkan 8 digit kode OTP yang dikirim ke <b id="otpEmailLabel">email Anda</b>.
               </p>
             </div>
             <div id="otpNotice" class="hidden rounded-xl p-3 mb-4 text-sm"></div>
             <form id="otpForm" class="space-y-4">
               <div class="login-pill-input justify-center">
-                <input required id="otpCode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="------" class="text-center text-2xl font-extrabold tracking-[0.45em]">
+                <input required id="otpCode" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="--------" class="text-center text-xl font-extrabold tracking-[0.35em]">
               </div>
               <button class="login-pill-btn w-full" type="submit">Verifikasi &amp; Aktifkan Akun</button>
             </form>
@@ -717,6 +728,17 @@
       el.textContent = msg;
       el.className = `rounded-xl p-3 mb-4 text-xs font-bold ${ok ? "bg-emerald-900/90 text-white" : "bg-red-900/90 text-white"}`;
       el.classList.remove("hidden");
+    }
+    function setBtnLoading(button, isLoading, loadingText = "Memproses..."){
+      if (!button) return;
+      if (isLoading) {
+        if (!button.dataset.origHtml) button.dataset.origHtml = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><span class="btn-spinner" aria-hidden="true"></span><span>${loadingText}</span></span>`;
+      } else {
+        button.disabled = false;
+        if (button.dataset.origHtml) button.innerHTML = button.dataset.origHtml;
+      }
     }
     function drawRoundRect(ctx, x, y, w, h, r){
       ctx.beginPath();
@@ -2124,6 +2146,7 @@ async function renderPage(){
 /* ===== AUTENTIKASI (LOGIN, REGISTER, KONFIRMASI, LUPA PASSWORD) ===== */
 $("loginForm").onsubmit = async e => {
   e.preventDefault();
+  const submitBtn = e.target.querySelector("button[type='submit']");
   const u = val("loginEmail");
   const pw = val("loginPassword");
 
@@ -2138,6 +2161,7 @@ $("loginForm").onsubmit = async e => {
   }
 
   if (!configured) return notice("Konfigurasikan SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu.");
+  setBtnLoading(submitBtn, true, "Memproses...");
   try {
     const { data, error } = await db.auth.signInWithPassword({ email: u, password: pw });
     if (error) {
@@ -2159,6 +2183,8 @@ $("loginForm").onsubmit = async e => {
     showDashboard();
   } catch (x) {
     notice(x.message);
+  } finally {
+    setBtnLoading(submitBtn, false);
   }
 };
 
@@ -2187,6 +2213,8 @@ $("goToLoginAfterConfirm").onclick = () => {
 $("registerForm").onsubmit = async e => {
   e.preventDefault();
   if (!configured) return notice("Konfigurasikan Supabase terlebih dahulu.", false, "regNotice");
+  const submitBtn = e.target.querySelector("button[type='submit']");
+  setBtnLoading(submitBtn, true, "Mengirim OTP...");
   try {
     const email = val("regEmail");
     const { data, error } = await db.auth.signUp({
@@ -2199,16 +2227,19 @@ $("registerForm").onsubmit = async e => {
     if (error) throw error;
     if (data.user) {
       showOtp(email);
-      notice("Kode OTP 6 digit telah dikirim ke email Anda. Silakan periksa Kotak Masuk atau Spam.", true, "otpNotice");
+      notice("Kode OTP 8 digit telah dikirim ke email Anda. Silakan periksa Kotak Masuk atau Spam.", true, "otpNotice");
     }
   } catch (x) { notice(x.message, false, "regNotice"); }
+  finally { setBtnLoading(submitBtn, false); }
 };
 
 $("otpForm").onsubmit = async e => {
   e.preventDefault();
   if (!configured) return notice("Konfigurasikan Supabase terlebih dahulu.", false, "otpNotice");
   const token = val("otpCode").replace(/\D/g, "");
-  if (token.length !== 6) return notice("Masukkan tepat 6 digit kode OTP.", false, "otpNotice");
+  if (token.length !== 8) return notice("Masukkan tepat 8 digit kode OTP.", false, "otpNotice");
+  const submitBtn = e.target.querySelector("button[type='submit']");
+  setBtnLoading(submitBtn, true, "Memverifikasi...");
   try {
     const { data, error } = await db.auth.verifyOtp({
       email: pendingOtpEmail,
@@ -2227,6 +2258,8 @@ $("otpForm").onsubmit = async e => {
     showConfirmed();
   } catch (x) {
     notice(x.message, false, "otpNotice");
+  } finally {
+    setBtnLoading(submitBtn, false);
   }
 };
 
