@@ -1718,12 +1718,20 @@ async function renderPage(){
     else if (p === "Kartu Tanda Asrama" || p === "Kartu Tanda Mentor") {
       const isMentor = p === "Kartu Tanda Mentor";
       const d = state.profile || {};
-      const batikSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23030a45' stroke-width='1.1' opacity='0.14'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 14 L50 32 L32 50 L14 32 Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Ccircle cx='32' cy='4' r='2.5'/%3E%3Ccircle cx='32' cy='60' r='2.5'/%3E%3Ccircle cx='4' cy='32' r='2.5'/%3E%3Ccircle cx='60' cy='32' r='2.5'/%3E%3C/g%3E%3C/svg%3E")`;
+      const accentHex = isMentor ? "#030a45" : "#064e3b";
+      const accentMid = isMentor ? "#162368" : "#065f46";
+      const accentLight = isMentor ? "#1d2b6b" : "#047857";
+      const bgPhoto = isMentor ? "foto%202.jpg" : "foto%20asrama%20usk.jpg";
+      const strokeRgb = isMentor ? "%23030a45" : "%23064e3b";
+      const bodyOverlay = isMentor
+        ? "linear-gradient(rgba(242,246,255,0.68), rgba(232,240,255,0.74))"
+        : "linear-gradient(rgba(236,253,245,0.68), rgba(209,250,229,0.74))";
+      const batikSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='${strokeRgb}' stroke-width='1.1' opacity='0.18'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 14 L50 32 L32 50 L14 32 Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Ccircle cx='32' cy='4' r='2.5'/%3E%3Ccircle cx='32' cy='60' r='2.5'/%3E%3Ccircle cx='4' cy='32' r='2.5'/%3E%3Ccircle cx='60' cy='32' r='2.5'/%3E%3C/g%3E%3C/svg%3E")`;
       const batikGoldSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffd97a' stroke-width='1.2' opacity='0.22'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 14 L50 32 L32 50 L14 32 Z'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E")`;
       el.innerHTML = card(p, `
-        <div class="w-full max-w-[540px] mx-auto rounded-2xl overflow-hidden border-2 border-[#030a45]/20 shadow-xl bg-white flex flex-col justify-between aspect-[85.6/53.98] relative">
-          <!-- Header Batik Dongker & Emas -->
-          <div class="relative z-10 text-white px-4 py-2.5 flex items-center justify-between gap-2 overflow-hidden" style="background: linear-gradient(120deg, #030a45 0%, #162368 65%, #1d2b6b 100%);">
+        <div class="w-full max-w-[540px] mx-auto rounded-2xl overflow-hidden border-2 shadow-xl bg-white flex flex-col justify-between aspect-[85.6/53.98] relative" style="border-color: ${accentHex}33;">
+          <!-- Header Batik (${isMentor ? "Dongker" : "Hijau"} & Emas) -->
+          <div class="relative z-10 text-white px-4 py-2.5 flex items-center justify-between gap-2 overflow-hidden" style="background: linear-gradient(120deg, ${accentHex} 0%, ${accentMid} 65%, ${accentLight} 100%);">
             <div class="absolute inset-0 pointer-events-none" style="background-image: ${batikGoldSvg}; background-size: 48px 48px;"></div>
             <div class="relative z-10 flex items-center gap-2.5 min-w-0">
               <div class="flex items-center gap-1 bg-white/95 p-1 rounded-lg shadow-sm shrink-0">
@@ -1735,38 +1743,39 @@ async function renderPage(){
                 <h4 class="font-extrabold text-[11px] sm:text-xs truncate">KARTU TANDA ${isMentor ? "MENTOR" : "ASRAMA"} KIPK</h4>
               </div>
             </div>
-            <span class="relative z-10 shrink-0 rounded-full bg-[#ffb423] text-[#030a45] px-2.5 py-0.5 text-[8px] font-extrabold tracking-wider">${isMentor ? "MENTOR" : "MAHASISWA"}</span>
+            <span class="relative z-10 shrink-0 rounded-full bg-[#ffb423] px-2.5 py-0.5 text-[8px] font-extrabold tracking-wider" style="color: ${accentHex};">${isMentor ? "MENTOR" : "MAHASISWA"}</span>
           </div>
 
-          <!-- Badan Kartu: Background foto 2.jpg + Aksen Batik Dongker -->
-          <div class="relative px-4 py-3 flex-1 flex items-center gap-3.5" style="background-image: ${batikSvg}, linear-gradient(rgba(242,246,255,0.68), rgba(232,240,255,0.74)), url('foto%202.jpg'); background-size: 52px 52px, cover, cover; background-position: center;">
+          <!-- Badan Kartu: Background ${isMentor ? "foto 2.jpg + Batik Dongker" : "foto asrama usk.jpg + Batik Hijau"} -->
+          <div class="relative px-4 py-3 flex-1 flex items-center gap-3.5" style="background-image: ${batikSvg}, ${bodyOverlay}, url('${bgPhoto}'); background-size: 52px 52px, cover, cover; background-position: center;">
             <!-- Foto Profil -->
-            <div class="relative z-10 w-[86px] h-[112px] sm:w-[96px] sm:h-[124px] rounded-xl bg-[#f2f6ff] border-2 border-[#030a45]/25 overflow-hidden grid place-items-center shrink-0 shadow-md">
-              ${d.photo_url ? `<img src="${esc(d.photo_url)}" class="w-full h-full object-cover object-top" alt="Foto">` : `<span class="text-3xl text-[#2c3e91]">♙</span>`}
+            <div class="relative z-10 w-[86px] h-[112px] sm:w-[96px] sm:h-[124px] rounded-xl bg-white border-2 overflow-hidden grid place-items-center shrink-0 shadow-md" style="border-color: ${accentHex}44;">
+              ${d.photo_url ? `<img src="${esc(d.photo_url)}" class="w-full h-full object-cover object-top" alt="Foto">` : `<span class="text-3xl" style="color: ${accentLight};">♙</span>`}
             </div>
 
             <!-- Biodata Tengah -->
             <div class="relative z-10 flex-1 min-w-0 text-left">
-              <p class="font-extrabold text-sm sm:text-base text-[#030a45] leading-tight truncate">${esc(d.full_name || "-")}</p>
-              <p class="text-[10px] sm:text-[11px] font-extrabold text-[#2c3e91] mt-0.5">NPM: ${esc(d.npm || "-")}</p>
-              <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2.5 text-[9px] sm:text-[10px] bg-white/80 backdrop-blur-xs rounded-xl p-2 border border-[#030a45]/10">
-                <div class="min-w-0"><p class="text-slate-500 text-[8px] font-semibold">Program Studi</p><p class="font-bold text-[#030a45] truncate">${esc(d.prodi || "-")}</p></div>
-                <div class="min-w-0"><p class="text-slate-500 text-[8px] font-semibold">Gedung</p><p class="font-bold text-[#030a45] truncate">${esc(d.building || "-")}</p></div>
-                <div class="min-w-0"><p class="text-slate-500 text-[8px] font-semibold">No. Kamar</p><p class="font-bold text-[#030a45] truncate">${esc(d.room || "Belum diatur")}</p></div>
+              <p class="font-extrabold text-sm sm:text-base leading-tight truncate" style="color: ${accentHex};">${esc(d.full_name || "-")}</p>
+              <p class="text-[10px] sm:text-[11px] font-extrabold mt-0.5" style="color: ${accentLight};">NPM: ${esc(d.npm || "-")}</p>
+              <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 mt-2.5 text-[9px] sm:text-[10px] bg-white/85 backdrop-blur-xs rounded-xl p-2 border" style="border-color: ${accentHex}1f;">
+                <div class="min-w-0"><p class="text-slate-500 text-[8px] font-semibold">Program Studi</p><p class="font-bold truncate" style="color: ${accentHex};">${esc(d.prodi || "-")}</p></div>
+                <div class="min-w-0"><p class="text-slate-500 text-[8px] font-semibold">Gedung</p><p class="font-bold truncate" style="color: ${accentHex};">${esc(d.building || "-")}</p></div>
+                <div class="min-w-0"><p class="text-slate-500 text-[8px] font-semibold">No. Kamar</p><p class="font-bold truncate" style="color: ${accentHex};">${esc(d.room || "Belum diatur")}</p></div>
                 <div class="min-w-0"><p class="text-slate-500 text-[8px] font-semibold">Status</p><p class="font-bold text-green-700">Aktif</p></div>
               </div>
             </div>
 
             <!-- QR Code Kanan -->
-            <div id="idQr" class="relative z-10 p-1.5 bg-white border border-[#030a45]/15 rounded-xl shrink-0 shadow-sm"></div>
+            <div id="idQr" class="relative z-10 p-1.5 bg-white border rounded-xl shrink-0 shadow-sm" style="border-color: ${accentHex}26;"></div>
           </div>
 
-          <!-- Footer Batik Dongker & Garis Emas -->
-          <div class="relative z-10 h-4 bg-[#030a45] w-full shrink-0 flex items-center justify-center border-t-[3px] border-[#ffb423]">
+          <!-- Footer ${isMentor ? "Dongker" : "Hijau"} & Garis Emas -->
+          <div class="relative z-10 h-4 w-full shrink-0 flex items-center justify-center border-t-[3px] border-[#ffb423]" style="background: ${accentHex};">
             <span class="text-[7px] font-bold tracking-[0.2em] text-[#ffd97a] uppercase">Asrama Mahasiswa KIPK USK</span>
           </div>
         </div>
-        <div class="text-center mt-5"><button type="button" id="printId" class="btn btn-primary">Unduh Kartu (PNG)</button></div>`);
+        <p class="text-[11px] text-slate-500 text-center mt-3">Scan QR Code pada kartu untuk memvalidasi identitas resmi pemilik kartu.</p>
+        <div class="text-center mt-3"><button type="button" id="printId" class="btn ${isMentor ? "btn-primary" : "text-white hover:opacity-90"}" style="${isMentor ? "" : `background:${accentHex};`}">Unduh Kartu (PNG)</button></div>`);
 
       try {
         new QRCode($("idQr"), { text: `${location.origin}${location.pathname}#verify=${state.user.id}`, width: 68, height: 68 });
@@ -1779,7 +1788,7 @@ async function renderPage(){
           c.width = W; c.height = H;
           const ctx = c.getContext("2d");
 
-          // Fungsi gambar motif batik dongker diagonal & ornamen ketupat
+          // Fungsi gambar motif batik diagonal & ornamen ketupat
           const drawBatikPattern = (x0, y0, w, h, strokeColor, alpha) => {
             ctx.save();
             ctx.beginPath();
@@ -1808,32 +1817,32 @@ async function renderPage(){
             ctx.restore();
           };
 
-          // Latar dasar biru lembut + foto 2.jpg
+          // Latar dasar & foto sesuai peran (Mahasiswa: foto asrama usk.jpg, Mentor: foto 2.jpg)
           const headerH = 132, footerH = 44;
           const bodyY = headerH, bodyH = H - headerH - footerH;
-          ctx.fillStyle = "#eef3ff";
+          ctx.fillStyle = isMentor ? "#eef3ff" : "#ecfdf5";
           ctx.fillRect(0, 0, W, H);
 
           try {
             const bgImg = new Image();
             bgImg.crossOrigin = "anonymous";
-            bgImg.src = "foto%202.jpg";
+            bgImg.src = bgPhoto;
             await new Promise((res, rej) => { bgImg.onload = res; bgImg.onerror = rej; });
             const imgRatio = bgImg.width / bgImg.height, boxRatio = W / bodyH;
             let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
             if (imgRatio > boxRatio) { sw = bgImg.height * boxRatio; sx = (bgImg.width - sw) / 2; }
             else { sh = bgImg.width / boxRatio; sy = (bgImg.height - sh) / 2; }
             ctx.drawImage(bgImg, sx, sy, sw, sh, 0, bodyY, W, bodyH);
-            ctx.fillStyle = "rgba(240, 244, 255, 0.68)";
+            ctx.fillStyle = isMentor ? "rgba(240, 244, 255, 0.68)" : "rgba(236, 253, 245, 0.68)";
             ctx.fillRect(0, bodyY, W, bodyH);
           } catch (_) {}
 
-          // Aksen batik biru dongker pada badan kartu
-          drawBatikPattern(0, bodyY, W, bodyH, "#030a45", 0.14);
+          // Aksen batik pada badan kartu (Mentor: dongker, Mahasiswa: hijau)
+          drawBatikPattern(0, bodyY, W, bodyH, accentHex, 0.16);
 
-          // Header Biru Dongker + Aksen Batik Emas
+          // Header + Aksen Batik Emas
           const grad = ctx.createLinearGradient(0, 0, W, headerH);
-          grad.addColorStop(0, "#030a45"); grad.addColorStop(0.65, "#162368"); grad.addColorStop(1, "#1d2b6b");
+          grad.addColorStop(0, accentHex); grad.addColorStop(0.65, accentMid); grad.addColorStop(1, accentLight);
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, W, headerH);
           drawBatikPattern(0, 0, W, headerH, "#ffd97a", 0.18);
@@ -1871,13 +1880,13 @@ async function renderPage(){
           drawRoundRect(ctx, W - 206, 44, 170, 44, 22);
           ctx.fill();
           ctx.textAlign = "center";
-          ctx.fillStyle = "#030a45";
+          ctx.fillStyle = accentHex;
           ctx.font = "bold 18px 'Plus Jakarta Sans', sans-serif";
           ctx.fillText(isMentor ? "MENTOR" : "MAHASISWA", W - 121, 72);
 
           // Foto Profil (kiri)
           const px = 40, py = bodyY + 62, pw = 220, ph = 295;
-          ctx.fillStyle = "#f2f6ff";
+          ctx.fillStyle = "#ffffff";
           ctx.fillRect(px, py, pw, ph);
           if (d.photo_url) {
             try {
@@ -1892,23 +1901,23 @@ async function renderPage(){
               ctx.drawImage(pImg, sx, sy, sw, sh, px, py, pw, ph);
             } catch (_) {}
           } else {
-            ctx.fillStyle = "#2c3e91";
+            ctx.fillStyle = accentLight;
             ctx.font = "bold 92px sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("♙", px + pw / 2, py + ph / 2 + 30);
           }
-          ctx.strokeStyle = "#030a45";
+          ctx.strokeStyle = accentHex;
           ctx.lineWidth = 4;
           ctx.strokeRect(px, py, pw, ph);
 
           // Nama & NPM (tengah)
           const tx = 292;
           ctx.textAlign = "left";
-          ctx.fillStyle = "#030a45";
+          ctx.fillStyle = accentHex;
           ctx.font = "bold 32px 'Plus Jakarta Sans', sans-serif";
           ctx.fillText(d.full_name || "-", tx, bodyY + 106);
 
-          ctx.fillStyle = "#2c3e91";
+          ctx.fillStyle = accentLight;
           ctx.font = "bold 22px 'Plus Jakarta Sans', sans-serif";
           ctx.fillText(`NPM: ${d.npm || "-"}`, tx, bodyY + 142);
 
@@ -1916,7 +1925,7 @@ async function renderPage(){
           ctx.fillStyle = "rgba(255,255,255,0.88)";
           drawRoundRect(ctx, tx, bodyY + 168, 495, 190, 18);
           ctx.fill();
-          ctx.strokeStyle = "rgba(3,10,69,0.16)";
+          ctx.strokeStyle = isMentor ? "rgba(3,10,69,0.16)" : "rgba(6,78,59,0.18)";
           ctx.lineWidth = 2;
           ctx.stroke();
 
@@ -1924,7 +1933,7 @@ async function renderPage(){
             ctx.fillStyle = "#64748b";
             ctx.font = "16px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(label, x, y);
-            ctx.fillStyle = "#030a45";
+            ctx.fillStyle = accentHex;
             ctx.font = "bold 21px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(value || "-", x, y + 28);
           };
@@ -1940,15 +1949,15 @@ async function renderPage(){
             drawRoundRect(ctx, W - 196, bodyY + 188, 160, 160, 14);
             ctx.fill();
             ctx.drawImage(qrCanvas, W - 184, bodyY + 200, 136, 136);
-            ctx.strokeStyle = "rgba(3,10,69,0.2)";
+            ctx.strokeStyle = isMentor ? "rgba(3,10,69,0.2)" : "rgba(6,78,59,0.22)";
             ctx.lineWidth = 2;
             ctx.stroke();
           }
 
-          // Footer Dongker & Garis Emas
+          // Footer & Garis Emas
           ctx.fillStyle = "#ffb423";
           ctx.fillRect(0, H - footerH - 8, W, 8);
-          ctx.fillStyle = "#030a45";
+          ctx.fillStyle = accentHex;
           ctx.fillRect(0, H - footerH, W, footerH);
           ctx.textAlign = "center";
           ctx.fillStyle = "#ffd97a";
@@ -2412,12 +2421,67 @@ if ($("mbProfileBtn")) {
 }
 
 /* ===== INISIALISASI HALAMAN ===== */
+async function showVerifyView(userId){
+  $("authView").classList.add("hidden");
+  $("dashboardView").classList.add("hidden");
+  const overlay = $("modalOverlay");
+  const box = $("modalBox");
+  overlay.classList.remove("hidden");
+  box.innerHTML = `<div class="py-8 flex flex-col items-center gap-3"><div class="loading-spinner"></div><p class="text-xs font-bold text-slate-500">Memvalidasi identitas kartu...</p></div>`;
+  try {
+    const { data, error } = await db.from("profiles").select("id, full_name, npm, role, account_status, prodi, building, room, photo_url").eq("id", userId).maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("Data pemilik kartu tidak ditemukan atau sudah dihapus.");
+    const isMentor = data.role === "mentor";
+    const accentHex = isMentor ? "#030a45" : "#064e3b";
+    box.innerHTML = `
+      <div class="text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold text-white mb-4" style="background:${accentHex};">
+          <span>✓</span><span>IDENTITAS TERVALIDASI RESMI</span>
+        </div>
+        <div class="w-24 h-28 mx-auto rounded-2xl overflow-hidden border-2 bg-slate-50 grid place-items-center shadow mb-3" style="border-color:${accentHex};">
+          ${data.photo_url ? `<img src="${esc(data.photo_url)}" class="w-full h-full object-cover object-top" alt="Foto">` : `<span class="text-4xl text-slate-400">♙</span>`}
+        </div>
+        <h3 class="font-extrabold text-lg" style="color:${accentHex};">${esc(data.full_name || "-")}</h3>
+        <p class="text-xs font-bold text-slate-500 mt-0.5">NPM: ${esc(data.npm || "-")}</p>
+        <span class="inline-block mt-2 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[#ffb423]" style="color:${accentHex};">${isMentor ? "MENTOR ASRAMA" : "MAHASISWA ASRAMA"}</span>
+        <div class="grid grid-cols-2 gap-2.5 text-left text-xs mt-4 p-3.5 rounded-2xl bg-[#f2f6ff]">
+          <div><p class="text-[10px] text-slate-500">Program Studi</p><p class="font-bold text-[#030a45]">${esc(data.prodi || "-")}</p></div>
+          <div><p class="text-[10px] text-slate-500">Gedung</p><p class="font-bold text-[#030a45]">${esc(data.building || "-")}</p></div>
+          <div><p class="text-[10px] text-slate-500">No. Kamar</p><p class="font-bold text-[#030a45]">${esc(data.room || "-")}</p></div>
+          <div><p class="text-[10px] text-slate-500">Status Akun</p><p class="font-bold text-emerald-700 uppercase">${esc(data.account_status || "aktif")}</p></div>
+        </div>
+        <button type="button" id="closeVerifyBtn" class="btn btn-primary w-full mt-5">Kembali ke Portal</button>
+      </div>`;
+  } catch (err) {
+    box.innerHTML = `
+      <div class="text-center py-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-red-100 text-red-600 grid place-items-center text-2xl font-extrabold mb-3">!</div>
+        <h3 class="font-extrabold text-base text-[#030a45]">Validasi Gagal</h3>
+        <p class="text-xs text-slate-600 mt-2">${esc(err.message)}</p>
+        <button type="button" id="closeVerifyBtn" class="btn btn-primary w-full mt-5">Kembali ke Portal</button>
+      </div>`;
+  }
+  $("closeVerifyBtn").onclick = () => {
+    overlay.classList.add("hidden");
+    history.replaceState(null, "", location.pathname);
+    showAuth();
+  };
+}
+
 window.addEventListener("DOMContentLoaded", async () => {
   if (!configured) return;
   try {
-    // Deteksi tautan konfirmasi email dari Supabase (hash atau query string)
+    // Deteksi scan QR Code validasi kartu (#verify=<user_id>)
     const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
     const searchParams = new URLSearchParams(location.search);
+    const verifyId = hashParams.get("verify") || searchParams.get("verify");
+    if (verifyId) {
+      await showVerifyView(verifyId);
+      return;
+    }
+
+    // Deteksi tautan konfirmasi email dari Supabase (hash atau query string)
     const linkType = hashParams.get("type") || searchParams.get("type");
     if (linkType === "signup" || linkType === "email") {
       try { await db.auth.signOut(); } catch (_) {}
