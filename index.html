@@ -768,6 +768,33 @@ function printPermit(x){
 }
 
 /* Navigasi antara Kartu Login & Kartu Daftar Akun Baru */
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  if(!configured) return notice("Konfigurasikan SUPABASE_URL dan SUPABASE_ANON_KEY pada bagian JavaScript terlebih dahulu.");
+  try {
+    let {data, error} = await db.auth.signInWithPassword({
+      email: val("loginEmail"),
+      password: val("loginPassword")
+    });
+    if(error) throw error;
+    state.user = data.user;
+    await getProfile();
+    if(state.profile.account_status !== "aktif") {
+      throw Error(state.profile.account_status === "menunggu_verifikasi"
+        ? "Pendaftaran mentor masih menunggu verifikasi administrator."
+        : "Akun ini tidak aktif. Hubungi administrator.");
+    }
+    state.page = "Ringkasan";
+    showDashboard();
+  } catch(x){
+    notice(x.message);
+  }
+};
+document.querySelectorAll(".rolePick").forEach(b => b.onclick = () => {
+  $("regRole").value = b.dataset.role;
+  document.querySelectorAll(".rolePick").forEach(x => x.className = "rolePick btn bg-white/80 text-[#030a45] rounded-full py-2.5 text-xs");
+  b.className = "rolePick btn bg-[#030a45] text-white rounded-full py-2.5 text-xs";
+});
 $("showRegister").onclick = () => {
   $("loginCard").classList.add("hidden");
   $("registerCard").classList.remove("hidden");
