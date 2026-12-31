@@ -798,7 +798,7 @@ $("forgotBtn").onclick = async () => {
 async function logout(){ await db?.auth.signOut(); state.user=null; state.profile=null; showAuth(); }
 $("sideLogout").onclick = logout;
 window.addEventListener("load", async () => {
-  if(!configured){ notice("Website siap dikonfigurasi. Masukkan URL dan anon key Supabase pada kode."); return; }
+  if(!configured) return;
   try { let {data} = await db.auth.getSession(); if(data.session){ state.user = data.session.user; await getProfile(); showDashboard(); } }
   catch(e){ console.warn(e.message); }
 });
