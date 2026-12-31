@@ -497,8 +497,8 @@
 
 <script>
 /* Isi dua nilai berikut dari Supabase: Project Settings > API. Gunakan anon/publishable key, JANGAN service_role key. */
-const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://dnpkkoredridwrjxfepd.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_KMf9T4BevTH8Id_xCZEd5A_5umwtOsE";
 const configured = !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
 const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const $ = (id) => document.getElementById(id);
