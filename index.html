@@ -1713,8 +1713,8 @@ async function renderPage(){
       const isMentor = p === "Kartu Tanda Mentor";
       const d = state.profile || {};
       el.innerHTML = card(p, `
-        <div class="max-w-2xl mx-auto rounded-3xl overflow-hidden border border-blue-100 shadow-lg bg-white flex flex-col justify-between aspect-[4/3]">
-          <div class="bg-gradient-to-r from-[#030a45] via-[#1d2b6b] to-[#2c3e91] text-white px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+        <div class="max-w-2xl mx-auto rounded-3xl overflow-hidden border border-blue-100 shadow-lg bg-white flex flex-col justify-between aspect-[4/3] relative">
+          <div class="relative z-10 bg-gradient-to-r from-[#030a45] via-[#1d2b6b] to-[#2c3e91] text-white px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <div class="flex items-center gap-1.5 bg-white/95 p-1.5 rounded-xl shrink-0 shadow-sm">
                 <img src="logo%20asrama%20usk.jpg" class="w-7 h-7 sm:w-9 sm:h-9 object-contain" alt="Logo USK" onerror="this.style.display='none'">
@@ -1727,23 +1727,23 @@ async function renderPage(){
             </div>
             <span class="rounded-full bg-[#ffb423] text-[#030a45] px-2.5 sm:px-3.5 py-1 text-[9px] sm:text-[10px] font-extrabold shrink-0">${isMentor ? "MENTOR" : "MAHASISWA"}</span>
           </div>
-          <div class="p-4 sm:p-6 flex-1 flex flex-col sm:flex-row gap-4 sm:gap-6 items-center">
-            <div class="w-24 h-32 sm:w-32 sm:h-40 rounded-2xl bg-[#f2f6ff] border-2 border-blue-100 overflow-hidden grid place-items-center shrink-0 shadow-sm">
+          <div class="relative p-4 sm:p-6 flex-1 flex flex-col sm:flex-row gap-4 sm:gap-6 items-center" style="background-image: linear-gradient(rgba(255,255,255,0.82), rgba(255,255,255,0.86)), url('foto%202.jpg'); background-size: cover; background-position: center;">
+            <div class="relative z-10 w-24 h-32 sm:w-32 sm:h-40 rounded-2xl bg-[#f2f6ff] border-2 border-blue-100 overflow-hidden grid place-items-center shrink-0 shadow-sm">
               ${d.photo_url ? `<img src="${esc(d.photo_url)}" class="w-full h-full object-cover object-top" alt="Foto">` : `<span class="text-4xl text-[#2c3e91]">♙</span>`}
             </div>
-            <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+            <div class="relative z-10 flex-1 text-center sm:text-left min-w-0 w-full">
               <p class="font-extrabold text-base sm:text-xl text-[#030a45] truncate">${esc(d.full_name || "-")}</p>
               <p class="text-xs font-bold text-[#2c3e91] mt-0.5">NPM: ${esc(d.npm || "-")}</p>
               <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 sm:mt-4 text-xs">
-                <div><p class="text-slate-400 text-[10px]">Program Studi</p><p class="font-bold text-[#030a45] truncate">${esc(d.prodi || "-")}</p></div>
-                <div><p class="text-slate-400 text-[10px]">Gedung</p><p class="font-bold text-[#030a45] truncate">${esc(d.building || "-")}</p></div>
-                <div><p class="text-slate-400 text-[10px]">No. Kamar</p><p class="font-bold text-[#030a45]">${esc(d.room || "Belum diatur")}</p></div>
-                <div><p class="text-slate-400 text-[10px]">Status</p><p class="font-bold text-green-700">Aktif</p></div>
+                <div><p class="text-slate-500 text-[10px] font-semibold">Program Studi</p><p class="font-bold text-[#030a45] truncate">${esc(d.prodi || "-")}</p></div>
+                <div><p class="text-slate-500 text-[10px] font-semibold">Gedung</p><p class="font-bold text-[#030a45] truncate">${esc(d.building || "-")}</p></div>
+                <div><p class="text-slate-500 text-[10px] font-semibold">No. Kamar</p><p class="font-bold text-[#030a45]">${esc(d.room || "Belum diatur")}</p></div>
+                <div><p class="text-slate-500 text-[10px] font-semibold">Status</p><p class="font-bold text-green-700">Aktif</p></div>
               </div>
             </div>
-            <div id="idQr" class="p-2 bg-white border border-blue-100 rounded-xl shrink-0 shadow-sm hidden sm:block"></div>
+            <div id="idQr" class="relative z-10 p-2 bg-white border border-blue-100 rounded-xl shrink-0 shadow-sm hidden sm:block"></div>
           </div>
-          <div class="h-3 sm:h-3.5 bg-[#ffb423] w-full shrink-0"></div>
+          <div class="relative z-10 h-3 sm:h-3.5 bg-[#ffb423] w-full shrink-0"></div>
         </div>
         <div class="text-center mt-5"><button type="button" id="printId" class="btn btn-primary">Unduh Kartu (Ukuran 4×3 PNG)</button></div>`);
 
@@ -1759,6 +1759,22 @@ async function renderPage(){
 
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, 1200, 900);
+
+          // Background foto 2.jpg untuk badan kartu dengan overlay putih transparan agar teks tetap terbaca
+          try {
+            const bgImg = new Image();
+            bgImg.crossOrigin = "anonymous";
+            bgImg.src = "foto%202.jpg";
+            await new Promise((res, rej) => { bgImg.onload = res; bgImg.onerror = rej; });
+            const bw = 1200, bh = 670, by = 190;
+            const imgRatio = bgImg.width / bgImg.height, boxRatio = bw / bh;
+            let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
+            if (imgRatio > boxRatio) { sw = bgImg.height * boxRatio; sx = (bgImg.width - sw) / 2; }
+            else { sh = bgImg.width / boxRatio; sy = (bgImg.height - sh) / 2; }
+            ctx.drawImage(bgImg, sx, sy, sw, sh, 0, by, bw, bh);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+            ctx.fillRect(0, by, bw, bh);
+          } catch (_) {}
 
           const grad = ctx.createLinearGradient(0, 0, 1200, 0);
           grad.addColorStop(0, "#030a45"); grad.addColorStop(0.55, "#1d2b6b"); grad.addColorStop(1, "#2c3e91");
