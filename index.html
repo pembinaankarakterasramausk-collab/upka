@@ -25,41 +25,52 @@
     };
   </script>
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #edf2e9; color: #17251b; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f2f6ff; color: #0f172a; }
     .glass { background: rgba(255, 255, 255, .92); backdrop-filter: blur(14px); }
-    .navitem { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .75rem 1rem; border-radius: 13px; color: #526257; font-size: .88rem; font-weight: 600; text-align: left; transition: .15s; }
-    .navitem:hover, .navitem.active { background: #e8f5e9; color: #14532d; }
-    .field { width: 100%; border: 1px solid #dce5dc; border-radius: 12px; padding: .75rem .9rem; background: white; outline: none; font-size: .88rem; }
-    .field:focus { border-color: #16803a; box-shadow: 0 0 0 3px #16803a18; }
+    .navitem { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .7rem .95rem; border-radius: 14px; color: #475569; font-size: .86rem; font-weight: 600; text-align: left; transition: .18s; }
+    .navitem:hover { background: #eef3ff; color: #1d2b6b; }
+    .navitem.active { background: #e3ecff; color: #1d2b6b; font-weight: 700; box-shadow: inset 3px 0 0 #2c3e91; }
+    .field { width: 100%; border: 1px solid #d7e2f8; border-radius: 12px; padding: .75rem .9rem; background: white; outline: none; font-size: .88rem; }
+    .field:focus { border-color: #2c3e91; box-shadow: 0 0 0 3px #2c3e9118; }
     .btn { border-radius: 12px; padding: .75rem 1rem; font-weight: 700; font-size: .85rem; transition: .2s; cursor: pointer; }
-    .btn-primary { background: #16803a; color: white; }
-    .btn-primary:hover { background: #14532d; }
-    .btn-gold { background: #f4c542; color: #173b24; }
-    .btn-gold:hover { background: #eab308; }
-    .btn-soft { background: #e8f5e9; color: #14532d; }
-    .panel { background: white; border: 1px solid #e7eee7; border-radius: 18px; box-shadow: 0 8px 28px #163d1d08; }
+    .btn-primary { background: #030a45; color: white; }
+    .btn-primary:hover { background: #1d2b6b; }
+    .btn-gold { background: #ffb423; color: #030a45; }
+    .btn-gold:hover { background: #f59e0b; }
+    .btn-soft { background: #eef3ff; color: #1d2b6b; }
+    .panel { background: white; border: 1px solid #e4ecfb; border-radius: 20px; box-shadow: 0 8px 28px rgba(29, 43, 107, 0.05); }
     .hidden { display: none !important; }
 
-    /* Dashboard Layout */
-    .dash-shell { display: grid; grid-template-columns: 230px minmax(0, 1fr) 285px; gap: 18px; max-width: 1600px; margin: 0 auto; padding: 22px; min-height: calc(100vh - 64px); }
-    .dash-sidebar { background: #fff; border: 1px solid #e5ecdf; border-radius: 24px; padding: 17px; display: flex; flex-direction: column; min-height: calc(100vh - 108px); box-shadow: 0 12px 35px #173d1a0a; }
+    /* Dashboard Layout ala Lingora: Biru & Kuning-Emas senada Login Page */
+    .dash-shell { display: grid; grid-template-columns: 235px minmax(0, 1fr) 295px; gap: 20px; max-width: 1600px; margin: 0 auto; padding: 20px; min-height: 100vh; background: #f2f6ff; }
+    .dash-sidebar { background: #ffffff; border: 1px solid #e4ecfb; border-radius: 26px; padding: 18px 16px; display: flex; flex-direction: column; min-height: calc(100vh - 40px); box-shadow: 0 12px 35px rgba(29, 43, 107, 0.05); }
     .dash-main { min-width: 0; }
     .dash-right { display: flex; flex-direction: column; gap: 16px; }
-    .dash-topbar { background: #fff; border: 1px solid #e5ecdf; border-radius: 20px; padding: 13px 17px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; box-shadow: 0 8px 25px #173d1a08; }
-    .dash-search { background: #f5f8f3; border: 1px solid #edf1e9; border-radius: 13px; padding: 11px 14px; display: flex; align-items: center; gap: 9px; max-width: 390px; width: 100%; }
-    .dash-search input { background: transparent; outline: none; width: 100%; font-size: 12px; }
-    .dash-hero { background: linear-gradient(115deg, #104323 0%, #176a37 58%, #2d8a4a 100%); color: white; border-radius: 23px; padding: 25px 28px; position: relative; overflow: hidden; min-height: 190px; }
-    .dash-hero:after { content: ''; position: absolute; width: 230px; height: 230px; border: 35px solid #ffffff12; border-radius: 50%; right: 8%; top: -105px; }
-    .dash-hero:before { content: ''; position: absolute; width: 120px; height: 120px; background: #f4c54222; border-radius: 50%; right: 20%; bottom: -75px; }
-    .dash-tile { background: #fff; border: 1px solid #e7eee3; border-radius: 17px; padding: 16px; text-align: left; transition: .2s; box-shadow: 0 7px 22px #173d1a06; }
-    .dash-tile:hover { transform: translateY(-2px); border-color: #b9d7b7; box-shadow: 0 12px 25px #173d1a10; }
-    .dash-icon { width: 38px; height: 38px; border-radius: 12px; background: #edf7e9; color: #176a37; display: grid; place-items: center; font-size: 18px; }
+    .dash-topbar { background: transparent; padding: 4px 2px 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .dash-search { background: #ffffff; border: 1px solid #e2eaf8; border-radius: 9999px; padding: 10px 18px; display: flex; align-items: center; gap: 10px; max-width: 420px; width: 100%; box-shadow: 0 4px 14px rgba(29, 43, 107, 0.04); }
+    .dash-search input { background: transparent; outline: none; width: 100%; font-size: 13px; color: #0f172a; }
+    .dash-hero { background: linear-gradient(110deg, rgba(29, 43, 107, 0.90) 0%, rgba(44, 62, 145, 0.68) 55%, rgba(29, 43, 107, 0.35) 100%), url("foto%20asrama.jpg") center/cover no-repeat; color: white; border-radius: 26px; padding: 28px 30px; position: relative; overflow: hidden; min-height: 205px; box-shadow: 0 14px 32px rgba(29, 43, 107, 0.16); }
+    .dash-continue { background: linear-gradient(90deg, #e8f0ff 0%, #f4f7ff 100%); border: 1px solid #d6e4ff; border-radius: 22px; padding: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .dash-tile { background: #fff; border: 1px solid #e6edf9; border-radius: 20px; padding: 16px; text-align: left; transition: .2s; box-shadow: 0 6px 18px rgba(29, 43, 107, 0.04); }
+    .dash-tile:hover { transform: translateY(-2px); border-color: #93b4f5; box-shadow: 0 12px 24px rgba(29, 43, 107, 0.10); }
+    .dash-icon { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+    .dash-promo { background: linear-gradient(160deg, #e8f0ff 0%, #fff7e0 100%); border: 1px solid #d6e4ff; border-radius: 20px; padding: 14px; text-align: center; }
     .brand-logo-img { height: 38px; width: 38px; object-fit: contain; background: #fff; border-radius: 10px; padding: 3px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); flex-shrink: 0; }
-    .dash-side-logo { height: 38px; width: 38px; object-fit: contain; background: #fff; border: 1px solid #e5ecdf; border-radius: 10px; padding: 3px; flex-shrink: 0; }
+    .dash-side-logo { height: 34px; width: 34px; object-fit: contain; background: #fff; border: 1px solid #e4ecfb; border-radius: 10px; padding: 2px; flex-shrink: 0; }
 
-    @media(max-width: 1100px) {
-      .dash-shell { grid-template-columns: 215px minmax(0, 1fr); }
+    @media(max-width: 1150px) {
+      .dash-shell { grid-template-columns: 220px minmax(0, 1fr); }
       .dash-right { display: none; }
+    }
+    @media(max-width: 760px) {
+      .dash-shell { display: block; padding: 12px; }
+      .dash-sidebar { min-height: 0; margin-bottom: 14px; padding: 12px; }
+      .dash-sidebar nav { display: flex; overflow: auto; gap: 6px; }
+      .dash-sidebar .navitem { white-space: nowrap; width: auto; flex: 0 0 auto; padding: 9px 12px; }
+      .dash-sidebar .sidebar-brand, .dash-sidebar .sidebar-user, .dash-sidebar .dash-promo { display: none; }
+      .dash-topbar { flex-wrap: wrap; }
+      .dash-search { max-width: none; }
+      .dash-hero { padding: 22px; min-height: 180px; }
     }
     @media(max-width: 700px) {
       .dash-shell { display: block; padding: 10px; }
@@ -216,22 +227,10 @@
       </svg>
 
       <div class="relative z-10 w-full max-w-6xl grid lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-14 lg:pt-0">
-        <!-- Sisi Kiri: Teks Sambutan -->
-        <section class="lg:col-span-7 text-center lg:text-left">
-          <span class="inline-flex rounded-full bg-white/15 border border-white/25 px-3.5 py-1.5 text-[10px] tracking-[.2em] font-bold text-[#ffb423] uppercase mb-4">
-            Universitas Syiah Kuala
-          </span>
-          <h2 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight drop-shadow">
-            Portal Terpadu<br class="hidden sm:block" /> Asrama Mahasiswa KIPK
-          </h2>
-          <p class="text-xs sm:text-sm text-blue-100 mt-4 max-w-lg mx-auto lg:mx-0 leading-6">
-            Layanan pembinaan, perizinan, pelaporan mentor, dan administrasi asrama Universitas Syiah Kuala dalam satu pintu.
-          </p>
-        </section>
-
-        <!-- Sisi Kanan: Kartu Login Kuning-Emas -->
+        <!-- Sisi Kanan: Kartu Login & Register Kuning-Emas -->
         <section class="lg:col-span-5 flex justify-center lg:justify-end">
-          <div class="login-card-theme w-full max-w-[420px] p-7 sm:p-9">
+          <!-- KARTU LOGIN -->
+          <div id="loginCard" class="login-card-theme w-full max-w-[420px] p-7 sm:p-9 transition-all">
             <div class="text-center mb-7">
               <h3 class="text-2xl font-extrabold text-[#030a45]" id="authHeading">Login to continue</h3>
               <p class="text-xs text-[#3b2f0e]/80 mt-1">Masuk menggunakan akun Portal Asrama KIPK</p>
@@ -264,25 +263,37 @@
             <div class="text-center mt-5 text-xs text-[#1e293b]">
               <p>Belum punya akun? <button type="button" id="showRegister" class="font-extrabold text-[#030a45] hover:underline ml-1">Daftar akun baru</button></p>
             </div>
+          </div>
 
-            <!-- Form Pendaftaran Akun Baru (Collapsible) -->
-            <div id="registerBox" class="hidden border-t border-black/15 mt-5 pt-5">
-              <h4 class="font-extrabold text-[#030a45] text-sm mb-3 text-center">Pendaftaran Akun</h4>
-              <div class="grid grid-cols-2 gap-2 mb-3">
-                <button type="button" data-role="mahasiswa" class="rolePick btn bg-[#030a45] text-white rounded-full py-2 text-xs">🎓 Mahasiswa</button>
-                <button type="button" data-role="mentor" class="rolePick btn bg-white/80 text-[#030a45] rounded-full py-2 text-xs">🤝 Mentor</button>
-              </div>
-              <form id="registerForm" class="space-y-2.5">
-                <input id="regRole" type="hidden" value="mahasiswa">
-                <div class="login-pill-input py-2.5"><input required id="regName" placeholder="Nama lengkap sesuai identitas"></div>
-                <div class="login-pill-input py-2.5"><input required id="regNpm" placeholder="NPM (Nomor Pokok Mahasiswa)"></div>
-                <div class="login-pill-input py-2.5"><input required type="email" id="regEmail" placeholder="Email aktif"></div>
-                <div class="login-pill-input py-2.5"><input required minlength="8" type="password" id="regPassword" placeholder="Kata sandi (min. 8 karakter)"></div>
-                <button class="login-pill-btn w-full mt-2" type="submit">Daftar & Kirim Konfirmasi</button>
-              </form>
-              <p class="text-[10px] text-[#3b2f0e] mt-3 text-center leading-4">
-                Akun aktif setelah email dikonfirmasi. Pendaftaran mentor menunggu verifikasi administrator.
-              </p>
+          <!-- HALAMAN/KARTU PENDAFTARAN AKUN BARU (TERPISAH) -->
+          <div id="registerCard" class="hidden login-card-theme w-full max-w-[420px] p-7 sm:p-9 transition-all">
+            <div class="text-center mb-5">
+              <h3 class="text-2xl font-extrabold text-[#030a45]">Buat Akun Baru</h3>
+              <p class="text-xs text-[#3b2f0e]/80 mt-1">Pilih peran dan lengkapi data pendaftaran</p>
+            </div>
+
+            <div id="regNotice" class="hidden rounded-xl p-3 mb-4 text-sm"></div>
+
+            <div class="grid grid-cols-2 gap-2 mb-4">
+              <button type="button" data-role="mahasiswa" class="rolePick btn bg-[#030a45] text-white rounded-full py-2.5 text-xs">🎓 Mahasiswa</button>
+              <button type="button" data-role="mentor" class="rolePick btn bg-white/80 text-[#030a45] rounded-full py-2.5 text-xs">🤝 Mentor</button>
+            </div>
+
+            <form id="registerForm" class="space-y-3">
+              <input id="regRole" type="hidden" value="mahasiswa">
+              <div class="login-pill-input py-2.5"><input required id="regName" placeholder="Nama lengkap sesuai identitas"></div>
+              <div class="login-pill-input py-2.5"><input required id="regNpm" placeholder="NPM (Nomor Pokok Mahasiswa)"></div>
+              <div class="login-pill-input py-2.5"><input required type="email" id="regEmail" placeholder="Email aktif"></div>
+              <div class="login-pill-input py-2.5"><input required minlength="8" type="password" id="regPassword" placeholder="Kata sandi (min. 8 karakter)"></div>
+              <button class="login-pill-btn w-full mt-2" type="submit">Daftar & Kirim Konfirmasi</button>
+            </form>
+
+            <p class="text-[10px] text-[#3b2f0e] mt-4 text-center leading-4">
+              Akun aktif setelah email dikonfirmasi. Pendaftaran mentor menunggu verifikasi administrator.
+            </p>
+
+            <div class="text-center mt-5 text-xs text-[#1e293b]">
+              <p>Sudah punya akun? <button type="button" id="backToLogin" class="font-extrabold text-[#030a45] hover:underline ml-1">← Kembali ke Login</button></p>
             </div>
           </div>
         </section>
@@ -299,62 +310,76 @@
 
     <div id="dashboardView" class="hidden dash-shell no-print">
       <aside class="dash-sidebar">
-        <div class="sidebar-brand flex items-center justify-center gap-2 px-1 pb-4 border-b border-slate-100">
+        <div class="sidebar-brand flex items-center gap-2 px-1 pb-4 border-b border-slate-100">
           <img src="logo%20asrama%20usk.jpg" class="dash-side-logo" alt="Logo UPT Asrama USK" onerror="this.style.display='none'">
           <img src="logo%20upt%20papk%20usk.jpg" class="dash-side-logo" alt="Logo UPT PAPK USK" onerror="this.style.display='none'">
           <img src="logo%20upkm%20usk.jpg" class="dash-side-logo" alt="Logo UPKM KIPK USK" onerror="this.style.display='none'">
         </div>
-        <div class="sidebar-user flex items-center gap-3 px-1 py-5 border-b border-slate-100">
-          <div id="avatarInitial" class="w-10 h-10 rounded-xl bg-usk-100 text-usk-700 font-extrabold grid place-items-center">U</div>
-          <div class="min-w-0">
-            <p id="sideName" class="font-extrabold text-xs truncate">Pengguna</p>
-            <p id="sideRole" class="text-[9px] text-slate-500 uppercase tracking-wider mt-1">Peran</p>
-          </div>
-        </div>
         <p class="text-[9px] font-extrabold tracking-[.16em] text-slate-400 px-3 mt-5 mb-2">MENU UTAMA</p>
         <nav id="sideNav" class="space-y-1"></nav>
         <div class="flex-1"></div>
-        <button id="sideLogout" class="navitem mt-5 text-red-600 hover:bg-red-50">↪ <span>Keluar</span></button>
-        <p class="sidebar-brand text-[9px] text-slate-400 mt-4 px-2 text-center">PORTAL ASRAMA KIPK · USK</p>
+        <div class="dash-promo mt-4">
+          <div class="w-9 h-9 mx-auto rounded-xl bg-[#ffb423] text-[#030a45] grid place-items-center text-lg font-extrabold shadow-sm">★</div>
+          <p class="font-extrabold text-xs text-[#030a45] mt-2">Asrama KIPK USK</p>
+          <p class="text-[10px] text-slate-600 mt-1 leading-4">Layanan pembinaan karakter terpadu.</p>
+          <button id="sideLogout" class="mt-3 w-full rounded-full bg-[#030a45] hover:bg-[#1d2b6b] text-white text-xs font-bold py-2 transition">↪ Keluar</button>
+        </div>
+        <div class="sidebar-user flex items-center gap-2.5 px-1 pt-4 mt-4 border-t border-slate-100">
+          <div id="avatarInitial" class="w-9 h-9 rounded-full bg-[#ffb423] text-[#030a45] font-extrabold grid place-items-center shrink-0">U</div>
+          <div class="min-w-0 flex-1">
+            <p id="sideName" class="font-extrabold text-xs truncate text-[#030a45]">Pengguna</p>
+            <p id="sideRole" class="text-[9px] text-slate-500 uppercase tracking-wider">Peran</p>
+          </div>
+        </div>
       </aside>
       <section class="dash-main">
         <div class="dash-topbar">
           <div class="dash-search"><span class="text-slate-400">⌕</span><input id="dashSearch" placeholder="Cari layanan atau menu..." aria-label="Cari menu"></div>
-          <div class="flex items-center gap-3">
-            <button class="relative w-9 h-9 rounded-xl bg-green-50 text-usk-700" title="Notifikasi">♧<i class="absolute right-1 top-1 w-2 h-2 rounded-full bg-gold"></i></button>
-            <div class="hidden sm:block text-right">
-              <p id="topUser" class="text-xs font-extrabold"></p>
-              <p class="text-[9px] text-slate-400">Portal Asrama KIPK</p>
+          <div class="flex items-center gap-2.5">
+            <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white border border-[#e2eaf8] px-3 py-1.5 text-xs font-bold text-[#030a45] shadow-sm">🔥 Aktif</span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#ffb423]/20 border border-[#ffb423]/40 px-3 py-1.5 text-xs font-bold text-[#030a45]">★ KIPK USK</span>
+            <div class="hidden md:block text-right ml-1">
+              <p id="topUser" class="text-xs font-extrabold text-[#030a45]"></p>
+              <p class="text-[9px] text-slate-500" id="todayLabel"></p>
             </div>
-            <div id="topAvatar" class="w-9 h-9 rounded-full bg-gold text-usk-800 font-extrabold grid place-items-center">U</div>
+            <div id="topAvatar" class="w-9 h-9 rounded-full bg-[#030a45] text-[#ffb423] font-extrabold grid place-items-center shadow">U</div>
           </div>
         </div>
-        <div class="flex flex-wrap justify-between items-end gap-3 mb-4">
-          <div>
-            <p class="text-[10px] font-extrabold tracking-[.17em] text-usk-600 uppercase">Universitas Syiah Kuala</p>
-            <h2 id="pageTitle" class="text-2xl font-extrabold mt-1">Ringkasan</h2>
-          </div>
-          <div class="text-[10px] text-slate-500" id="todayLabel"></div>
+        <div class="flex flex-wrap justify-between items-end gap-3 mb-4 px-1">
+          <h2 id="pageTitle" class="text-xl sm:text-2xl font-extrabold text-[#030a45]">Ringkasan</h2>
         </div>
         <div id="pageContent"></div>
       </section>
       <aside class="dash-right">
-        <div class="panel p-4">
+        <div class="panel p-5">
           <div class="flex justify-between items-center mb-3">
-            <h3 class="font-extrabold text-sm">Informasi Terbaru</h3>
-            <span class="text-[10px] text-usk-700 font-bold">PORTAL</span>
+            <h3 class="font-extrabold text-sm text-[#030a45]">Status Portal</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#eef3ff] text-[#2c3e91]">USK</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-full border-[7px] border-[#e8f0ff] border-t-[#2c3e91] border-r-[#ffb423] grid place-items-center shrink-0">
+              <div class="text-center leading-tight">
+                <p class="text-sm font-extrabold text-[#030a45]">100%</p>
+                <p class="text-[9px] text-slate-500">Siap</p>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1">
+              <p class="font-extrabold text-[#030a45]">Semangat pagi!</p>
+              <p class="text-[11px]">Pastikan biodata dan laporan selalu diperbarui.</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel p-5">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-extrabold text-sm text-[#030a45]">Informasi Terbaru</h3>
+            <span class="text-[10px] text-[#2c3e91] font-bold">INFO</span>
           </div>
           <div id="rightAnnouncements" class="space-y-3"><div class="text-xs text-slate-400">Memuat informasi...</div></div>
-          <button id="rightAllInfo" class="btn btn-soft w-full mt-4 text-xs">Lihat semua informasi</button>
+          <button id="rightAllInfo" class="btn btn-soft w-full mt-4 text-xs rounded-full">Lihat semua informasi</button>
         </div>
-        <div class="panel p-4">
-          <h3 class="font-extrabold text-sm">Akses cepat</h3>
-          <div id="rightQuick" class="grid grid-cols-2 gap-2 mt-3"></div>
-        </div>
-        <div class="rounded-2xl p-4 bg-gradient-to-br from-usk-800 to-green-600 text-white">
-          <p class="text-[10px] tracking-widest font-bold text-green-100">LAYANAN ASRAMA</p>
-          <h3 class="font-extrabold mt-2">Bersama membangun karakter.</h3>
-          <p class="text-[10px] text-green-100 mt-2 leading-5">Portal terpadu pembinaan mahasiswa KIPK Universitas Syiah Kuala.</p>
+        <div class="panel p-5">
+          <h3 class="font-extrabold text-sm text-[#030a45]">Akses Cepat</h3>
+          <div id="rightQuick" class="grid grid-cols-2 gap-2.5 mt-3"></div>
         </div>
       </aside>
     </div>
@@ -375,9 +400,9 @@ const navs = {
   mentor: [["Ringkasan","▦"],["Profil Mentor","♙"],["Data Mahasiswa","♧"],["Program","▤"],["Perizinan","✉"],["Kartu Tanda Mentor","▣"],["Informasi Gaji","Rp"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]],
   admin: [["Ringkasan","▦"],["Data Mahasiswa","♧"],["Data Mentor","♙"],["Perizinan","✉"],["Program & Laporan","▤"],["Gaji Mentor","Rp"],["Terbitkan Sertifikat","🏅"],["Surat Pemanggilan","▤"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]]
 };
-
-function notice(msg, ok = false) {
-  const n = $("authNotice");
+function notice(msg, ok = false, targetId = "authNotice") {
+  const n = $(targetId);
+  if (!n) return;
   n.textContent = msg;
   n.className = `rounded-xl p-3 mb-4 text-sm ${ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`;
 }
@@ -460,11 +485,61 @@ async function renderPage() {
     if (p === "Ringkasan") {
       let intro = state.role === "mahasiswa" ? "Pantau aktivitas pembinaan, akses layanan asrama, dan kelola kebutuhan administrasi dalam satu tempat." : state.role === "mentor" ? "Kelola kegiatan mentoring, pantau mahasiswa binaan, dan kirim laporan pembinaan dengan mudah." : "Pantau dan kelola seluruh layanan pembinaan, data penghuni, mentor, dan administrasi asrama.";
       let tiles = state.role === "mahasiswa"
-        ? [["♙","Biodata","Lengkapi data diri","Biodata"],["▤","Program","Laporan pembinaan","Program"],["✉","Perizinan","Ajukan izin online","Perizinan"],["▣","Kartu Asrama","Identitas digital","Kartu Tanda Asrama"],["🏅","Sertifikat","Sertifikat kelulusan","Sertifikat Kelulusan"],["ⓘ","Informasi","Pengumuman terbaru","Informasi"]]
+        ? [["♙","Biodata","Lengkapi data diri","Biodata","bg-indigo-100 text-indigo-700"],["▤","Program","Laporan pembinaan","Program","bg-blue-100 text-blue-700"],["✉","Perizinan","Ajukan izin online","Perizinan","bg-amber-100 text-amber-700"],["▣","Kartu Asrama","Identitas digital","Kartu Tanda Asrama","bg-emerald-100 text-emerald-700"],["🏅","Sertifikat","Sertifikat kelulusan","Sertifikat Kelulusan","bg-yellow-100 text-yellow-700"],["ⓘ","Informasi","Pengumuman terbaru","Informasi","bg-sky-100 text-sky-700"]]
         : state.role === "mentor"
-          ? [["♙","Profil Mentor","Data dan rekening","Profil Mentor"],["♧","Mahasiswa Binaan","Daftar mahasiswa","Data Mahasiswa"],["▤","Laporan Program","Kehadiran dan masalah","Program"],["✉","Perizinan","Layanan izin","Perizinan"],["▣","Kartu Mentor","Identitas mentor","Kartu Tanda Mentor"],["Rp","Informasi Gaji","Riwayat pencairan","Informasi Gaji"]]
-          : [["♧","Data Mahasiswa","Kelola penghuni","Data Mahasiswa"],["♙","Data Mentor","Kelola mentor","Data Mentor"],["✉","Perizinan","Tinjau permohonan","Perizinan"],["▤","Program & Laporan","Pantau pembinaan","Program & Laporan"],["🏅","Sertifikat","Terbitkan sertifikat","Terbitkan Sertifikat"],["ⓘ","Informasi","Kelola pengumuman","Informasi"]];
-      let body = `<div class="dash-hero mb-5"><div class="relative z-10 max-w-xl"><span class="inline-flex rounded-full bg-white/15 px-3 py-1 text-[9px] tracking-widest font-bold text-green-50">PORTAL LAYANAN TERPADU</span><h3 class="text-2xl sm:text-3xl font-extrabold mt-4">Selamat datang, ${esc((state.profile.full_name || "Pengguna").split(" ")[0])}!</h3><p class="text-xs sm:text-sm text-green-50/90 mt-2 leading-6">${intro}</p><button data-hero-go="${state.role === "mahasiswa" ? "Biodata" : "Data Mahasiswa"}" class="btn btn-gold mt-5 text-xs">Mulai jelajahi layanan <span class="ml-2">→</span></button></div><div class="absolute right-7 bottom-5 text-6xl opacity-20">${state.role === "mahasiswa" ? "🎓" : state.role === "mentor" ? "🤝" : "🏛️"}</div></div><div class="flex items-center justify-between mb-3"><div><h3 class="font-extrabold text-sm">Layanan utama</h3><p class="text-[10px] text-slate-500 mt-1">Pilih layanan yang ingin kamu buka.</p></div><span class="text-[9px] font-bold text-usk-700 bg-green-50 px-3 py-1.5 rounded-full">${state.role.toUpperCase()}</span></div><div class="grid grid-cols-2 xl:grid-cols-3 gap-3">${tiles.map(([ic, t, desc, tp]) => `<button data-tile="${tp}" class="dash-tile"><div class="dash-icon">${ic}</div><p class="font-extrabold text-xs mt-3">${t}</p><p class="text-[10px] text-slate-500 mt-1 leading-4">${desc}</p><p class="text-[10px] text-usk-700 font-bold mt-3">Buka layanan →</p></button>`).join("")}</div><div class="panel p-4 mt-5"><div class="flex justify-between items-center"><div><h3 class="font-extrabold text-sm">Pusat aktivitas</h3><p class="text-[10px] text-slate-500 mt-1">Akses informasi dan layanan secara berkala.</p></div><span class="text-xl">✦</span></div><p class="text-xs text-slate-500 mt-3">Pastikan biodata dan informasi kontak selalu diperbarui agar proses pembinaan dan komunikasi berjalan lancar.</p></div>`;
+          ? [["♙","Profil Mentor","Data dan rekening","Profil Mentor","bg-indigo-100 text-indigo-700"],["♧","Mahasiswa Binaan","Daftar mahasiswa","Data Mahasiswa","bg-blue-100 text-blue-700"],["▤","Laporan Program","Kehadiran & masalah","Program","bg-amber-100 text-amber-700"],["✉","Perizinan","Layanan izin","Perizinan","bg-emerald-100 text-emerald-700"],["▣","Kartu Mentor","Identitas mentor","Kartu Tanda Mentor","bg-yellow-100 text-yellow-700"],["Rp","Informasi Gaji","Riwayat pencairan","Informasi Gaji","bg-sky-100 text-sky-700"]]
+          : [["♧","Data Mahasiswa","Kelola penghuni","Data Mahasiswa","bg-indigo-100 text-indigo-700"],["♙","Data Mentor","Kelola mentor","Data Mentor","bg-blue-100 text-blue-700"],["✉","Perizinan","Tinjau permohonan","Perizinan","bg-amber-100 text-amber-700"],["▤","Program & Laporan","Pantau pembinaan","Program & Laporan","bg-emerald-100 text-emerald-700"],["🏅","Sertifikat","Terbitkan sertifikat","Terbitkan Sertifikat","bg-yellow-100 text-yellow-700"],["ⓘ","Informasi","Kelola pengumuman","Informasi","bg-sky-100 text-sky-700"]];
+      let body = `
+        <div class="dash-hero mb-5 flex items-center justify-between gap-4">
+          <div class="relative z-10 max-w-lg">
+            <span class="inline-flex rounded-full bg-white/20 backdrop-blur px-3 py-1 text-[10px] tracking-widest font-bold text-[#ffb423]">PORTAL ASRAMA KIPK USK</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold mt-3 leading-snug">Selamat datang,<br><span class="text-[#ffb423]">${esc((state.profile.full_name || "Pengguna").split(" ")[0])}!</span> 👋</h3>
+            <p class="text-xs sm:text-sm text-blue-50 mt-2 leading-5">${intro}</p>
+            <button data-hero-go="${state.role === "mahasiswa" ? "Biodata" : "Data Mahasiswa"}" class="btn btn-gold rounded-full mt-5 px-6 text-xs shadow-lg">Mulai Jelajahi →</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="font-extrabold text-sm text-[#030a45]">Lanjutkan Aktivitas</h3>
+          <button data-tile="Informasi" class="text-xs font-bold text-[#2c3e91] hover:underline">Lihat semua</button>
+        </div>
+        <div class="dash-continue mb-6">
+          <img src="foto%202.jpg" alt="Suasana Asrama" onerror="this.src='foto%20asrama.jpg'" class="w-full sm:w-40 h-24 object-cover rounded-2xl shadow-sm">
+          <div class="flex-1 min-w-[180px]">
+            <p class="font-extrabold text-sm text-[#030a45]">${state.role === "mahasiswa" ? "Lengkapi Biodata & Administrasi" : "Monitoring Pembinaan Asrama"}</p>
+            <p class="text-xs text-slate-600 mt-1">Pastikan data terbaru Anda selalu tersimpan dengan baik.</p>
+            <div class="w-full bg-white rounded-full h-2.5 mt-3 overflow-hidden border border-[#d6e4ff]">
+              <div class="bg-[#2c3e91] h-full rounded-full" style="width: 70%"></div>
+            </div>
+          </div>
+          <button data-tile="${state.role === "mahasiswa" ? "Biodata" : "Program"}" class="btn btn-primary rounded-full px-6 text-xs">▶ Mulai</button>
+        </div>
+
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="font-extrabold text-sm text-[#030a45]">Layanan Utama</h3>
+          <span class="text-[10px] font-bold text-[#2c3e91] bg-[#e8f0ff] px-3 py-1 rounded-full">${state.role.toUpperCase()}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 mb-6">
+          ${tiles.map(([ic, t, desc, tp, bgc]) => `
+            <button data-tile="${tp}" class="dash-tile flex items-center gap-3.5">
+              <div class="dash-icon ${bgc}">${ic}</div>
+              <div class="min-w-0 flex-1">
+                <p class="font-extrabold text-xs text-[#030a45] truncate">${t}</p>
+                <p class="text-[10px] text-slate-500 mt-0.5 truncate">${desc}</p>
+              </div>
+              <span class="text-[#2c3e91] font-bold text-sm">→</span>
+            </button>`).join("")}
+        </div>
+
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="font-extrabold text-sm text-[#030a45]">Galeri Asrama</h3>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${["foto%20asrama.jpg","foto%202.jpg","foto%203.jpg","foto%204.jpg"].map((src, i) => `
+            <div class="bg-white p-1.5 rounded-2xl border border-[#e4ecfb] shadow-sm">
+              <img src="${src}" alt="Foto Asrama ${i + 1}" class="w-full h-24 object-cover rounded-xl">
+            </div>`).join("")}
+        </div>`;
       el.innerHTML = body;
       document.querySelectorAll("[data-tile]").forEach(b => b.onclick = () => { state.page = b.dataset.tile; renderNav(); renderPage(); });
       $("pageContent").querySelector("[data-hero-go]").onclick = e => { state.page = e.currentTarget.dataset.heroGo; renderNav(); renderPage(); };
@@ -662,7 +737,7 @@ $("loginForm").onsubmit = async e => {
 
 $("registerForm").onsubmit = async e => {
   e.preventDefault();
-  if (!configured) return notice("Konfigurasikan Supabase terlebih dahulu.");
+  if (!configured) return notice("Konfigurasikan Supabase terlebih dahulu.", false, "regNotice");
   try {
     let { data, error } = await db.auth.signUp({
       email: val("regEmail"),
@@ -671,10 +746,11 @@ $("registerForm").onsubmit = async e => {
     });
     if (error) throw error;
     if (data.user) {
-      notice("Pendaftaran diterima. Buka email untuk konfirmasi. Setelah itu akun mentor perlu diverifikasi administrator.", true);
-      $("registerBox").classList.add("hidden");
+      $("registerCard").classList.add("hidden");
+      $("loginCard").classList.remove("hidden");
+      notice("Pendaftaran diterima. Buka email untuk konfirmasi. Setelah itu akun mentor perlu diverifikasi administrator.", true, "authNotice");
     }
-  } catch (x) { notice(x.message); }
+  } catch (x) { notice(x.message, false, "regNotice"); }
 };
 
 $("forgotBtn").onclick = async () => {
@@ -685,7 +761,18 @@ $("forgotBtn").onclick = async () => {
   notice(error ? error.message : "Tautan pemulihan kata sandi telah dikirim ke email.", !error);
 };
 
-$("showRegister").onclick = () => $("registerBox").classList.toggle("hidden");
+// Berpindah antara tampilan Login dan Daftar Akun Baru
+$("showRegister").onclick = () => {
+  $("loginCard").classList.add("hidden");
+  $("registerCard").classList.remove("hidden");
+  $("authNotice").classList.add("hidden");
+  $("regNotice").classList.add("hidden");
+};
+$("backToLogin").onclick = () => {
+  $("registerCard").classList.add("hidden");
+  $("loginCard").classList.remove("hidden");
+  $("regNotice").classList.add("hidden");
+};
 document.querySelectorAll(".rolePick").forEach(b => b.onclick = () => {
   $("regRole").value = b.dataset.role;
   document.querySelectorAll(".rolePick").forEach(x => x.className = "rolePick btn bg-white/80 text-[#030a45] rounded-full py-2 text-xs");
