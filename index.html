@@ -723,26 +723,8 @@ function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight){
   return curY;
 }
 
-function drawCode128LikeBarcode(ctx, text, x, y, w, h){
-  const seed = String(text || "USK-KIPK");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = "#000000";
-  let cursor = x + 6;
-  const maxX = x + w - 6;
-  let idx = 0;
-  while (cursor < maxX) {
-    const code = seed.charCodeAt(idx % seed.length) + idx * 7;
-    const barW = (code % 3) + 1;
-    const gapW = ((code >> 2) % 2) + 1;
-    if (cursor + barW <= maxX) ctx.fillRect(cursor, y + 4, barW, h - 8);
-    cursor += barW + gapW;
-    idx++;
-  }
-}
-
 async function renderFormalLetterCanvas({ title, codeText, introText, rows = [], tableData = null, closingText, qrText, filePrefix }){
-  // Ukuran A4 proporsional pada 150 DPI (1240 x 1754 px), margin 3 cm (~177 px)
+  // Ukuran A4 proporsional pada 150 DPI (1240 x 1754 px), margin 3 cm (~177 px), spasi baris 1.15
   const W = 1240, H = 1754, M = 177;
   const contentW = W - M * 2;
   const c = document.createElement("canvas");
@@ -785,13 +767,14 @@ async function renderFormalLetterCanvas({ title, codeText, introText, rows = [],
     "UNIT PEMBINAAN MAHASISWA KIP-K"
   ];
   let y = M + 22;
+  const kopLineH = Math.round(23 * 1.15);
   for (const line of kopLines) {
-    y = wrapCanvasText(ctx, line, kopCenterX, y, kopMaxW, 28) + 28;
+    y = wrapCanvasText(ctx, line, kopCenterX, y, kopMaxW, kopLineH) + kopLineH;
   }
   ctx.font = "15px 'Times New Roman', Times, serif";
-  y = wrapCanvasText(ctx, "Alamat: Gedung Gelanggang Mahasiswa USK Lt. 2  |  Email: pembinaankarakterusk@gmail.com", kopCenterX, y - 4, kopMaxW, 20);
+  y = wrapCanvasText(ctx, "Alamat: Gedung Gelanggang Mahasiswa USK Lt. 2  |  Email: pembinaankarakterusk@gmail.com", kopCenterX, y - 2, kopMaxW, Math.round(15 * 1.15));
 
-  const lineY = Math.max(M + 132, y + 18);
+  const lineY = Math.max(M + 132, y + 20);
   ctx.strokeStyle = "#000000";
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -805,39 +788,42 @@ async function renderFormalLetterCanvas({ title, codeText, introText, rows = [],
   ctx.stroke();
 
   // Judul Surat & Nomor
-  y = lineY + 46;
+  y = lineY + 50;
   ctx.font = "bold 24px 'Times New Roman', Times, serif";
   ctx.fillText(title, W / 2, y);
   ctx.textAlign = "left";
 
   if (codeText) {
-    y += 28;
-    ctx.textAlign = "center";
-    ctx.font = "17px 'Times New Roman', Times, serif";
-    ctx.fillText(codeText, W / 2, y);
-    ctx.textAlign = "left";
+    y += Math.round(24 * 1.15) + 6;
   }
+  // Judul Surat
+  y = lineY + 50;
+  ctx.font = "bold 24px 'Times New Roman', Times, serif";
+  ctx.fillText(title, W / 2, y);
+  ctx.textAlign = "left";
 
-  // Pembuka
-  y += 38;
-  ctx.font = "19px 'Times New Roman', Times, serif";
-  y = wrapCanvasText(ctx, introText, M, y, contentW, 30);
+  // Pembuka (spasi 1.15)
+  const bodyFontSize = 19;
+  const bodyLineH = Math.round(bodyFontSize * 1.15) + 6;
+  y += 42;
+  ctx.font = `${bodyFontSize}px 'Times New Roman', Times, serif`;
+  y = wrapCanvasText(ctx, introText, M, y, contentW, bodyLineH);
 
-  // Biodata / Rincian
+  // Biodata / Rincian (spasi 1.15)
   if (rows.length) {
-    y += 24;
+    y += 28;
     for (const [label, valStr] of rows) {
       ctx.fillText(label, M + 18, y);
       ctx.fillText(":", M + 265, y);
-      y = wrapCanvasText(ctx, String(valStr || "-"), M + 290, y, contentW - 290, 30) + 8;
+      y = wrapCanvasText(ctx, String(valStr || "-"), M + 290, y, contentW - 290, bodyLineH) + 12;
     }
   }
 
   // Tabel (untuk Invoice)
   if (tableData) {
-    y += 20;
+    y += 24;
     const col1W = contentW - 260;
-    const rowH = 46;
+    const rowH = 50;
     ctx.strokeStyle = "#000000";
     ctx.lineWidth = 1.4;
     ctx.fillStyle = "#f2f2f2";
@@ -846,9 +832,9 @@ async function renderFormalLetterCanvas({ title, codeText, introText, rows = [],
     ctx.strokeRect(M + col1W, y, 260, rowH);
     ctx.fillStyle = "#000000";
     ctx.font = "bold 18px 'Times New Roman', Times, serif";
-    ctx.fillText("Keterangan", M + 14, y + 29);
+    ctx.fillText("Keterangan", M + 14, y + 31);
     ctx.textAlign = "right";
-    ctx.fillText("Nominal", W - M - 14, y + 29);
+    ctx.fillText("Nominal", W - M - 14, y + 31);
     ctx.textAlign = "left";
     y += rowH;
 
@@ -856,44 +842,50 @@ async function renderFormalLetterCanvas({ title, codeText, introText, rows = [],
       ctx.font = item.bold ? "bold 18px 'Times New Roman', Times, serif" : "18px 'Times New Roman', Times, serif";
       ctx.strokeRect(M, y, col1W, rowH);
       ctx.strokeRect(M + col1W, y, 260, rowH);
-      ctx.fillText(item.label, M + 14, y + 29);
+      ctx.fillText(item.label, M + 14, y + 31);
       ctx.textAlign = "right";
-      ctx.fillText(item.value, W - M - 14, y + 29);
+      ctx.fillText(item.value, W - M - 14, y + 31);
       ctx.textAlign = "left";
       y += rowH;
     }
   }
 
-  // Penutup
-  y += 28;
-  ctx.font = "19px 'Times New Roman', Times, serif";
-  y = wrapCanvasText(ctx, closingText, M, y, contentW, 30);
+  // Penutup (spasi 1.15)
+  y += 32;
+  ctx.font = `${bodyFontSize}px 'Times New Roman', Times, serif`;
+  y = wrapCanvasText(ctx, closingText, M, y, contentW, bodyLineH);
 
-  // Blok Tanda Tangan (kanan bawah, proporsional dengan barcode di atas nama + NIP)
+  // Blok Tanda Tangan (kanan bawah, cukup 1 QR code persegi di atas nama + NIP)
   const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-  const signX = W - M - 410;
-  const signY = Math.max(y + 42, H - M - 310);
+  const signW = 340;
+  const signX = W - M - signW;
+  const signY = Math.max(y + 48, H - M - 310);
 
   ctx.textAlign = "left";
   ctx.font = "18px 'Times New Roman', Times, serif";
+  const signLineH = Math.round(18 * 1.15) + 4;
   ctx.fillText(`Darussalam, ${tgl}`, signX, signY);
-  const jabEndY = wrapCanvasText(ctx, "Kepala Unit Pembinaan Mahasiswa KIP-K USK,", signX, signY + 28, 410, 26);
+  const jabEndY = wrapCanvasText(ctx, "Kepala Unit Pembinaan Mahasiswa KIP-K USK,", signX, signY + signLineH, signW, signLineH);
 
-  // Barcode / QR verifikasi proporsional tepat di atas nama
-  const barcodeY = jabEndY + 18;
-  const barcodeW = 245;
-  const barcodeH = 62;
-  drawCode128LikeBarcode(ctx, qrText || "USK-KIPK-199406262024061002", signX, barcodeY, barcodeW, barcodeH);
-
-  // QR kecil di samping barcode untuk validasi cepat
+  // Satu QR code persegi di tengah kolom tanda tangan
+  const qrSize = 112;
+  const qrY = jabEndY + 18;
+  const qrX = signX + Math.round((signW - qrSize) / 2);
   const tempQr = document.createElement("div");
   try {
-    new QRCode(tempQr, { text: qrText || "USK-KIPK-199406262024061002", width: 84, height: 84 });
+    new QRCode(tempQr, { text: qrText || "USK-KIPK-199406262024061002", width: 140, height: 140 });
     const qCanvas = tempQr.querySelector("canvas");
-    if (qCanvas) ctx.drawImage(qCanvas, signX + barcodeW + 18, barcodeY - 8, 78, 78);
+    if (qCanvas) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(qrX - 6, qrY - 6, qrSize + 12, qrSize + 12);
+      ctx.drawImage(qCanvas, qrX, qrY, qrSize, qrSize);
+    }
   } catch (_) {}
 
-  const nameY = barcodeY + barcodeH + 34;
+  const nameY = qrY + qrSize + 30;
   ctx.font = "bold 18px 'Times New Roman', Times, serif";
   ctx.fillText("Aditya Rivaldi, S.H., L.Lm", signX, nameY);
   ctx.beginPath();
@@ -902,7 +894,7 @@ async function renderFormalLetterCanvas({ title, codeText, introText, rows = [],
   ctx.stroke();
 
   ctx.font = "17px 'Times New Roman', Times, serif";
-  ctx.fillText("NIP. 199406262024061002", signX, nameY + 28);
+  ctx.fillText("NIP. 199406262024061002", signX, nameY + Math.round(17 * 1.15) + 6);
 
   const a = document.createElement("a");
   a.download = `${filePrefix}-A4.png`;
@@ -917,7 +909,6 @@ async function printPermit(x){
   try {
     await renderFormalLetterCanvas({
       title: "SURAT IZIN",
-      codeText: `Nomor: IZIN/${String(x.id || "").slice(0, 8).toUpperCase()}/UPT-PAPK-USK`,
       introText: "Yang bertanda tangan di bawah ini, Kepala Unit Pembinaan Mahasiswa KIP-K USK, memberikan izin keluar asrama kepada:",
       rows: [
         ["Nama Lengkap", state.profile?.full_name || "-"],
@@ -946,7 +937,6 @@ async function printInvoice(x, mentorName = ""){
     const net = Number(x.net_amount || 475000);
     await renderFormalLetterCanvas({
       title: "INVOICE PEMBAYARAN GAJI MENTOR",
-      codeText: `Nomor: INV/${String(x.id || "").slice(0, 8).toUpperCase()}/UPT-PAPK-USK`,
       introText: "Berikut adalah rincian resmi pembayaran honorarium mentor Asrama Mahasiswa KIP-K Universitas Syiah Kuala:",
       rows: [
         ["Nama Mentor", mentorName || state.profile?.full_name || "-"],
