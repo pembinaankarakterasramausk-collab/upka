@@ -484,7 +484,7 @@
               </div>
               <button class="login-pill-btn w-full mt-3" type="submit">Login</button>
             </form>
-            <div class="text-center mt-5 text-xs text-[#1e293b]">
+            <div class="text-center mt-4 text-xs text-[#1e293b]">
               <p>Belum punya akun? <button type="button" id="showRegister" class="font-extrabold text-[#030a45] hover:underline ml-1">Daftar akun baru</button></p>
             </div>
           </div>
@@ -691,6 +691,7 @@
       ctx.closePath();
     }
     async function permitStatus(id, status){
+      if (!configured) return notice("Konfigurasikan SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu.");
       try {
         const { error } = await db.from("permits").update({
           status, reviewed_by: safeUid(), reviewed_at: new Date().toISOString()
