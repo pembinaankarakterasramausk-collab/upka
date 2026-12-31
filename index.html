@@ -678,7 +678,13 @@
     const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     const state = { user: null, profile: null, role: "mahasiswa", page: "Ringkasan" };
-    const buildings = ["Gedung A", "Gedung B", "Gedung C", "Gedung D", "Gedung E", "Gedung F"];
+    const buildings = [
+      "KOPMA B", "KOPMA C", "KOPMA D", "KOPMA E",
+      "KEMENPERA",
+      "ARUN A", "ARUN B",
+      "KOMPAS A", "KOMPAS B",
+      "RUSUNAWA A", "RUSUNAWA B"
+    ];
     const navs = {
       mahasiswa: [
         ["Ringkasan", "⌂"], ["Biodata", "♙"], ["Program", "▤"], ["Perizinan", "✉"],
@@ -1733,7 +1739,7 @@ async function renderPage(){
           </div>
 
           <!-- Badan Kartu: Background foto 2.jpg + Aksen Batik Dongker -->
-          <div class="relative px-4 py-3 flex-1 flex items-center gap-3.5" style="background-image: ${batikSvg}, linear-gradient(rgba(242,246,255,0.88), rgba(232,240,255,0.92)), url('foto%202.jpg'); background-size: 52px 52px, cover, cover; background-position: center;">
+          <div class="relative px-4 py-3 flex-1 flex items-center gap-3.5" style="background-image: ${batikSvg}, linear-gradient(rgba(242,246,255,0.68), rgba(232,240,255,0.74)), url('foto%202.jpg'); background-size: 52px 52px, cover, cover; background-position: center;">
             <!-- Foto Profil -->
             <div class="relative z-10 w-[86px] h-[112px] sm:w-[96px] sm:h-[124px] rounded-xl bg-[#f2f6ff] border-2 border-[#030a45]/25 overflow-hidden grid place-items-center shrink-0 shadow-md">
               ${d.photo_url ? `<img src="${esc(d.photo_url)}" class="w-full h-full object-cover object-top" alt="Foto">` : `<span class="text-3xl text-[#2c3e91]">♙</span>`}
@@ -1757,10 +1763,10 @@ async function renderPage(){
 
           <!-- Footer Batik Dongker & Garis Emas -->
           <div class="relative z-10 h-4 bg-[#030a45] w-full shrink-0 flex items-center justify-center border-t-[3px] border-[#ffb423]">
-            <span class="text-[7px] font-bold tracking-[0.2em] text-[#ffd97a] uppercase">Asrama Mahasiswa KIPK USK • 85,6 × 53,98 mm</span>
+            <span class="text-[7px] font-bold tracking-[0.2em] text-[#ffd97a] uppercase">Asrama Mahasiswa KIPK USK</span>
           </div>
         </div>
-        <div class="text-center mt-5"><button type="button" id="printId" class="btn btn-primary">Unduh Kartu (85,6 × 53,98 mm PNG)</button></div>`);
+        <div class="text-center mt-5"><button type="button" id="printId" class="btn btn-primary">Unduh Kartu (PNG)</button></div>`);
 
       try {
         new QRCode($("idQr"), { text: `${location.origin}${location.pathname}#verify=${state.user.id}`, width: 68, height: 68 });
@@ -1818,7 +1824,7 @@ async function renderPage(){
             if (imgRatio > boxRatio) { sw = bgImg.height * boxRatio; sx = (bgImg.width - sw) / 2; }
             else { sh = bgImg.width / boxRatio; sy = (bgImg.height - sh) / 2; }
             ctx.drawImage(bgImg, sx, sy, sw, sh, 0, bodyY, W, bodyH);
-            ctx.fillStyle = "rgba(240, 244, 255, 0.87)";
+            ctx.fillStyle = "rgba(240, 244, 255, 0.68)";
             ctx.fillRect(0, bodyY, W, bodyH);
           } catch (_) {}
 
@@ -1947,15 +1953,15 @@ async function renderPage(){
           ctx.textAlign = "center";
           ctx.fillStyle = "#ffd97a";
           ctx.font = "bold 15px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("ASRAMA MAHASISWA KIPK UNIVERSITAS SYIAH KUALA • 85,6 × 53,98 MM", W / 2, H - 16);
+          ctx.fillText("ASRAMA MAHASISWA KIPK UNIVERSITAS SYIAH KUALA", W / 2, H - 16);
 
           const a = document.createElement("a");
-          a.download = `kartu-${isMentor ? "mentor" : "asrama"}-${(d.npm || "usk").replace(/[^a-zA-Z0-9]/g, "_")}-85.6x53.98mm.png`;
+          a.download = `kartu-${isMentor ? "mentor" : "asrama"}-${(d.npm || "usk").replace(/[^a-zA-Z0-9]/g, "_")}.png`;
           a.href = c.toDataURL("image/png");
           document.body.appendChild(a);
           a.click();
           a.remove();
-          toast("Kartu 85,6 × 53,98 mm (300 DPI) berhasil diunduh.", "ok");
+          toast("Kartu berhasil diunduh.", "ok");
         } catch (x) { toast("Gagal membuat kartu: " + x.message, "err"); }
       };
     }
