@@ -1712,79 +1712,120 @@ async function renderPage(){
     else if (p === "Kartu Tanda Asrama" || p === "Kartu Tanda Mentor") {
       const isMentor = p === "Kartu Tanda Mentor";
       const d = state.profile || {};
+      const batikSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23030a45' stroke-width='1.1' opacity='0.11'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 14 L50 32 L32 50 L14 32 Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Ccircle cx='32' cy='4' r='2.5'/%3E%3Ccircle cx='32' cy='60' r='2.5'/%3E%3Ccircle cx='4' cy='32' r='2.5'/%3E%3Ccircle cx='60' cy='32' r='2.5'/%3E%3C/g%3E%3C/svg%3E")`;
       el.innerHTML = card(p, `
-        <div class="max-w-2xl mx-auto rounded-3xl overflow-hidden border border-blue-100 shadow-lg bg-white flex flex-col justify-between aspect-[4/3] relative">
-          <div class="relative z-10 bg-gradient-to-r from-[#030a45] via-[#1d2b6b] to-[#2c3e91] text-white px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div class="flex items-center gap-1.5 bg-white/95 p-1.5 rounded-xl shrink-0 shadow-sm">
-                <img src="logo%20asrama%20usk.jpg" class="w-7 h-7 sm:w-9 sm:h-9 object-contain" alt="Logo USK" onerror="this.style.display='none'">
-                <img src="logo%20upkm%20usk.jpg" class="w-7 h-7 sm:w-9 sm:h-9 object-contain" alt="Logo UPKM USK" onerror="this.style.display='none'">
-              </div>
-              <div class="min-w-0">
-                <p class="text-[9px] sm:text-[10px] font-extrabold tracking-widest text-[#ffd97a]">UNIVERSITAS SYIAH KUALA</p>
-                <h4 class="font-extrabold text-xs sm:text-lg mt-0.5 truncate">KARTU TANDA ${isMentor ? "MENTOR" : "ASRAMA"} KIPK</h4>
+        <div class="w-full max-w-[380px] mx-auto rounded-3xl overflow-hidden border-2 border-[#030a45]/15 shadow-xl bg-white flex flex-col justify-between aspect-[5/7] relative">
+          <!-- Header Batik Dongker -->
+          <div class="relative z-10 text-white px-5 py-4 text-center overflow-hidden" style="background: linear-gradient(160deg, #030a45 0%, #162368 65%, #1d2b6b 100%);">
+            <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: ${batikSvg}; background-size: 56px 56px;"></div>
+            <div class="relative z-10 flex items-center justify-center gap-2 mb-2.5">
+              <div class="flex items-center gap-1.5 bg-white/95 p-1.5 rounded-xl shadow-sm">
+                <img src="logo%20asrama%20usk.jpg" class="w-7 h-7 object-contain" alt="Logo USK" onerror="this.style.display='none'">
+                <img src="logo%20upkm%20usk.jpg" class="w-7 h-7 object-contain" alt="Logo UPKM USK" onerror="this.style.display='none'">
               </div>
             </div>
-            <span class="rounded-full bg-[#ffb423] text-[#030a45] px-2.5 sm:px-3.5 py-1 text-[9px] sm:text-[10px] font-extrabold shrink-0">${isMentor ? "MENTOR" : "MAHASISWA"}</span>
+            <p class="relative z-10 text-[9px] font-extrabold tracking-[0.2em] text-[#ffd97a]">UNIVERSITAS SYIAH KUALA</p>
+            <h4 class="relative z-10 font-extrabold text-sm mt-0.5 leading-tight">KARTU TANDA ${isMentor ? "MENTOR" : "ASRAMA"} KIPK</h4>
+            <span class="relative z-10 inline-block mt-2 rounded-full bg-[#ffb423] text-[#030a45] px-3 py-0.5 text-[9px] font-extrabold tracking-wider">${isMentor ? "MENTOR" : "MAHASISWA"}</span>
           </div>
-          <div class="relative p-4 sm:p-6 flex-1 flex flex-col sm:flex-row gap-4 sm:gap-6 items-center" style="background-image: linear-gradient(rgba(255,255,255,0.82), rgba(255,255,255,0.86)), url('foto%202.jpg'); background-size: cover; background-position: center;">
-            <div class="relative z-10 w-24 h-32 sm:w-32 sm:h-40 rounded-2xl bg-[#f2f6ff] border-2 border-blue-100 overflow-hidden grid place-items-center shrink-0 shadow-sm">
+
+          <!-- Badan Kartu: Background foto 2.jpg + Aksen Batik Dongker -->
+          <div class="relative px-5 py-4 flex-1 flex flex-col items-center justify-between text-center" style="background-image: ${batikSvg}, linear-gradient(rgba(242,246,255,0.88), rgba(232,240,255,0.92)), url('foto%202.jpg'); background-size: 60px 60px, cover, cover; background-position: center;">
+            <div class="relative z-10 w-24 h-32 rounded-2xl bg-[#f2f6ff] border-2 border-[#030a45]/20 overflow-hidden grid place-items-center shrink-0 shadow-md">
               ${d.photo_url ? `<img src="${esc(d.photo_url)}" class="w-full h-full object-cover object-top" alt="Foto">` : `<span class="text-4xl text-[#2c3e91]">♙</span>`}
             </div>
-            <div class="relative z-10 flex-1 text-center sm:text-left min-w-0 w-full">
-              <p class="font-extrabold text-base sm:text-xl text-[#030a45] truncate">${esc(d.full_name || "-")}</p>
-              <p class="text-xs font-bold text-[#2c3e91] mt-0.5">NPM: ${esc(d.npm || "-")}</p>
-              <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 sm:mt-4 text-xs">
-                <div><p class="text-slate-500 text-[10px] font-semibold">Program Studi</p><p class="font-bold text-[#030a45] truncate">${esc(d.prodi || "-")}</p></div>
-                <div><p class="text-slate-500 text-[10px] font-semibold">Gedung</p><p class="font-bold text-[#030a45] truncate">${esc(d.building || "-")}</p></div>
-                <div><p class="text-slate-500 text-[10px] font-semibold">No. Kamar</p><p class="font-bold text-[#030a45]">${esc(d.room || "Belum diatur")}</p></div>
-                <div><p class="text-slate-500 text-[10px] font-semibold">Status</p><p class="font-bold text-green-700">Aktif</p></div>
+            <div class="relative z-10 w-full mt-2">
+              <p class="font-extrabold text-base text-[#030a45] leading-snug truncate">${esc(d.full_name || "-")}</p>
+              <p class="text-[11px] font-extrabold text-[#2c3e91] mt-0.5">NPM: ${esc(d.npm || "-")}</p>
+              <div class="grid grid-cols-2 gap-2 mt-2.5 text-[10px] bg-white/80 backdrop-blur-xs rounded-xl p-2.5 border border-[#030a45]/10 text-left">
+                <div><p class="text-slate-500 text-[9px] font-semibold">Program Studi</p><p class="font-bold text-[#030a45] truncate">${esc(d.prodi || "-")}</p></div>
+                <div><p class="text-slate-500 text-[9px] font-semibold">Gedung</p><p class="font-bold text-[#030a45] truncate">${esc(d.building || "-")}</p></div>
+                <div><p class="text-slate-500 text-[9px] font-semibold">No. Kamar</p><p class="font-bold text-[#030a45]">${esc(d.room || "Belum diatur")}</p></div>
+                <div><p class="text-slate-500 text-[9px] font-semibold">Status</p><p class="font-bold text-green-700">Aktif</p></div>
               </div>
             </div>
-            <div id="idQr" class="relative z-10 p-2 bg-white border border-blue-100 rounded-xl shrink-0 shadow-sm hidden sm:block"></div>
+            <div id="idQr" class="relative z-10 p-1.5 bg-white border border-[#030a45]/15 rounded-xl shrink-0 shadow-sm mt-2"></div>
           </div>
-          <div class="relative z-10 h-3 sm:h-3.5 bg-[#ffb423] w-full shrink-0"></div>
+
+          <!-- Footer Batik Dongker & Garis Emas -->
+          <div class="relative z-10 h-5 bg-[#030a45] w-full shrink-0 flex items-center justify-center border-t-[3px] border-[#ffb423]">
+            <span class="text-[8px] font-bold tracking-[0.18em] text-[#ffd97a] uppercase">Asrama Mahasiswa KIPK USK</span>
+          </div>
         </div>
-        <div class="text-center mt-5"><button type="button" id="printId" class="btn btn-primary">Unduh Kartu (Ukuran 4×3 PNG)</button></div>`);
+        <div class="text-center mt-5"><button type="button" id="printId" class="btn btn-primary">Unduh Kartu (Rasio 5×7 PNG)</button></div>`);
 
       try {
-        new QRCode($("idQr"), { text: `${location.origin}${location.pathname}#verify=${state.user.id}`, width: 92, height: 92 });
+        new QRCode($("idQr"), { text: `${location.origin}${location.pathname}#verify=${state.user.id}`, width: 64, height: 64 });
       } catch (_) {}
 
       $("printId").onclick = async () => {
         try {
           const c = document.createElement("canvas");
-          c.width = 1200; c.height = 900; // Rasio 4:3
+          c.width = 750; c.height = 1050; // Rasio potret 5:7
           const ctx = c.getContext("2d");
 
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, 1200, 900);
+          // Fungsi gambar motif batik dongker diagonal & ornamen ketupat
+          const drawBatikPattern = (x0, y0, w, h, strokeColor, alpha) => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x0, y0, w, h);
+            ctx.clip();
+            ctx.strokeStyle = strokeColor;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = 1.6;
+            const step = 64;
+            for (let gx = x0; gx < x0 + w + step; gx += step) {
+              for (let gy = y0; gy < y0 + h + step; gy += step) {
+                const cx = gx + step / 2, cy = gy + step / 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - 26); ctx.lineTo(cx + 26, cy);
+                ctx.lineTo(cx, cy + 26); ctx.lineTo(cx - 26, cy); ctx.closePath();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - 14); ctx.lineTo(cx + 14, cy);
+                ctx.lineTo(cx, cy + 14); ctx.lineTo(cx - 14, cy); ctx.closePath();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          };
 
-          // Background foto 2.jpg untuk badan kartu dengan overlay putih transparan agar teks tetap terbaca
+          // Latar dasar biru sangat lembut + foto 2.jpg
+          ctx.fillStyle = "#eef3ff";
+          ctx.fillRect(0, 0, 750, 1050);
+
           try {
             const bgImg = new Image();
             bgImg.crossOrigin = "anonymous";
             bgImg.src = "foto%202.jpg";
             await new Promise((res, rej) => { bgImg.onload = res; bgImg.onerror = rej; });
-            const bw = 1200, bh = 670, by = 190;
+            const bw = 750, bh = 740, by = 260;
             const imgRatio = bgImg.width / bgImg.height, boxRatio = bw / bh;
             let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
             if (imgRatio > boxRatio) { sw = bgImg.height * boxRatio; sx = (bgImg.width - sw) / 2; }
             else { sh = bgImg.width / boxRatio; sy = (bgImg.height - sh) / 2; }
             ctx.drawImage(bgImg, sx, sy, sw, sh, 0, by, bw, bh);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+            ctx.fillStyle = "rgba(240, 244, 255, 0.86)";
             ctx.fillRect(0, by, bw, bh);
           } catch (_) {}
 
-          const grad = ctx.createLinearGradient(0, 0, 1200, 0);
-          grad.addColorStop(0, "#030a45"); grad.addColorStop(0.55, "#1d2b6b"); grad.addColorStop(1, "#2c3e91");
+          // Aksen batik biru dongker pada badan kartu
+          drawBatikPattern(0, 260, 750, 740, "#030a45", 0.12);
+
+          // Header Biru Dongker + Aksen Batik Emas
+          const grad = ctx.createLinearGradient(0, 0, 750, 260);
+          grad.addColorStop(0, "#030a45"); grad.addColorStop(0.65, "#162368"); grad.addColorStop(1, "#1d2b6b");
           ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, 1200, 190);
+          ctx.fillRect(0, 0, 750, 260);
+          drawBatikPattern(0, 0, 750, 260, "#ffd97a", 0.14);
 
+          // Logo di Header
           ctx.fillStyle = "rgba(255,255,255,0.96)";
-          drawRoundRect(ctx, 48, 42, 204, 106, 20);
+          drawRoundRect(ctx, 285, 28, 180, 82, 16);
           ctx.fill();
-
           const drawLogo = async (src, x, y, size) => {
             try {
               const img = new Image();
@@ -1796,97 +1837,110 @@ async function renderPage(){
               ctx.drawImage(img, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
             } catch (_) {}
           };
-          await drawLogo("logo%20asrama%20usk.jpg", 62, 54, 82);
-          await drawLogo("logo%20upkm%20usk.jpg", 156, 54, 82);
+          await drawLogo("logo%20asrama%20usk.jpg", 298, 36, 66);
+          await drawLogo("logo%20upkm%20usk.jpg", 386, 36, 66);
 
+          ctx.textAlign = "center";
           ctx.fillStyle = "#ffd97a";
-          ctx.font = "bold 22px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("UNIVERSITAS SYIAH KUALA", 276, 80);
+          ctx.font = "bold 18px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("UNIVERSITAS SYIAH KUALA", 375, 144);
 
           ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 36px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText(`KARTU TANDA ${isMentor ? "MENTOR" : "ASRAMA"} KIPK`, 276, 130);
+          ctx.font = "bold 28px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(`KARTU TANDA ${isMentor ? "MENTOR" : "ASRAMA"} KIPK`, 375, 186);
 
           ctx.fillStyle = "#ffb423";
-          drawRoundRect(ctx, 930, 64, 218, 60, 30);
+          drawRoundRect(ctx, 290, 204, 170, 36, 18);
           ctx.fill();
           ctx.fillStyle = "#030a45";
-          ctx.font = "bold 22px 'Plus Jakarta Sans', sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(isMentor ? "MENTOR" : "MAHASISWA", 1039, 102);
-          ctx.textAlign = "left";
+          ctx.font = "bold 16px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(isMentor ? "MENTOR" : "MAHASISWA", 375, 228);
 
+          // Foto Profil di tengah
+          const px = 265, py = 290, pw = 220, ph = 285;
           ctx.fillStyle = "#f2f6ff";
-          ctx.fillRect(56, 250, 260, 340);
+          ctx.fillRect(px, py, pw, ph);
           if (d.photo_url) {
             try {
               const pImg = new Image();
               pImg.crossOrigin = "anonymous";
               pImg.src = d.photo_url;
               await new Promise((res, rej) => { pImg.onload = res; pImg.onerror = rej; });
-              const targetW = 260, targetH = 340;
-              const imgRatio = pImg.width / pImg.height, boxRatio = targetW / targetH;
+              const imgRatio = pImg.width / pImg.height, boxRatio = pw / ph;
               let sx = 0, sy = 0, sw = pImg.width, sh = pImg.height;
               if (imgRatio > boxRatio) { sw = pImg.height * boxRatio; sx = (pImg.width - sw) / 2; }
               else { sh = pImg.width / boxRatio; sy = 0; }
-              ctx.drawImage(pImg, sx, sy, sw, sh, 56, 250, targetW, targetH);
+              ctx.drawImage(pImg, sx, sy, sw, sh, px, py, pw, ph);
             } catch (_) {}
           } else {
             ctx.fillStyle = "#2c3e91";
-            ctx.font = "bold 110px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("♙", 186, 455);
-            ctx.textAlign = "left";
+            ctx.font = "bold 90px sans-serif";
+            ctx.fillText("♙", 375, 465);
           }
-          ctx.strokeStyle = "#e4ecff";
-          ctx.lineWidth = 8;
-          ctx.strokeRect(56, 250, 260, 340);
+          ctx.strokeStyle = "#030a45";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(px, py, pw, ph);
 
+          // Nama & NPM
           ctx.fillStyle = "#030a45";
-          ctx.font = "bold 42px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText(d.full_name || "-", 360, 305);
+          ctx.font = "bold 30px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(d.full_name || "-", 375, 620);
 
           ctx.fillStyle = "#2c3e91";
-          ctx.font = "bold 28px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText(`NPM: ${d.npm || "-"}`, 360, 355);
+          ctx.font = "bold 21px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(`NPM: ${d.npm || "-"}`, 375, 654);
 
+          // Kotak Biodata
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          drawRoundRect(ctx, 56, 680, 638, 155, 18);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(3,10,69,0.16)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.textAlign = "left";
           const drawInfo = (label, value, x, y) => {
             ctx.fillStyle = "#64748b";
-            ctx.font = "22px 'Plus Jakarta Sans', sans-serif";
+            ctx.font = "16px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(label, x, y);
             ctx.fillStyle = "#030a45";
-            ctx.font = "bold 28px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText(value || "-", x, y + 36);
+            ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(value || "-", x, y + 26);
           };
-          drawInfo("Program Studi", d.prodi || "-", 360, 435);
-          drawInfo("Gedung", d.building || "-", 760, 435);
-          drawInfo("No. Kamar", d.room || "Belum diatur", 360, 535);
-          drawInfo("Status", "Aktif", 760, 535);
+          drawInfo("Program Studi", d.prodi || "-", 86, 720);
+          drawInfo("Gedung", d.building || "-", 410, 720);
+          drawInfo("No. Kamar", d.room || "Belum diatur", 86, 788);
+          drawInfo("Status", "Aktif", 410, 788);
 
+          // QR Code di bawah tengah
           const qrCanvas = document.querySelector("#idQr canvas");
           if (qrCanvas) {
             ctx.fillStyle = "#ffffff";
-            ctx.fillRect(940, 620, 190, 190);
-            ctx.drawImage(qrCanvas, 950, 630, 170, 170);
-            ctx.strokeStyle = "#e4ecff";
-            ctx.lineWidth = 3;
-            ctx.strokeRect(940, 620, 190, 190);
+            drawRoundRect(ctx, 315, 855, 120, 120, 12);
+            ctx.fill();
+            ctx.drawImage(qrCanvas, 323, 863, 104, 104);
+            ctx.strokeStyle = "rgba(3,10,69,0.18)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
           }
 
-          ctx.fillStyle = "#64748b";
-          ctx.font = "20px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("Dokumen elektronik resmi · Scan QR untuk validasi", 56, 725);
-
+          // Footer Dongker & Garis Emas
           ctx.fillStyle = "#ffb423";
-          ctx.fillRect(0, 860, 1200, 40);
+          ctx.fillRect(0, 994, 750, 8);
+          ctx.fillStyle = "#030a45";
+          ctx.fillRect(0, 1002, 750, 48);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ffd97a";
+          ctx.font = "bold 14px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("ASRAMA MAHASISWA KIPK UNIVERSITAS SYIAH KUALA", 375, 1032);
 
           const a = document.createElement("a");
-          a.download = `kartu-${isMentor ? "mentor" : "asrama"}-${(d.npm || "usk").replace(/[^a-zA-Z0-9]/g, "_")}-4x3.png`;
+          a.download = `kartu-${isMentor ? "mentor" : "asrama"}-${(d.npm || "usk").replace(/[^a-zA-Z0-9]/g, "_")}-5x7.png`;
           a.href = c.toDataURL("image/png");
           document.body.appendChild(a);
           a.click();
           a.remove();
-          toast("Kartu 4×3 berhasil diunduh.", "ok");
+          toast("Kartu rasio 5×7 berhasil diunduh.", "ok");
         } catch (x) { toast("Gagal membuat kartu: " + x.message, "err"); }
       };
     }
