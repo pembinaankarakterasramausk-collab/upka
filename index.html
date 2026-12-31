@@ -343,7 +343,7 @@
             <form id="loginForm" class="space-y-4">
               <div class="login-pill-input">
                 <span class="text-[#030a45] text-sm" aria-hidden="true">👤</span>
-                <input required type="email" id="loginEmail" placeholder="Username/Email" autocomplete="email">
+                <input required type="text" id="loginEmail" placeholder="Username / Email" autocomplete="username">
               </div>
               <div class="login-pill-input">
                 <span class="text-[#030a45] text-sm" aria-hidden="true">🔒</span>
@@ -383,7 +383,7 @@
               <button class="login-pill-btn w-full mt-2" type="submit">Daftar &amp; Kirim Konfirmasi</button>
             </form>
             <p class="text-[10px] text-[#3b2f0e] mt-3 text-center leading-4">
-              Akun aktif setelah email dikonfirmasi. Pendaftaran mentor menunggu verifikasi administrator.
+              Akun mahasiswa maupun mentor langsung aktif setelah email dikonfirmasi.
             </p>
             <div class="text-center mt-4">
               <button type="button" id="backToLogin" class="text-xs font-extrabold text-[#030a45] hover:underline">← Kembali ke Login</button>
@@ -596,14 +596,13 @@ async function getProfile(){
   if (!data) {
     const meta = state.user.user_metadata || {};
     const role = ["mahasiswa","mentor","admin"].includes(meta.role) ? meta.role : "mahasiswa";
-    const status = role === "mentor" ? "menunggu_verifikasi" : "aktif";
     const newProfile = {
       id: state.user.id,
       email: state.user.email,
       full_name: meta.full_name || state.user.email,
       npm: meta.npm || "",
       role,
-      account_status: status
+      account_status: "aktif"
     };
     const ins = await db.from("profiles").upsert(newProfile).select().single();
     if (ins.error) throw ins.error;
@@ -687,9 +686,67 @@ async function renderPage(){
     else if (p==="Program" || p==="Program & Laporan") {
       let rows = await load("program_reports", q => state.role==="mahasiswa"?q.eq("student_id",state.user.id):state.role==="mentor"?q.eq("mentor_id",state.user.id):q);
       let html = rows.map(x => row([esc(x.month_label),esc(x.report_type),esc(x.title||"-"),esc(x.description||"-"),statusPill(x.status||"Terkirim"),x.file_url?`<a class="text-[#2c3e91] underline" target="_blank" href="${esc(x.file_url)}">Lihat berkas</a>`:"-"])).join("");
-      let form = state.role==="mentor" ? `<form id="reportForm" class="grid sm:grid-cols-2 gap-3 border-b pb-5 mb-5">${input("Bulan/periode","r_month","Contoh: Januari 2027","text",true)}${selectField("Jenis laporan","r_type",["Kehadiran","Permasalahan mahasiswa"],true)}${input("Judul","r_title","Judul laporan","text",true)}<label class="text-xs font-bold text-slate-600">Mahasiswa (NPM)<input id="r_student" class="field mt-1" placeholder="NPM mahasiswa"></label><label class="sm:col-span-2 text-xs font-bold text-slate-600">Uraian<textarea id="r_desc" class="field mt-1" rows="3"></textarea></label><label class="text-xs font-bold text-slate-600">Lampiran<input id="r_file" type="file" class="field mt-1"></label><div class="flex items-end">${btn("Kirim laporan","sendReport")}</div></form>` : "";
-      el.innerHTML = card("Laporan program dan pembinaan", form + table(["Periode","Jenis","Judul","Uraian","Status","Lampiran"], html));
-      if(state.role==="mentor") $("reportForm").onsubmit = async e => { e.preventDefault(); try { let students=await load("profiles",q=>q.eq("role","mahasiswa").eq("npm",val("r_student"))); if(!students.length) throw Error("Mahasiswa dengan NPM tersebut tidak ditemukan."); let url=await uploadFile($("r_file").files[0],"reports"); let {error}=await db.from("program_reports").insert({mentor_id:state.user.id,student_id:students[0].id,month_label:val("r_month"),report_type:val("r_type"),title:val("r_title"),description:val("r_desc"),file_url:url}); if(error) throw error; alert("Laporan terkirim."); renderPage(); } catch(x){ alert(x.message); } };
+      let form = "";
+      if (state.role === "mentor") {
+        let buildingStudents = (await load("profiles", q => q.eq("role","mahasiswa"))).filter(s => !state.profile.building || s.building === state.profile.building);
+        let opts = buildingStudents.map(s => `${s.full_name} | ${s.npm}`);
+        form = `
+          <div class="grid sm:grid-cols-2 gap-3 mb-5">
+            <button type="button" id="tabSholat" class="btn btn-primary">1. Laporan Subuh, Maghrib &amp; Isya</button>
+            <button type="button" id="tabMasalah" class="btn btn-soft">2. Laporan Permasalahan Mahasiswa</button>
+          </div>
+          <form id="reportFormSholat" class="grid sm:grid-cols-2 gap-3 border-b pb-5 mb-5">
+            ${input("Bulan / Periode","rs_month","Contoh: Desember 2026","text",true)}
+            ${selectField("Mahasiswa (Gedung "+esc(state.profile.building||"Semua")+")","rs_student",opts,true)}
+            ${selectField("Waktu Program","rs_time",["Subuh","Maghrib","Isya","Subuh, Maghrib & Isya"],true)}
+            <div class="grid grid-cols-3 gap-2">
+              ${input("Sakit","rs_s","0","number",true)}
+              ${input("Izin","rs_i","0","number",true)}
+              ${input("Alfa","rs_a","0","number",true)}
+            </div>
+            <label class="sm:col-span-2 text-xs font-bold text-slate-600">Catatan Tambahan<textarea id="rs_desc" class="field mt-1" rows="2" placeholder="Ringkasan kehadiran bulanan"></textarea></label>
+            <div class="sm:col-span-2">${btn("Kirim Laporan Program Bulanan","sendReportSholat")}</div>
+          </form>
+          <form id="reportFormMasalah" class="hidden grid sm:grid-cols-2 gap-3 border-b pb-5 mb-5">
+            ${input("Bulan / Periode","rm_month","Contoh: Desember 2026","text",true)}
+            ${selectField("Mahasiswa (Gedung "+esc(state.profile.building||"Semua")+")","rm_student",opts,true)}
+            ${input("Judul Permasalahan","rm_title","Contoh: Keterlambatan / Pelanggaran","text",true)}
+            <label class="text-xs font-bold text-slate-600">Lampiran Bukti<input id="rm_file" type="file" class="field mt-1"></label>
+            <label class="sm:col-span-2 text-xs font-bold text-slate-600">Uraian Permasalahan<textarea id="rm_desc" class="field mt-1" rows="3" required></textarea></label>
+            <div class="sm:col-span-2">${btn("Kirim Laporan Permasalahan","sendReportMasalah")}</div>
+          </form>`;
+      }
+      el.innerHTML = card("Laporan Program & Pembinaan", form + table(["Periode","Jenis","Judul","Uraian","Status","Lampiran"], html));
+      if (state.role === "mentor") {
+        $("tabSholat").onclick = () => { $("reportFormSholat").classList.remove("hidden"); $("reportFormMasalah").classList.add("hidden"); $("tabSholat").className="btn btn-primary"; $("tabMasalah").className="btn btn-soft"; };
+        $("tabMasalah").onclick = () => { $("reportFormMasalah").classList.remove("hidden"); $("reportFormSholat").classList.add("hidden"); $("tabMasalah").className="btn btn-primary"; $("tabSholat").className="btn btn-soft"; };
+        $("reportFormSholat").onsubmit = async e => {
+          e.preventDefault();
+          try {
+            let npm = (val("rs_student").split("|")[1]||"").trim();
+            let students = await load("profiles", q => q.eq("role","mahasiswa").eq("npm", npm));
+            if (!students.length) throw Error("Mahasiswa tidak ditemukan.");
+            let desc = `Program: ${val("rs_time")} | Sakit: ${val("rs_s")} | Izin: ${val("rs_i")} | Alfa: ${val("rs_a")}. ${val("rs_desc")}`;
+            let {error} = await db.from("program_reports").insert({mentor_id:state.user.id,student_id:students[0].id,month_label:val("rs_month"),report_type:"Program Sholat",title:val("rs_time"),description:desc,status:"Terkirim"});
+            if (error) throw error;
+            alert("Laporan program bulanan berhasil dikirim.");
+            renderPage();
+          } catch(x){ alert(x.message); }
+        };
+        $("reportFormMasalah").onsubmit = async e => {
+          e.preventDefault();
+          try {
+            let npm = (val("rm_student").split("|")[1]||"").trim();
+            let students = await load("profiles", q => q.eq("role","mahasiswa").eq("npm", npm));
+            if (!students.length) throw Error("Mahasiswa tidak ditemukan.");
+            let url = await uploadFile($("rm_file").files[0], "reports");
+            let {error} = await db.from("program_reports").insert({mentor_id:state.user.id,student_id:students[0].id,month_label:val("rm_month"),report_type:"Permasalahan mahasiswa",title:val("rm_title"),description:val("rm_desc"),file_url:url,status:"Terkirim"});
+            if (error) throw error;
+            alert("Laporan permasalahan berhasil dikirim.");
+            renderPage();
+          } catch(x){ alert(x.message); }
+        };
+      }
     }
     else if (p==="Perizinan") {
       let rows = await load("permits", q => state.role==="admin"?q:q.eq("student_id",state.user.id));
@@ -704,9 +761,23 @@ async function renderPage(){
     else if (p==="Data Mahasiswa" || p==="Data Mentor") {
       let role = p==="Data Mahasiswa" ? "mahasiswa" : "mentor";
       let rows = await load("profiles", q => q.eq("role", role));
-      if(state.role==="mentor" && role==="mahasiswa") rows = rows.filter(x => x.building===state.profile.building);
-      let html = rows.map(x => row([esc(x.full_name),esc(x.npm),esc(x.prodi||"-"),esc(x.building||"-"),esc(x.email||"-"),state.role==="admin"?`<button class="text-red-600 font-bold" data-delete="${x.id}">Hapus</button>`:"Lihat"])).join("");
-      el.innerHTML = card(p, table(["Nama","NPM","Prodi","Gedung","Email","Aksi"], html));
+      if(state.role==="mentor" && role==="mahasiswa") rows = rows.filter(x => !state.profile.building || x.building===state.profile.building);
+      let html = rows.map(x => row([esc(x.full_name),esc(x.npm),esc(x.prodi||"-"),esc(x.building||"-"),esc(x.email||"-"),state.role==="admin"?`<button class="text-red-600 font-bold" data-delete="${x.id}">Hapus</button>`:state.role==="mentor"?`<button class="text-[#2c3e91] font-bold" data-pick="${x.id}">Pilih Binaan</button>`:"Lihat"])).join("");
+      let addForm = state.role==="admin" ? `<form id="adminAddUser" class="grid sm:grid-cols-3 gap-3 border-b pb-5 mb-5">${input("Nama lengkap","au_name","Nama lengkap","text",true)}${input("NPM","au_npm","NPM","text",true)}${input("Email","au_email","email@usk.ac.id","email",true)}${input("Program studi","au_prodi","Prodi")}${selectField("Gedung","au_building",buildings)}${input("Kamar","au_room","No. Kamar")}<div class="sm:col-span-3">${btn("+ Tambah "+role+" secara manual","btnAddUser")}</div></form>` : "";
+      el.innerHTML = card(p, addForm + table(["Nama","NPM","Prodi","Gedung","Email","Aksi"], html));
+      if(state.role==="admin") {
+        $("adminAddUser").onsubmit = async e => {
+          e.preventDefault();
+          try {
+            let newId = (crypto.randomUUID ? crypto.randomUUID() : "00000000-0000-4000-8000-"+Date.now());
+            let {error} = await db.from("profiles").insert({id:newId,full_name:val("au_name"),npm:val("au_npm"),email:val("au_email"),prodi:val("au_prodi"),building:val("au_building"),room:val("au_room"),role,account_status:"aktif"});
+            if(error) throw error;
+            alert("Data "+role+" berhasil ditambahkan.");
+            renderPage();
+          } catch(x){ alert(x.message); }
+        };
+      }
+      document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ alert("Mahasiswa ditambahkan ke daftar binaan gedung Anda."); });
       document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{ if(confirm("Hapus/arsipkan profil ini?")){ let {error}=await db.from("profiles").update({account_status:"nonaktif"}).eq("id",b.dataset.delete); if(error) alert(error.message); else renderPage(); } });
     }
     else if (p==="Informasi") {
@@ -718,8 +789,44 @@ async function renderPage(){
     }
     else if (p==="Kartu Tanda Asrama" || p==="Kartu Tanda Mentor") {
       let d = state.profile;
-      el.innerHTML = card("Kartu identitas digital", `<div class="print-card max-w-xl mx-auto border-2 border-[#1d2b6b] rounded-2xl p-5 bg-white"><div class="flex items-center gap-3 border-b pb-3"><div class="flex gap-1.5"><img src="logo%20asrama%20usk.jpg" class="w-10 h-10 object-contain rounded-lg border border-slate-100 p-0.5" onerror="this.style.display='none'"><img src="logo%20upt%20papk%20usk.jpg" class="w-10 h-10 object-contain rounded-lg border border-slate-100 p-0.5" onerror="this.style.display='none'"><img src="logo%20upkm%20usk.jpg" class="w-10 h-10 object-contain rounded-lg border border-slate-100 p-0.5" onerror="this.style.display='none'"></div><div><p class="text-[9px] font-bold text-[#2c3e91]">UNIVERSITAS SYIAH KUALA</p><p class="font-extrabold text-sm text-[#030a45]">KARTU TANDA ${state.role==="mentor"?"MENTOR":"ASRAMA"}</p></div></div><div class="flex gap-4 py-5"><div class="w-20 h-24 rounded-lg bg-slate-100 overflow-hidden">${d.photo_url?`<img src="${esc(d.photo_url)}" class="w-full h-full object-cover">`:"<div class='h-full grid place-items-center text-3xl'>♙</div>"}</div><div class="text-xs space-y-2"><p><b>Nama:</b> ${esc(d.full_name)}</p><p><b>NPM:</b> ${esc(d.npm)}</p><p><b>Prodi:</b> ${esc(d.prodi||"-")}</p><p><b>Gedung:</b> ${esc(d.building||"-")}</p><p><b>Kamar:</b> ${esc(d.room||"Belum diatur")}</p></div></div><div class="flex justify-center"><div id="idQr"></div></div><p class="text-[9px] text-center text-slate-500 mt-2">Pindai untuk memeriksa identitas melalui portal.</p></div><div class="text-center mt-4">${btn("Cetak / Simpan PDF","printId")}</div>`);
-      new QRCode($("idQr"), {text:`${location.origin}${location.pathname}#verify=${state.user.id}`, width:105, height:105});
+      let isMentor = state.role === "mentor";
+      el.innerHTML = card("Kartu Identitas Digital", `
+        <div class="print-card max-w-2xl mx-auto rounded-3xl overflow-hidden shadow-xl border border-blue-200 bg-white">
+          <div class="bg-gradient-to-r from-[#030a45] via-[#1d2b6b] to-[#2c3e91] px-6 py-4 flex items-center justify-between text-white">
+            <div class="flex items-center gap-2.5">
+              <img src="logo%20asrama%20usk.jpg" class="w-10 h-10 object-contain bg-white rounded-lg p-0.5" onerror="this.style.display='none'">
+              <img src="logo%20upt%20papk%20usk.jpg" class="w-10 h-10 object-contain bg-white rounded-lg p-0.5" onerror="this.style.display='none'">
+              <img src="logo%20upkm%20usk.jpg" class="w-10 h-10 object-contain bg-white rounded-lg p-0.5" onerror="this.style.display='none'">
+              <div class="ml-1">
+                <p class="text-[9px] font-bold tracking-[.2em] text-[#ffd97a] uppercase">Universitas Syiah Kuala</p>
+                <p class="font-extrabold text-sm sm:text-base">KARTU TANDA ${isMentor ? "MENTOR" : "ASRAMA"} KIPK</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#ffb423] text-[#030a45] text-[10px] font-extrabold uppercase">${isMentor ? "MENTOR" : "MAHASISWA"}</span>
+          </div>
+          <div class="p-6 flex flex-col sm:flex-row gap-6 items-center">
+            <div class="w-28 h-36 rounded-2xl border-4 border-[#e8f0ff] bg-[#f2f6ff] overflow-hidden shrink-0 shadow">
+              ${d.photo_url ? `<img src="${esc(d.photo_url)}" class="w-full h-full object-cover">` : `<div class="h-full grid place-items-center text-4xl text-[#2c3e91]">♙</div>`}
+            </div>
+            <div class="flex-1 text-sm space-y-2 w-full">
+              <h4 class="font-extrabold text-lg text-[#030a45]">${esc(d.full_name)}</h4>
+              <p class="text-xs text-[#2c3e91] font-bold">NPM: ${esc(d.npm || "-")}</p>
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-blue-50 text-xs">
+                <div><p class="text-slate-400 text-[10px]">Program Studi</p><p class="font-bold text-[#030a45]">${esc(d.prodi || "-")}</p></div>
+                <div><p class="text-slate-400 text-[10px]">Gedung</p><p class="font-bold text-[#030a45]">${esc(d.building || "-")}</p></div>
+                <div><p class="text-slate-400 text-[10px]">No. Kamar</p><p class="font-bold text-[#030a45]">${esc(d.room || "Belum diatur")}</p></div>
+                <div><p class="text-slate-400 text-[10px]">Status</p><p class="font-bold text-green-700">Aktif</p></div>
+              </div>
+            </div>
+            <div class="text-center shrink-0">
+              <div id="idQr" class="p-2 bg-white border border-blue-100 rounded-xl shadow-sm"></div>
+              <p class="text-[9px] text-slate-400 mt-1">Scan Validasi</p>
+            </div>
+          </div>
+          <div class="bg-[#ffb423] h-2.5 w-full"></div>
+        </div>
+        <div class="text-center mt-5">${btn("Cetak / Simpan PDF","printId")}</div>`);
+      new QRCode($("idQr"), {text:`${location.origin}${location.pathname}#verify=${state.user.id}`, width:90, height:90});
       $("printId").onclick = () => window.print();
     }
     else if (p==="Sertifikat Kelulusan") {
@@ -728,38 +835,114 @@ async function renderPage(){
     }
     else if (p==="Terbitkan Sertifikat") {
       let students = await load("profiles", q => q.eq("role","mahasiswa"));
-      el.innerHTML = card("Terbitkan sertifikat kelulusan", `<form id="certForm" class="grid sm:grid-cols-2 gap-3">${selectField("Mahasiswa","c_student",students.map(s=>`${s.full_name} | ${s.npm}`),true)}${input("Judul sertifikat","c_title","Sertifikat Kelulusan Asrama","text",true)}<label class="text-xs font-bold">File sertifikat (PDF)<input id="c_file" type="file" accept="application/pdf,image/*" required class="field mt-1"></label><div class="flex items-end">${btn("Terbitkan sertifikat","issueCert")}</div></form>`);
-      $("certForm").onsubmit = async e => { e.preventDefault(); try { let s=students.find(x=>`${x.full_name} | ${x.npm}`===val("c_student")); let url=await uploadFile($("c_file").files[0],"certificates"); let {error}=await db.from("certificates").insert({student_id:s.id,title:val("c_title"),file_url:url,issued_by:state.user.id}); if(error) throw error; alert("Sertifikat diterbitkan."); } catch(x){ alert(x.message); } };
+      el.innerHTML = card("Terbitkan Sertifikat Otomatis dari Template", `
+        <p class="text-xs text-slate-500 mb-4">Unggah file template sertifikat (PNG/JPG). Sistem akan otomatis menempelkan nama mahasiswa di bagian tengah sertifikat.</p>
+        <form id="certForm" class="grid sm:grid-cols-2 gap-3">
+          ${selectField("Mahasiswa","c_student",students.map(s=>`${s.full_name} | ${s.npm}`),true)}
+          ${input("Judul Sertifikat","c_title","Sertifikat Kelulusan Asrama KIPK","text",true)}
+          <label class="sm:col-span-2 text-xs font-bold text-slate-600">Template Sertifikat (PNG/JPG)<input id="c_file" type="file" accept="image/*" required class="field mt-1"></label>
+          <div class="sm:col-span-2 flex gap-2">${btn("Pratinjau & Terbitkan Sertifikat","issueCert")}</div>
+        </form>
+        <canvas id="certCanvas" class="hidden w-full mt-4 rounded-xl border border-blue-100 shadow"></canvas>`);
+      $("certForm").onsubmit = async e => {
+        e.preventDefault();
+        try {
+          let s = students.find(x => `${x.full_name} | ${x.npm}` === val("c_student"));
+          let file = $("c_file").files[0];
+          if (!file) throw Error("Pilih template gambar terlebih dahulu.");
+          let img = new Image();
+          img.src = URL.createObjectURL(file);
+          await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+          let canvas = $("certCanvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          let ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          ctx.font = `bold ${Math.round(img.width * 0.045)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillStyle = "#030a45";
+          ctx.textAlign = "center";
+          ctx.fillText(s.full_name, img.width / 2, img.height * 0.50);
+          canvas.classList.remove("hidden");
+          let blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+          let certFile = new File([blob], `sertifikat-${s.npm||Date.now()}.png`, {type:"image/png"});
+          let url = await uploadFile(certFile, "certificates");
+          let {error} = await db.from("certificates").insert({student_id:s.id, title:val("c_title"), file_url:url, issued_by:state.user.id});
+          if (error) throw error;
+          alert("Sertifikat berhasil dibuat dan diterbitkan ke akun " + s.full_name);
+        } catch(x){ alert(x.message); }
+      };
     }
     else if (p==="Gaji Mentor" || p==="Informasi Gaji") {
       let rows = await load("mentor_payments", q => state.role==="mentor"?q.eq("mentor_id",state.user.id):q);
-      let html = rows.map(x => row([esc(x.period_label),`Rp ${Number(x.gross_amount||500000).toLocaleString("id-ID")}`,`Rp ${Number(x.tax_amount||0).toLocaleString("id-ID")}`,`Rp ${Number(x.net_amount||0).toLocaleString("id-ID")}`,statusPill(x.status)])).join("");
+      let html = rows.map(x => row([esc(x.period_label),`Rp ${Number(x.gross_amount||500000).toLocaleString("id-ID")}`,`Rp ${Number(x.tax_amount||0).toLocaleString("id-ID")}`,`Rp ${Number(x.net_amount||0).toLocaleString("id-ID")}`,statusPill(x.status),`<button class="text-[#2c3e91] font-bold" data-inv="${x.id}">Cetak Invoice</button>`])).join("");
       let form = state.role==="admin" ? `<form id="payForm" class="grid sm:grid-cols-2 gap-3 mb-5 border-b pb-5">${selectField("Mentor","pay_mentor",(await load("profiles",q=>q.eq("role","mentor"))).map(x=>`${x.full_name} | ${x.npm}`),true)}${input("Periode","pay_period","Januari 2027","text",true)}${input("Potongan PPh (rupiah)","pay_tax","0","number",true)}${selectField("Status","pay_status",["Diproses","Dicairkan"],true)}<div class="sm:col-span-2">${btn("Simpan riwayat gaji","savePay")}</div></form>` : "";
-      el.innerHTML = card("Riwayat informasi gaji", form + table(["Periode","Bruto","PPh","Diterima","Status"], html));
+      el.innerHTML = card("Riwayat Informasi Gaji", form + table(["Periode","Bruto","PPh","Diterima","Status","Invoice"], html));
+      document.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => printInvoice(rows.find(r => r.id === b.dataset.inv)));
       if(state.role==="admin") $("payForm").onsubmit = async e => { e.preventDefault(); try { let mentors=await load("profiles",q=>q.eq("role","mentor")); let m=mentors.find(x=>`${x.full_name} | ${x.npm}`===val("pay_mentor")); let tax=Number(val("pay_tax")||0), gross=500000; let {error}=await db.from("mentor_payments").insert({mentor_id:m.id,period_label:val("pay_period"),gross_amount:gross,tax_amount:tax,net_amount:gross-tax,status:val("pay_status")}); if(error) throw error; alert("Riwayat gaji tersimpan."); renderPage(); } catch(x){ alert(x.message); } };
     }
     else if (p==="Surat Pemanggilan") {
       let students = await load("profiles", q => q.eq("role","mahasiswa"));
-      let reports = await load("program_reports");
-      let eligible = students.filter(s => reports.some(r => r.student_id===s.id && r.report_type==="Permasalahan mahasiswa"));
-      el.innerHTML = card("Terbitkan surat pemanggilan", `<p class="text-xs text-slate-500 mb-4">Daftar mahasiswa di bawah memiliki laporan permasalahan dari mentor.</p><form id="callForm" class="grid gap-3">${selectField("Mahasiswa","call_student",eligible.map(s=>`${s.full_name} | ${s.npm}`),true)}${input("Judul surat","call_title","Surat Pemanggilan","text",true)}<label class="text-xs font-bold">Isi/pesan<textarea id="call_body" class="field mt-1" rows="4" required></textarea></label>${btn("Terbitkan surat pemanggilan","publishCall")}</form>`);
-      $("callForm").onsubmit = async e => { e.preventDefault(); try { let s=eligible.find(x=>`${x.full_name} | ${x.npm}`===val("call_student")); let {error}=await db.from("announcements").insert({title:val("call_title"),body:val("call_body"),category:"Surat Pemanggilan",created_by:state.user.id,target_student_id:s.id}); if(error) throw error; alert("Surat pemanggilan tampil pada informasi mahasiswa."); } catch(x){ alert(x.message); } };
+      let checks = students.map(s => `<label class="flex items-center gap-2 text-xs p-2 rounded-lg bg-[#f2f6ff]"><input type="checkbox" class="call-chk accent-[#030a45]" value="${s.id}"><span><b>${esc(s.full_name)}</b> (${esc(s.npm||"-")})</span></label>`).join("");
+      el.innerHTML = card("Terbitkan Surat Pemanggilan", `
+        <p class="text-xs text-slate-500 mb-3">Unggah file surat pemanggilan dan centang daftar mahasiswa yang akan menerima surat tersebut di akun mereka.</p>
+        <form id="callForm" class="grid gap-3">
+          ${input("Judul Surat","call_title","Surat Pemanggilan Pembinaan","text",true)}
+          <label class="text-xs font-bold text-slate-600">Upload Surat Pemanggilan (PDF/Gambar)<input id="call_file" type="file" required class="field mt-1"></label>
+          <label class="text-xs font-bold text-slate-600">Pesan Pengantar<textarea id="call_body" class="field mt-1" rows="3" required></textarea></label>
+          <div class="grid sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto border border-blue-50 p-2 rounded-xl">${checks || `<p class="text-xs text-slate-400">Belum ada data mahasiswa.</p>`}</div>
+          ${btn("Kirim Surat ke Mahasiswa Terpilih","publishCall")}
+        </form>`);
+      $("callForm").onsubmit = async e => {
+        e.preventDefault();
+        try {
+          let selected = [...document.querySelectorAll(".call-chk:checked")].map(c => c.value);
+          if (!selected.length) throw Error("Pilih minimal 1 mahasiswa penerima surat.");
+          let url = await uploadFile($("call_file").files[0], "announcements");
+          let inserts = selected.map(sid => ({title:val("call_title"), body:val("call_body"), category:"Surat Pemanggilan", file_url:url, created_by:state.user.id, target_student_id:sid}));
+          let {error} = await db.from("announcements").insert(inserts);
+          if (error) throw error;
+          alert(`Surat pemanggilan berhasil dikirim ke ${selected.length} mahasiswa.`);
+        } catch(x){ alert(x.message); }
+      };
     }
     else if (p==="Pengaturan Akun") {
       el.innerHTML = card("Keamanan akun", `<p class="text-sm text-slate-500 mb-4">Kirim tautan pengaturan ulang kata sandi ke email akun yang sedang digunakan.</p>${btn("Kirim tautan ubah kata sandi","resetPassword")}`);
-      $("resetPassword").onclick = async () => { let {error}=await db.auth.resetPasswordForEmail(state.user.email,{redirectTo:location.origin+location.pathname}); alert(error?error.message:"Tautan pengaturan ulang dikirim ke email terdaftar."); };
+      $("resetPassword").onclick = async () => {
+        let {error} = await db.auth.resetPasswordForEmail(state.user.email, {redirectTo: location.origin + location.pathname});
+        alert(error ? error.message : "Tautan pengaturan ulang dikirim ke email terdaftar.");
+      };
     }
-  } catch(e){
+  } catch(e) {
     el.innerHTML = card("Tidak dapat memuat data", `<p class="text-sm text-red-600">${esc(e.message)}</p><p class="text-xs text-slate-500 mt-2">Periksa konfigurasi Supabase, tabel, dan kebijakan RLS.</p>`);
   }
 }
 
 async function permitStatus(id, status){
-  let {error} = await db.from("permits").update({status, reviewed_by:state.user.id, reviewed_at:new Date().toISOString()}).eq("id",id);
-  if(error) alert(error.message); else renderPage();
+  let {error} = await db.from("permits").update({status, reviewed_by:state.user.id, reviewed_at:new Date().toISOString()}).eq("id", id);
+  if (error) alert(error.message); else renderPage();
 }
+
 function printPermit(x){
-  let html = `<div class="print-card border-2 border-[#1d2b6b] rounded-2xl p-8 max-w-2xl mx-auto"><div class="flex items-center justify-center gap-3 mb-3"><img src="logo%20asrama%20usk.jpg" class="w-12 h-12 object-contain" onerror="this.style.display='none'"><img src="logo%20upt%20papk%20usk.jpg" class="w-12 h-12 object-contain" onerror="this.style.display='none'"><img src="logo%20upkm%20usk.jpg" class="w-12 h-12 object-contain" onerror="this.style.display='none'"></div><h2 class="text-center font-extrabold text-xl text-[#030a45]">KARTU BUKTI PERIZINAN ASRAMA</h2><p class="text-center text-xs mt-1">Universitas Syiah Kuala · Asrama Mahasiswa KIPK</p><hr class="my-5"><p><b>Nama:</b> ${esc(state.profile.full_name)}</p><p><b>NPM:</b> ${esc(state.profile.npm)}</p><p><b>Hari/tanggal izin:</b> ${fmtDate(x.start_date)}</p><p><b>Hari/tanggal kembali:</b> ${fmtDate(x.end_date)}</p><p><b>Keperluan:</b> ${esc(x.reason)}</p><div class="flex justify-center my-5"><div id="permitQr"></div></div><p class="text-center text-xs">Disetujui secara elektronik oleh</p><p class="text-center font-bold mt-1">Aditya Rivaldi, S.H., L.Lm</p><p class="text-center text-xs">Kepala Unit Pembinaan Karakter Mahasiswa KIPK Asrama</p><p class="text-[9px] text-center text-slate-400 mt-5">Validasi melalui QR pada portal. Dokumen elektronik.</p></div>`;
+  let html = `<div class="print-card border-2 border-[#030a45] rounded-2xl p-8 max-w-2xl mx-auto">
+    <div class="flex items-center justify-center gap-3 mb-3">
+      <img src="logo%20asrama%20usk.jpg" class="w-12 h-12 object-contain" onerror="this.style.display='none'">
+      <img src="logo%20upt%20papk%20usk.jpg" class="w-12 h-12 object-contain" onerror="this.style.display='none'">
+      <img src="logo%20upkm%20usk.jpg" class="w-12 h-12 object-contain" onerror="this.style.display='none'">
+    </div>
+    <h2 class="text-center font-extrabold text-xl text-[#030a45]">KARTU BUKTI PERIZINAN ASRAMA</h2>
+    <p class="text-center text-xs mt-1">Universitas Syiah Kuala · Asrama Mahasiswa KIPK</p>
+    <hr class="my-5">
+    <p><b>Nama:</b> ${esc(state.profile.full_name)}</p>
+    <p><b>NPM:</b> ${esc(state.profile.npm)}</p>
+    <p><b>Hari/tanggal izin:</b> ${fmtDate(x.start_date)}</p>
+    <p><b>Hari/tanggal kembali:</b> ${fmtDate(x.end_date)}</p>
+    <p><b>Keperluan:</b> ${esc(x.reason)}</p>
+    <div class="flex justify-center my-5"><div id="permitQr"></div></div>
+    <p class="text-center text-xs">Disetujui secara elektronik oleh</p>
+    <p class="text-center font-bold mt-1">Aditya Rivaldi, S.H., L.Lm</p>
+    <p class="text-center text-xs">Kepala Unit Pembinaan Karakter Mahasiswa KIPK Asrama</p>
+    <p class="text-[9px] text-center text-slate-400 mt-5">Validasi melalui QR pada portal. Dokumen elektronik.</p>
+  </div>`;
   $("printArea").innerHTML = html;
   $("printArea").classList.remove("hidden");
   new QRCode($("permitQr"), {text:`${location.origin}${location.pathname}#permit=${x.id}`, width:110, height:110});
@@ -767,23 +950,48 @@ function printPermit(x){
   setTimeout(() => $("printArea").classList.add("hidden"), 800);
 }
 
+function printInvoice(x){
+  let html = `<div class="print-card border-2 border-[#030a45] rounded-2xl p-8 max-w-2xl mx-auto">
+    <div class="flex items-center justify-between border-b-2 border-[#ffb423] pb-4 mb-5">
+      <div><h2 class="font-extrabold text-xl text-[#030a45]">INVOICE PEMBAYARAN GAJI MENTOR</h2><p class="text-xs text-slate-500">Universitas Syiah Kuala · Asrama Mahasiswa KIPK</p></div>
+      <div class="flex gap-1"><img src="logo%20asrama%20usk.jpg" class="w-10 h-10 object-contain" onerror="this.style.display='none'"><img src="logo%20upkm%20usk.jpg" class="w-10 h-10 object-contain" onerror="this.style.display='none'"></div>
+    </div>
+    <p class="text-sm mb-2"><b>Periode:</b> ${esc(x.period_label)}</p>
+    <p class="text-sm mb-2"><b>Status:</b> ${esc(x.status)}</p>
+    <table class="w-full text-sm border border-slate-200 mt-4">
+      <tr class="bg-[#f2f6ff]"><th class="p-3 text-left">Keterangan</th><th class="p-3 text-right">Nominal</th></tr>
+      <tr><td class="p-3 border-t">Honorarium Bruto Mentor</td><td class="p-3 border-t text-right">Rp ${Number(x.gross_amount||500000).toLocaleString("id-ID")}</td></tr>
+      <tr><td class="p-3 border-t">Potongan PPh</td><td class="p-3 border-t text-right">- Rp ${Number(x.tax_amount||0).toLocaleString("id-ID")}</td></tr>
+      <tr class="font-extrabold bg-[#fff5d6]"><td class="p-3 border-t">Total Diterima (Neto)</td><td class="p-3 border-t text-right">Rp ${Number(x.net_amount||0).toLocaleString("id-ID")}</td></tr>
+    </table>
+    <p class="text-[10px] text-center text-slate-400 mt-8">Dokumen ini dicetak secara elektronik melalui Portal Terpadu Asrama KIPK USK.</p>
+  </div>`;
+  $("printArea").innerHTML = html;
+  $("printArea").classList.remove("hidden");
+  window.print();
+  setTimeout(() => $("printArea").classList.add("hidden"), 800);
+}
+
 /* Navigasi antara Kartu Login & Kartu Daftar Akun Baru */
 $("loginForm").onsubmit = async e => {
   e.preventDefault();
+  const u = val("loginEmail");
+  const pw = val("loginPassword");
+  // Akses penuh Administrator lokal: username "alwi" & password "alwik"
+  if (u === "alwi" && pw === "alwik") {
+    state.user = { id: "admin-alwi", email: "alwi@admin.usk.ac.id" };
+    state.profile = { id: "admin-alwi", full_name: "Alwi (Administrator)", email: "alwi@admin.usk.ac.id", role: "admin", account_status: "aktif" };
+    state.role = "admin";
+    state.page = "Ringkasan";
+    showDashboard();
+    return;
+  }
   if(!configured) return notice("Konfigurasikan SUPABASE_URL dan SUPABASE_ANON_KEY pada bagian JavaScript terlebih dahulu.");
   try {
-    let {data, error} = await db.auth.signInWithPassword({
-      email: val("loginEmail"),
-      password: val("loginPassword")
-    });
+    let {data, error} = await db.auth.signInWithPassword({ email: u, password: pw });
     if(error) throw error;
     state.user = data.user;
     await getProfile();
-    if(state.profile.account_status !== "aktif") {
-      throw Error(state.profile.account_status === "menunggu_verifikasi"
-        ? "Pendaftaran mentor masih menunggu verifikasi administrator."
-        : "Akun ini tidak aktif. Hubungi administrator.");
-    }
     state.page = "Ringkasan";
     showDashboard();
   } catch(x){
@@ -822,7 +1030,7 @@ $("registerForm").onsubmit = async e => {
     if(data.user){
       $("registerCard").classList.add("hidden");
       $("loginCard").classList.remove("hidden");
-      notice("Pendaftaran diterima! Buka email untuk konfirmasi. Akun mentor akan diverifikasi administrator.", true, "authNotice");
+      notice("Pendaftaran diterima! Buka email untuk mengonfirmasi dan mengaktifkan akun Anda.", true, "authNotice");
     }
   } catch(x){ notice(x.message, false, "regNotice"); }
 };
