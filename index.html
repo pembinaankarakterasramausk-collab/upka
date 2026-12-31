@@ -152,6 +152,13 @@
       min-height: calc(100vh - 36px);
       box-shadow: 0 12px 35px rgba(29, 43, 107, 0.05);
     }
+    .dash-side-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
     .navitem {
       display: flex;
       align-items: center;
@@ -538,188 +545,267 @@
     <div id="dashboardView" class="hidden dash-shell no-print">
       <!-- Sidebar Kiri -->
       <aside class="dash-sidebar">
-        <div class="sidebar-brand flex items-center justify-center gap-2 pb-4 border-b border-blue-50">
+        <div class="sidebar-brand flex items-center justify-center gap-1.5 pb-4 border-b border-blue-50">
           <img src="logo%20asrama%20usk.jpg" class="dash-side-logo" alt="Logo UPT Asrama USK" onerror="this.style.display='none'">
           <img src="logo%20upt%20papk%20usk.jpg" class="dash-side-logo" alt="Logo UPT PAPK USK" onerror="this.style.display='none'">
           <img src="logo%20upkm%20usk.jpg" class="dash-side-logo" alt="Logo UPKM USK" onerror="this.style.display='none'">
         </div>
         <p class="text-[9px] font-extrabold tracking-[.18em] text-slate-400 px-3 mt-5 mb-2">MENU UTAMA</p>
-        <nav id="sideNav" class="space-y-1"></nav>
-        <div class="flex-1"></div>
-
-        <!-- Kartu Promo Bawah -->
-        <div class="sidebar-promo rounded-2xl p-4 bg-gradient-to-br from-[#e8f0ff] to-[#f4f7ff] border border-blue-100 mt-4 mb-3">
-          <div class="w-9 h-9 rounded-xl bg-[#ffb423] text-[#030a45] grid place-items-center text-base font-extrabold shadow-sm">★</div>
-          <p class="font-extrabold text-xs text-[#030a45] mt-2">Asrama KIPK USK</p>
-          <p class="text-[10px] text-slate-500 mt-1 leading-4">Lengkapi biodata &amp; pantau program pembinaan.</p>
-          <button id="promoBtn" class="btn btn-primary w-full mt-3 py-2 text-[11px] rounded-full">Buka Biodata</button>
-        </div>
-
-        <!-- Profil Pengguna di Bawah -->
-        <div class="sidebar-user flex items-center justify-between gap-2 pt-3 border-t border-blue-50">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="avatarInitial" class="w-9 h-9 rounded-full bg-[#ffb423] text-[#030a45] font-extrabold grid place-items-center shrink-0">U</div>
-            <div class="min-w-0">
-              <p id="sideName" class="font-extrabold text-xs truncate text-[#030a45]">Pengguna</p>
-              <p id="sideRole" class="text-[9px] text-slate-500 uppercase tracking-wider">Peran</p>
-            </div>
-          </div>
-          <button id="sideLogout" title="Keluar" class="w-8 h-8 rounded-full hover:bg-red-50 text-red-600 grid place-items-center font-bold">↪</button>
-        </div>
-      </aside>
-
-      <!-- Konten Tengah -->
-      <section class="dash-main min-w-0">
-        <div class="dash-topbar">
-          <div class="dash-search">
-            <span class="text-[#2c3e91]">⌕</span>
-            <input id="dashSearch" placeholder="Cari layanan, menu, atau informasi..." aria-label="Cari menu">
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#fff5d6] text-[#8a5b00] px-3 py-1.5 text-[11px] font-extrabold">
-              <span>●</span> Portal Aktif
-            </span>
-            <div class="hidden sm:block text-right">
-              <p id="topUser" class="text-xs font-extrabold text-[#030a45]"></p>
-              <p id="todayLabel" class="text-[9px] text-slate-400"></p>
-            </div>
-            <div id="topAvatar" class="w-9 h-9 rounded-full bg-[#030a45] text-[#ffb423] font-extrabold grid place-items-center">U</div>
-          </div>
-        </div>
-        <h2 id="pageTitle" class="text-xl font-extrabold text-[#030a45] mb-3 hidden">Ringkasan</h2>
-        <div id="pageContent"></div>
-      </section>
-
-      <!-- Panel Kanan -->
-      <aside class="dash-right flex flex-col gap-4">
-        <div class="panel p-5">
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="font-extrabold text-sm text-[#030a45]">Status Portal</h3>
-            <span class="text-[10px] font-bold text-[#2c3e91] bg-[#e8f0ff] px-2.5 py-1 rounded-full">USK</span>
-          </div>
-          <div class="flex items-center gap-4">
-            <div class="w-16 h-16 rounded-full border-[6px] border-[#2c3e91] border-t-[#ffb423] grid place-items-center shrink-0">
-              <span class="text-xs font-extrabold text-[#030a45]">100%</span>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-[#030a45]">Layanan Online</p>
-              <p class="text-[11px] text-slate-500 mt-1 leading-4">Semua fitur pembinaan dan perizinan siap digunakan.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel p-5">
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="font-extrabold text-sm text-[#030a45]">Informasi Terbaru</h3>
-            <button id="rightAllInfo" class="text-[10px] font-bold text-[#2c3e91] hover:underline">Lihat semua</button>
-          </div>
-          <div id="rightAnnouncements" class="space-y-3">
-            <div class="text-xs text-slate-400">Memuat informasi...</div>
-          </div>
-        </div>
-
-        <div class="panel p-5">
-          <h3 class="font-extrabold text-sm text-[#030a45]">Akses Cepat</h3>
-          <div id="rightQuick" class="grid grid-cols-2 gap-2 mt-3"></div>
-        </div>
-      </aside>
-    </div>
-
-    <!-- Area Cetak (Kartu Izin & Invoice Gaji) -->
-    <div id="printArea" class="hidden"></div>
-
-    <!-- Floating Bottom Navigation Bar Khusus Smartphone (Gaya Paytin: Pill Biru Gelap & Emas) -->
-    <nav id="mobileBottomNav" class="mobile-bottom-nav no-print" aria-label="Navigasi Bawah">
-      <button type="button" class="mb-nav-btn is-active" data-mb-page="Ringkasan" title="Beranda">⌂</button>
-      <button type="button" class="mb-nav-btn" data-mb-page="Program" title="Program">▤</button>
-      <button type="button" class="mb-nav-btn" data-mb-page="Perizinan" title="Perizinan">✉</button>
-      <button type="button" class="mb-nav-btn" id="mbProfileBtn" title="Akun">♙</button>
-    </nav>
-
-    <!-- Notifikasi Toast Non-Blocking -->
-    <div id="toastContainer" class="no-print" aria-live="polite"></div>
-
-    <!-- Modal Kustom (Konfirmasi & Form Edit) -->
-    <div id="modalOverlay" class="hidden no-print" role="dialog" aria-modal="true">
-      <div class="modal-box" id="modalBox"></div>
-    </div>
-  </div>
-
-<script>
-/* ===== KONFIGURASI SUPABASE =====
-   Isi dari Supabase Dashboard > Project Settings > API. Gunakan anon/publishable key, JANGAN service_role key. */
-const SUPABASE_URL = "https://dnpkkoredridwrjxfepd.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_KMf9T4BevTH8Id_xCZEd5A_5umwtOsE";
-const configured = !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
-const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-
-const $ = (id) => document.getElementById(id);
-const buildings = ["Kopma B","Kopma C","Kopma D","Kopma E","Rusunawa A","Rusunawa B","Kompas A","Kompas B","Kemenpera","Arun A","Arun B"];
-const state = { user: null, profile: null, role: null, page: "Ringkasan" };
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const navs = {
-  mahasiswa: [["Ringkasan","▦"],["Biodata","♙"],["Program","▤"],["Perizinan","✉"],["Kartu Tanda Asrama","▣"],["Sertifikat Kelulusan","🏅"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]],
-  mentor: [["Ringkasan","▦"],["Profil Mentor","♙"],["Data Mahasiswa","♧"],["Program","▤"],["Perizinan","✉"],["Kartu Tanda Mentor","▣"],["Informasi Gaji","Rp"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]],
-  admin: [["Ringkasan","▦"],["Data Mahasiswa","♧"],["Data Mentor","♙"],["Perizinan","✉"],["Program & Laporan","▤"],["Gaji Mentor","Rp"],["Terbitkan Sertifikat","🏅"],["Surat Pemanggilan","▤"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]]
-};
-
-/* ===== HELPER UMUM & UI ===== */
-function notice(msg, ok = false, target = "authNotice"){
-  const n = $(target);
-  if (!n) return;
-  n.textContent = msg;
-  n.className = `rounded-xl p-3 mb-4 text-xs font-semibold ${ok ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-800'}`;
+/* ===== HELPER KOP SURAT FORMAL A4 (TNR 14pt / Alamat 9pt) ===== */
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = String(text || "").split(" ");
+  let line = "";
+  let curY = y;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, curY);
+      line = words[i];
+      curY += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, curY);
+  return curY;
 }
-function toast(msg, type = "info", duration = 3500){
-  const wrap = $("toastContainer");
-  if (!wrap) return;
-  const el = document.createElement("div");
-  const cls = type === "ok" ? "toast-ok" : type === "err" ? "toast-err" : "toast-info";
-  const ic = type === "ok" ? "✓" : type === "err" ? "!" : "i";
-  el.className = `toast-item ${cls}`;
-  el.innerHTML = `<span class="w-5 h-5 rounded-full bg-black/10 grid place-items-center shrink-0 text-[11px]">${ic}</span><span class="leading-4">${esc(msg)}</span>`;
-  wrap.appendChild(el);
-  setTimeout(() => { el.style.opacity = "0"; el.style.transition = ".2s"; setTimeout(() => el.remove(), 220); }, duration);
+
+function drawCode128LikeBarcode(ctx, text, x, y, w, h){
+  const seed = String(text || "USK-KIPK");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "#000000";
+  let cursor = x + 6;
+  const maxX = x + w - 6;
+  let idx = 0;
+  while (cursor < maxX) {
+    const code = seed.charCodeAt(idx % seed.length) + idx * 7;
+    const barW = (code % 3) + 1;
+    const gapW = ((code >> 2) % 2) + 1;
+    if (cursor + barW <= maxX) ctx.fillRect(cursor, y + 4, barW, h - 8);
+    cursor += barW + gapW;
+    idx++;
+  }
 }
-function esc(s = ""){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function val(id){ return $(id)?.value?.trim() || ""; }
-function fmtDate(d){ return d ? new Date(d).toLocaleDateString("id-ID", { day:"2-digit", month:"long", year:"numeric" }) : "-"; }
-function statusPill(s){
-  const label = s || "Menunggu";
-  const c = (label === "Disetujui" || label === "Aktif" || label === "Dicairkan" || label === "Selesai")
-    ? "bg-green-100 text-green-800"
-    : (label === "Ditolak" || label === "Nonaktif")
-      ? "bg-red-100 text-red-700"
-      : "bg-amber-100 text-amber-800";
-  return `<span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap ${c}">${esc(label)}</span>`;
-}
-/* Memastikan hanya ID UUID valid yang dikirim ke kolom bertipe uuid Supabase.
-   Akun Admin lokal ("admin-alwi") otomatis dikirim sebagai null. */
-function safeUid(id = state.user?.id){
-  return (id && UUID_RE.test(String(id))) ? String(id) : null;
-}
-/* Generator UUID v4 valid untuk pembuatan akun manual di Supabase */
-function genUuid(){
-  if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
-    const r = Math.random() * 16 | 0;
-    const v = c === "x" ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
-/* Helper rounded rect kompatibel browser lama untuk Canvas */
-function drawRoundRect(ctx, x, y, w, h, r){
+
+async function renderFormalLetterCanvas({ title, codeText, introText, rows = [], tableData = null, closingText, qrText, filePrefix }){
+  // Ukuran A4 proporsional pada 150 DPI (1240 x 1754 px), margin 3 cm (~177 px)
+  const W = 1240, H = 1754, M = 177;
+  const contentW = W - M * 2;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  // Kop Surat Resmi
+  let logoDrawn = false;
+  try {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = "logo%20kop.jpg";
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    const size = 112;
+    const scale = Math.min(size / img.width, size / img.height);
+    const dw = img.width * scale, dh = img.height * scale;
+    ctx.drawImage(img, M + (size - dw) / 2, M + (size - dh) / 2, dw, dh);
+    logoDrawn = true;
+  } catch (_) {}
+
+  const kopCenterX = logoDrawn ? (M + 128 + (contentW - 128) / 2) : (W / 2);
+  const kopMaxW = logoDrawn ? (contentW - 128) : contentW;
+  ctx.fillStyle = "#000000";
+  ctx.textAlign = "center";
+  ctx.font = "bold 23px 'Times New Roman', Times, serif";
+  const kopLines = [
+    "KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI",
+    "UNIVERSITAS SYIAH KUALA",
+    "UPT PENDIDIKAN AGAMA DAN PEMBINAAN KARAKTER",
+    "UNIT PEMBINAAN MAHASISWA KIP-K"
+  ];
+  let y = M + 22;
+  for (const line of kopLines) {
+    y = wrapCanvasText(ctx, line, kopCenterX, y, kopMaxW, 28) + 28;
+  }
+  ctx.font = "15px 'Times New Roman', Times, serif";
+  y = wrapCanvasText(ctx, "Alamat: Gedung Gelanggang Mahasiswa USK Lt. 2  |  Email: pembinaankarakterusk@gmail.com", kopCenterX, y - 4, kopMaxW, 20);
+
+  const lineY = Math.max(M + 132, y + 18);
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  if (typeof ctx.roundRect === "function") {
-    ctx.roundRect(x, y, w, h, r);
-  } else {
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
+  ctx.moveTo(M, lineY);
+  ctx.lineTo(W - M, lineY);
+  ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(M, lineY + 6);
+  ctx.lineTo(W - M, lineY + 6);
+  ctx.stroke();
+
+  // Judul Surat & Nomor
+  y = lineY + 46;
+  ctx.font = "bold 24px 'Times New Roman', Times, serif";
+  ctx.fillText(title, W / 2, y);
+  ctx.textAlign = "left";
+
+  if (codeText) {
+    y += 28;
+    ctx.textAlign = "center";
+    ctx.font = "17px 'Times New Roman', Times, serif";
+    ctx.fillText(codeText, W / 2, y);
+    ctx.textAlign = "left";
+  }
+
+  // Pembuka
+  y += 38;
+  ctx.font = "19px 'Times New Roman', Times, serif";
+  y = wrapCanvasText(ctx, introText, M, y, contentW, 30);
+
+  // Biodata / Rincian
+  if (rows.length) {
+    y += 24;
+    for (const [label, valStr] of rows) {
+      ctx.fillText(label, M + 18, y);
+      ctx.fillText(":", M + 265, y);
+      y = wrapCanvasText(ctx, String(valStr || "-"), M + 290, y, contentW - 290, 30) + 8;
+    }
+  }
+
+  // Tabel (untuk Invoice)
+  if (tableData) {
+    y += 20;
+    const col1W = contentW - 260;
+    const rowH = 46;
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 1.4;
+    ctx.fillStyle = "#f2f2f2";
+    ctx.fillRect(M, y, contentW, rowH);
+    ctx.strokeRect(M, y, col1W, rowH);
+    ctx.strokeRect(M + col1W, y, 260, rowH);
+    ctx.fillStyle = "#000000";
+    ctx.font = "bold 18px 'Times New Roman', Times, serif";
+    ctx.fillText("Keterangan", M + 14, y + 29);
+    ctx.textAlign = "right";
+    ctx.fillText("Nominal", W - M - 14, y + 29);
+    ctx.textAlign = "left";
+    y += rowH;
+
+    for (const item of tableData) {
+      ctx.font = item.bold ? "bold 18px 'Times New Roman', Times, serif" : "18px 'Times New Roman', Times, serif";
+      ctx.strokeRect(M, y, col1W, rowH);
+      ctx.strokeRect(M + col1W, y, 260, rowH);
+      ctx.fillText(item.label, M + 14, y + 29);
+      ctx.textAlign = "right";
+      ctx.fillText(item.value, W - M - 14, y + 29);
+      ctx.textAlign = "left";
+      y += rowH;
+    }
+  }
+
+  // Penutup
+  y += 28;
+  ctx.font = "19px 'Times New Roman', Times, serif";
+  y = wrapCanvasText(ctx, closingText, M, y, contentW, 30);
+
+  // Blok Tanda Tangan (kanan bawah, proporsional dengan barcode di atas nama + NIP)
+  const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const signX = W - M - 410;
+  const signY = Math.max(y + 42, H - M - 310);
+
+  ctx.textAlign = "left";
+  ctx.font = "18px 'Times New Roman', Times, serif";
+  ctx.fillText(`Darussalam, ${tgl}`, signX, signY);
+  const jabEndY = wrapCanvasText(ctx, "Kepala Unit Pembinaan Mahasiswa KIP-K USK,", signX, signY + 28, 410, 26);
+
+  // Barcode / QR verifikasi proporsional tepat di atas nama
+  const barcodeY = jabEndY + 18;
+  const barcodeW = 245;
+  const barcodeH = 62;
+  drawCode128LikeBarcode(ctx, qrText || "USK-KIPK-199406262024061002", signX, barcodeY, barcodeW, barcodeH);
+
+  // QR kecil di samping barcode untuk validasi cepat
+  const tempQr = document.createElement("div");
+  try {
+    new QRCode(tempQr, { text: qrText || "USK-KIPK-199406262024061002", width: 84, height: 84 });
+    const qCanvas = tempQr.querySelector("canvas");
+    if (qCanvas) ctx.drawImage(qCanvas, signX + barcodeW + 18, barcodeY - 8, 78, 78);
+  } catch (_) {}
+
+  const nameY = barcodeY + barcodeH + 34;
+  ctx.font = "bold 18px 'Times New Roman', Times, serif";
+  ctx.fillText("Aditya Rivaldi, S.H., L.Lm", signX, nameY);
+  ctx.beginPath();
+  ctx.moveTo(signX, nameY + 4);
+  ctx.lineTo(signX + ctx.measureText("Aditya Rivaldi, S.H., L.Lm").width, nameY + 4);
+  ctx.stroke();
+
+  ctx.font = "17px 'Times New Roman', Times, serif";
+  ctx.fillText("NIP. 199406262024061002", signX, nameY + 28);
+
+  const a = document.createElement("a");
+  a.download = `${filePrefix}-A4.png`;
+  a.href = c.toDataURL("image/png");
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+async function printPermit(x){
+  if (!x) return;
+  try {
+    await renderFormalLetterCanvas({
+      title: "SURAT IZIN",
+      codeText: `Nomor: IZIN/${String(x.id || "").slice(0, 8).toUpperCase()}/UPT-PAPK-USK`,
+      introText: "Yang bertanda tangan di bawah ini, Kepala Unit Pembinaan Mahasiswa KIP-K USK, memberikan izin keluar asrama kepada:",
+      rows: [
+        ["Nama Lengkap", state.profile?.full_name || "-"],
+        ["NPM", state.profile?.npm || "-"],
+        ["Program Studi", state.profile?.prodi || "-"],
+        ["Gedung / Kamar", `${state.profile?.building || "-"} / ${state.profile?.room || "-"}`],
+        ["Tanggal Berangkat", fmtDate(x.start_date)],
+        ["Tanggal Kembali", fmtDate(x.end_date)],
+        ["Keperluan", x.reason || "-"]
+      ],
+      closingText: "Demikian surat izin ini dibuat untuk dapat dipergunakan sebagaimana mestinya. Mahasiswa KIP-K wajib kembali ke asrama tepat waktu sesuai jadwal yang telah ditetapkan.",
+      qrText: `${location.origin}${location.pathname}#permit=${x.id}|NIP:199406262024061002`,
+      filePrefix: `surat-izin-${(state.profile?.npm || "mahasiswa").replace(/[^a-zA-Z0-9]/g, "_")}`
+    });
+    toast("Surat Izin (A4 PNG) berhasil diunduh.", "ok");
+  } catch (err) {
+    toast("Gagal mengunduh surat izin: " + err.message, "err");
+  }
+}
+
+async function printInvoice(x, mentorName = ""){
+  if (!x) return;
+  try {
+    const gross = Number(x.gross_amount || 500000);
+    const tax = Number(x.tax_amount || 25000);
+    const net = Number(x.net_amount || 475000);
+    await renderFormalLetterCanvas({
+      title: "INVOICE PEMBAYARAN GAJI MENTOR",
+      codeText: `Nomor: INV/${String(x.id || "").slice(0, 8).toUpperCase()}/UPT-PAPK-USK`,
+      introText: "Berikut adalah rincian resmi pembayaran honorarium mentor Asrama Mahasiswa KIP-K Universitas Syiah Kuala:",
+      rows: [
+        ["Nama Mentor", mentorName || state.profile?.full_name || "-"],
+        ["Periode Pembayaran", x.period_label || "-"],
+        ["Status Pencairan", x.status || "-"]
+      ],
+      tableData: [
+        { label: "Honorarium Bruto Mentor", value: `Rp ${gross.toLocaleString("id-ID")}` },
+        { label: "Potongan PPh (5%)", value: `- Rp ${tax.toLocaleString("id-ID")}` },
+        { label: "Total Diterima (Neto)", value: `Rp ${net.toLocaleString("id-ID")}`, bold: true }
+      ],
+      closingText: "Demikian invoice pembayaran gaji ini diterbitkan secara resmi sebagai bukti administrasi pembayaran honorarium mentor Asrama Mahasiswa KIP-K Universitas Syiah Kuala.",
+      qrText: `${location.origin}${location.pathname}#invoice=${x.id}|NIP:199406262024061002`,
+      filePrefix: `invoice-mentor-${(x.period_label || "periode").replace(/[^a-zA-Z0-9]/g, "_")}`
+    });
+    toast("Invoice Mentor (A4 PNG) berhasil diunduh.", "ok");
+  } catch (err) {
+    toast("Gagal mengunduh invoice: " + err.message, "err");
   }
 }
 
@@ -1820,58 +1906,15 @@ async function renderPage(){
       $("pwForm").onsubmit = async e => {
         e.preventDefault();
         try {
-          const pw = val("new_pw");
-          if (pw.length < 8) throw new Error("Kata sandi minimal 8 karakter.");
-          if (state.user.id === "admin-alwi") throw new Error("Akun Admin lokal tidak dapat mengubah password di sini.");
-          const { error } = await db.auth.updateUser({ password: pw });
-          if (error) throw error;
-          toast("Kata sandi berhasil diperbarui.", "ok");
-          $("new_pw").value = "";
-        } catch (x) { toast(x.message, "err"); }
-      };
-    }
-  } catch (e) {
-    el.innerHTML = `<div class="panel p-6 text-sm text-red-700 bg-red-50 border-red-200"><b>Gagal memuat halaman:</b> ${esc(e.message)}</div>`;
-  }
-}
-
-async function permitStatus(id, status){
-  try {
-    const { error } = await db.from("permits").update({
-      status,
-      reviewed_by: safeUid(),
-      reviewed_at: new Date().toISOString()
-    }).eq("id", id);
-    if (error) throw error;
-    toast(`Status perizinan diubah menjadi ${status}.`, "ok");
-    renderPage();
-  } catch (x) {
-    toast(x.message, "err");
-  }
-}
-
-/* ===== HELPER KOP SURAT FORMAL A4 (TNR 14pt / Alamat 9pt) ===== */
-function buildFormalHeader(){
-  return `
-    <div class="formal-kop" style="display:flex;align-items:center;gap:14px;padding-bottom:8px;border-bottom:3px double #000;">
-      <img src="logo%20kop.jpg" alt="Logo USK" style="width:78px;height:78px;object-fit:contain;flex-shrink:0;" onerror="this.style.display='none'">
-      <div class="formal-kop-text" style="flex:1;text-align:center;line-height:1.25;font-family:'Times New Roman',Times,serif;">
-        <p class="formal-kop-title" style="font-size:14pt;font-weight:700;margin:0;text-transform:uppercase;">KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI</p>
-        <p class="formal-kop-title" style="font-size:14pt;font-weight:700;margin:0;text-transform:uppercase;">UNIVERSITAS SYIAH KUALA</p>
-        <p class="formal-kop-title" style="font-size:14pt;font-weight:700;margin:0;text-transform:uppercase;">UPT PENDIDIKAN AGAMA DAN PEMBINAAN KARAKTER</p>
-        <p class="formal-kop-title" style="font-size:14pt;font-weight:700;margin:0;text-transform:uppercase;">UNIT PEMBINAAN MAHASISWA KIP-K</p>
-        <p class="formal-kop-addr" style="font-size:9pt;margin:4px 0 0 0;">Alamat: Gedung Gelanggang Mahasiswa USK Lt. 2 &nbsp;|&nbsp; Email: pembinaankarakterusk@gmail.com</p>
-      </div>
-    </div>`;
-}
-
-function buildFormalSignature(){
+function buildFormalSignature(qrId = "signQr"){
   const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
   return `
-    <div class="formal-sign" style="margin-top:42px;margin-left:auto;width:270px;font-size:12pt;line-height:1.45;font-family:'Times New Roman',Times,serif;">
+    <div class="formal-sign" style="margin-top:42px;margin-left:auto;width:270px;font-size:12pt;line-height:1.45;font-family:'Times New Roman',Times,serif;text-align:left;">
       <p style="margin:0;">Darussalam, ${tgl}</p>
-      <p style="margin:0 0 64px 0;">Kepala Unit Pembinaan Mahasiswa USK,</p>
+      <p style="margin:0 0 8px 0;">Kepala Unit Pembinaan Mahasiswa USK,</p>
+      <div id="${qrId}" style="margin:8px 0 10px 0;"></div>
       <p style="margin:0;font-weight:700;text-decoration:underline;">Aditya Rivaldi, S.H., L.Lm</p>
+      <p style="margin:2px 0 0 0;font-size:11pt;">NIP. 199406262024061002</p>
     </div>`;
 }
 
@@ -1893,12 +1936,55 @@ function printPermit(x){
       <tr><td style="padding:3px 0;vertical-align:top;">Keperluan</td><td style="vertical-align:top;">:</td><td>${esc(x.reason || "-")}</td></tr>
     </table>
     <p style="margin:14px 0;text-align:justify;">Demikian surat izin ini dibuat untuk dapat dipergunakan sebagaimana mestinya. Mahasiswa wajib kembali ke asrama tepat waktu sesuai jadwal yang telah ditetapkan.</p>
-    <div style="margin:18px 0;"><div id="permitQr"></div></div>
-    ${buildFormalSignature()}
+    ${buildFormalSignature("permitQr")}
   </div>`;
   $("printArea").innerHTML = html;
   $("printArea").classList.remove("hidden");
-  try { new QRCode($("permitQr"), { text: `${location.origin}${location.pathname}#permit=${x.id}`, width: 90, height: 90 }); } catch (_) {}
+  try { new QRCode($("permitQr"), { text: `${location.origin}${location.pathname}#permit=${x.id}`, width: 82, height: 82 }); } catch (_) {}
+  window.print();
+  setTimeout(() => $("printArea").classList.add("hidden"), 800);
+}
+
+function printInvoice(x, mentorName = ""){
+  if (!x) return;
+  const html = `<div class="formal-sheet" style="font-family:'Times New Roman',Times,serif;color:#000;font-size:12pt;line-height:1.6;">
+    ${buildFormalHeader()}
+    <div style="text-align:center;margin:24px 0 18px 0;">
+      <p style="font-size:14pt;font-weight:700;text-decoration:underline;margin:0;letter-spacing:1px;">INVOICE PEMBAYARAN GAJI MENTOR</p>
+    </div>
+    <table style="width:100%;font-size:12pt;border-collapse:collapse;margin:10px 0 16px 0;">
+      <tr><td style="width:190px;padding:3px 0;">Nama Mentor</td><td style="width:16px;">:</td><td>${esc(mentorName || state.profile?.full_name || "-")}</td></tr>
+      <tr><td style="padding:3px 0;">Periode Pembayaran</td><td>:</td><td>${esc(x.period_label || "-")}</td></tr>
+      <tr><td style="padding:3px 0;">Status Pencairan</td><td>:</td><td>${esc(x.status || "-")}</td></tr>
+    </table>
+    <table style="width:100%;font-size:12pt;border-collapse:collapse;margin:16px 0;border:1px solid #000;">
+      <thead>
+        <tr style="background:#f2f2f2;">
+          <th style="border:1px solid #000;padding:8px;text-align:left;">Keterangan</th>
+          <th style="border:1px solid #000;padding:8px;text-align:right;width:190px;">Nominal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="border:1px solid #000;padding:8px;">Honorarium Bruto Mentor</td>
+          <td style="border:1px solid #000;padding:8px;text-align:right;">Rp ${Number(x.gross_amount || 500000).toLocaleString("id-ID")}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #000;padding:8px;">Potongan PPh (5%)</td>
+          <td style="border:1px solid #000;padding:8px;text-align:right;">- Rp ${Number(x.tax_amount || 25000).toLocaleString("id-ID")}</td>
+        </tr>
+        <tr style="font-weight:700;">
+          <td style="border:1px solid #000;padding:8px;">Total Diterima (Neto)</td>
+          <td style="border:1px solid #000;padding:8px;text-align:right;">Rp ${Number(x.net_amount || 475000).toLocaleString("id-ID")}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin:14px 0;text-align:justify;">Demikian invoice pembayaran gaji ini diterbitkan secara resmi sebagai bukti administrasi pembayaran honorarium mentor Asrama Mahasiswa KIP-K Universitas Syiah Kuala.</p>
+    ${buildFormalSignature("invoiceQr")}
+  </div>`;
+  $("printArea").innerHTML = html;
+  $("printArea").classList.remove("hidden");
+  try { new QRCode($("invoiceQr"), { text: `${location.origin}${location.pathname}#invoice=${x.id}`, width: 82, height: 82 }); } catch (_) {}
   window.print();
   setTimeout(() => $("printArea").classList.add("hidden"), 800);
 }
