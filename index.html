@@ -624,8 +624,8 @@
 
   <script>
     /* ===== KONFIGURASI SUPABASE & STATE ===== */
-    const SUPABASE_URL = window.SUPABASE_URL || "";
-    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "";
+    const SUPABASE_URL = window.SUPABASE_URL || "https://dnpkkoredridwrjxfepd.supabase.co";
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_KMf9T4BevTH8Id_xCZEd5A_5umwtOsE";
     const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase?.createClient);
     const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
