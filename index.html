@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--l)
 nav{width:112px;background:#0b5d2a;border:0;padding:8px 0}nav button{color:#fff;text-align:center;border-radius:0;margin:0;padding:12px 4px;font-size:12px;border-bottom:1px solid #ffffff22}
 nav button span{display:block;font-size:22px}nav button.on{background:#f5c400;color:#17261b}
 .box{border:0;border-radius:16px;box-shadow:0 6px 18px #0b5d2a14}
-.sampul{height:220px;border-radius:18px;background:linear-gradient(transparent 30%,#0b5d2af2),url(asrama.jpg) center/cover;display:flex;align-items:flex-end;gap:10px 22px;flex-wrap:wrap;padding:16px 16px 16px 280px;color:#fff;font-weight:600}
+.sampul{height:220px;border-radius:18px;background:linear-gradient(transparent 30%,#0b5d2af2),url(foto%20asrama.jpg) center/cover,url(foto%20asrama.jpeg) center/cover,url(asrama.jpg) center/cover;display:flex;align-items:flex-end;gap:10px 22px;flex-wrap:wrap;padding:16px 16px 16px 280px;color:#fff;font-weight:600}
 .dash{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;padding:0 12px}
 .profil{margin-top:-130px;text-align:center;align-self:start}
 .ava{width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 0 0 3px #f5c400;background:#0b5d2a;color:#fff;display:inline-grid;place-items:center;font-size:36px;font-weight:800}
@@ -59,7 +59,7 @@ progress{width:100%;height:10px;accent-color:#e0a800}
 @media(max-width:860px){.dash{grid-template-columns:1fr}.profil{margin-top:-50px}.sampul{padding:16px 16px 60px}nav{width:auto}nav button{width:auto;min-width:92px}}
 @media print{.box{box-shadow:none}}
 </style></head><body>
-<header><span><img src="logo-upt-asrama.png" alt="UPT Asrama"><img src="logo-upt-papk.png" alt="UPT PAPK"><img src="logo-upkm-kipk.png" alt="UPKM KIPK"></span>
+<header><span><img src="logo%20upt%20asrama.png" alt="UPT Asrama"><img src="logo%20upt%20papk.png" alt="UPT PAPK"><img src="logo%20upkm%20kipk.png" alt="UPKM KIPK"></span>
 <h1>Portal Layanan Terpadu Asrama Mahasiswa KIPK<br>Universitas Syiah Kuala</h1><span id="who"></span></header>
 <div id="wrap"><nav></nav><main></main></div><div id="toast" role="status"></div>
 <script>
@@ -92,11 +92,11 @@ async function bukti(p){const d=await run(sb.storage.from('bukti').createSignedU
 function auth(mode='masuk'){
  A=[];$('nav').innerHTML='';$('#who').innerHTML='';document.body.classList.add('awal');
  const daftar=mode=='mahasiswa'||mode=='mentor';
- const foto=['asrama.jpg','foto%202.jpg','foto%203.jpg','foto%204.jpg','asrama.jpg'];
+ const foto=['foto%20asrama','foto%202','foto%203','foto%204','foto%20asrama'];
  const link=(l,m)=>btn(l,()=>auth(m),'tautan');
- main.innerHTML=`<section class="hero"><div class="slide">${foto.map(f=>`<i style="background-image:url(${f})"></i>`).join('')}</div>
+ main.innerHTML=`<section class="hero"><div class="slide">${foto.map(f=>`<i style="background-image:url(${f}.jpg),url(${f}.jpeg)${f=='foto%20asrama'?',url(asrama.jpg),url(asrama.jpeg)':''}"></i>`).join('')}</div>
  <img class="maskot" src="maskot.png" alt="" onerror="this.remove()">
- <div class="atas"><span><img src="logo-upt-asrama.png" alt="UPT Asrama"><img src="logo-upt-papk.png" alt="UPT PAPK"><img src="logo-upkm-kipk.png" alt="UPKM KIPK"></span>
+ <div class="atas"><span><img src="logo%20upt%20asrama.png" alt="UPT Asrama"><img src="logo%20upt%20papk.png" alt="UPT PAPK"><img src="logo%20upkm%20kipk.png" alt="UPKM KIPK"></span>
  <div>${btn('Masuk',()=>auth(),daftar?'':'on')}${btn('Daftar',()=>auth('mahasiswa'),daftar?'on':'')}</div></div>
  <div class="isi"><b>Portal Layanan Terpadu Asrama Mahasiswa KIPK USK</b><br>
  <h2>${daftar?'Buat akun '+mode:mode=='lupa'?'Atur ulang sandi':'Masuk'}</h2>
