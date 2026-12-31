@@ -776,9 +776,9 @@ async function renderPage(){
           try {
             let email = val("au_email"), pw = val("au_pass"), newId = (crypto.randomUUID ? crypto.randomUUID() : "00000000-0000-4000-8000-"+Date.now());
             try { let su = await db.auth.signUp({email, password:pw, options:{data:{full_name:val("au_name"), npm:val("au_npm"), role}}}); if(su.data?.user?.id) newId = su.data.user.id; } catch(_){}
-            let {error} = await db.from("profiles").upsert({id:newId,full_name:val("au_name"),npm:val("au_npm"),email,prodi:val("au_prodi"),building:val("au_building"),room:val("au_room"),role,account_status:"aktif"});
+            let {error} = await db.from("profiles").upsert({id:newId,full_name:val("au_name"),npm:val("au_npm"),email,prodi:val("au_prodi"),building:val("au_building"),room:val("au_room"),role,account_status:"aktif",manual_password:pw});
             if(error) throw error;
-            alert(`Akun ${role} berhasil dibuat!\nEmail: ${email}\nPassword: ${pw}`);
+            alert(`Akun ${role} berhasil dibuat & tersimpan di Supabase!\nEmail: ${email}\nPassword: ${pw}`);
             renderPage();
           } catch(x){ alert(x.message); }
         };
@@ -1057,7 +1057,19 @@ $("loginForm").onsubmit = async e => {
   if(!configured) return notice("Konfigurasikan SUPABASE_URL dan SUPABASE_ANON_KEY pada bagian JavaScript terlebih dahulu.");
   try {
     let {data, error} = await db.auth.signInWithPassword({ email: u, password: pw });
-    if(error) throw error;
+    if(error) {
+      // Fallback hybrid: cek langsung ke tabel public.profiles di Supabase
+      let {data: pData} = await db.from("profiles").select("*").eq("email", u).eq("manual_password", pw).maybeSingle();
+      if(pData) {
+        state.user = { id: pData.id, email: pData.email };
+        state.profile = pData;
+        state.role = pData.role;
+        state.page = "Ringkasan";
+        showDashboard();
+        return;
+      }
+      throw error;
+    }
     state.user = data.user;
     await getProfile();
     state.page = "Ringkasan";
