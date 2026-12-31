@@ -13,13 +13,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-          colors: {
-            usk: { 50:'#f2f6ff', 100:'#e4ecff', 500:'#3b66f5', 600:'#2c3e91', 700:'#1d2b6b', 800:'#030a45' },
-            gold: '#ffb423'
-          }
+async function load(table, query){
+  let q = db.from(table).select("*");
+  if (query) q = query(q);
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("Koneksi ke Supabase melebihi batas waktu (timeout). Periksa jaringan atau kebijakan RLS.")), 10000));
+  const {data, error} = await Promise.race([q.order("created_at", {ascending:false}), timeout]);
+  if (error) throw error;
+  return data || [];
+}
         }
       }
     };
