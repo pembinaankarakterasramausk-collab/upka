@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14532d" />
+  <title>Portal Terpadu Asrama KIPK | Universitas Syiah Kuala</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans','sans-serif'] }, colors: { usk: { 50:'#f0fdf4',100:'#dcfce7',500:'#22a34a',600:'#16803a',700:'#14532d',800:'#104323' }, gold:'#f4c542' } } } };
+  </script>
+  <style>
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:#edf2e9;color:#17251b}
+    .glass{background:rgba(255,255,255,.92);backdrop-filter:blur(14px)}
+    .navitem{display:flex;align-items:center;gap:.75rem;width:100%;padding:.75rem 1rem;border-radius:13px;color:#526257;font-size:.88rem;font-weight:600;text-align:left}
+    .navitem:hover,.navitem.active{background:#e8f5e9;color:#14532d}
+    .field{width:100%;border:1px solid #dce5dc;border-radius:12px;padding:.75rem .9rem;background:white;outline:none;font-size:.88rem}
+    .field:focus{border-color:#16803a;box-shadow:0 0 0 3px #16803a18}
+    .btn{border-radius:12px;padding:.75rem 1rem;font-weight:700;font-size:.85rem;transition:.2s}
+    .btn-primary{background:#16803a;color:white}.btn-primary:hover{background:#14532d}
+    .btn-gold{background:#f4c542;color:#173b24}.btn-soft{background:#e8f5e9;color:#14532d}
+    .panel{background:white;border:1px solid #e7eee7;border-radius:18px;box-shadow:0 8px 28px #163d1d08}
+    .hidden{display:none!important}
+    .dash-shell{display:grid;grid-template-columns:220px minmax(0,1fr) 285px;gap:18px;max-width:1600px;margin:0 auto;padding:22px;min-height:calc(100vh - 64px)}
+    .dash-sidebar{background:#fff;border:1px solid #e5ecdf;border-radius:24px;padding:17px;display:flex;flex-direction:column;min-height:calc(100vh - 108px);box-shadow:0 12px 35px #173d1a0a}
+    .dash-main{min-width:0}.dash-right{display:flex;flex-direction:column;gap:16px}
+    .dash-topbar{background:#fff;border:1px solid #e5ecdf;border-radius:20px;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;box-shadow:0 8px 25px #173d1a08}
+    .dash-search{background:#f5f8f3;border:1px solid #edf1e9;border-radius:13px;padding:11px 14px;display:flex;align-items:center;gap:9px;max-width:390px;width:100%}
+    .dash-search input{background:transparent;outline:none;width:100%;font-size:12px}
+    .dash-hero{background:linear-gradient(115deg,#104323 0%,#176a37 58%,#2d8a4a 100%);color:white;border-radius:23px;padding:25px 28px;position:relative;overflow:hidden;min-height:190px}
+    .dash-hero:after{content:'';position:absolute;width:230px;height:230px;border:35px solid #ffffff12;border-radius:50%;right:8%;top:-105px}
+    .dash-hero:before{content:'';position:absolute;width:120px;height:120px;background:#f4c54222;border-radius:50%;right:20%;bottom:-75px}
+    .dash-tile{background:#fff;border:1px solid #e7eee3;border-radius:17px;padding:16px;text-align:left;transition:.2s;box-shadow:0 7px 22px #173d1a06}.dash-tile:hover{transform:translateY(-2px);border-color:#b9d7b7;box-shadow:0 12px 25px #173d1a10}
+    .dash-icon{width:38px;height:38px;border-radius:12px;background:#edf7e9;color:#176a37;display:grid;place-items:center;font-size:18px}
+    .dash-side-logo{height:35px;width:35px;object-fit:contain;background:#f7faf5;border-radius:10px;padding:4px}
+    @media(max-width:1100px){.dash-shell{grid-template-columns:205px minmax(0,1fr)}.dash-right{display:none}}
+    @media(max-width:700px){.dash-shell{display:block;padding:10px}.dash-sidebar{min-height:0;margin-bottom:12px;padding:12px}.dash-sidebar nav{display:flex;overflow:auto;gap:5px}.dash-sidebar .navitem{white-space:nowrap;width:auto;flex:0 0 auto;padding:9px 12px}.dash-sidebar .sidebar-brand{display:none}.dash-sidebar .sidebar-user{display:none}.dash-topbar{padding:10px;margin-bottom:12px}.dash-search{max-width:none}.dash-hero{padding:21px;min-height:175px}}
+    @media print{body{background:white}.no-print{display:none!important}#printArea{display:block!important;position:absolute;inset:0;padding:25px}.print-card{border:2px solid #14532d!important;box-shadow:none!important}}
+
+    /* Login visual: slideshow foto asrama dengan lapisan kaca transparan */
+    .login-stage{background:linear-gradient(110deg,#172554 0 50%,#53636a 50% 100%);padding-top:22px;padding-bottom:22px}
+    .login-shell{isolation:isolate;border:2px solid rgba(220,245,255,.8);box-shadow:0 25px 70px rgba(4,18,38,.38);background:#183a4b}
+    .login-slides,.login-shade{position:absolute;inset:0;z-index:-1}
+    .login-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.035);transition:opacity 1.2s ease,transform 7s ease}
+    .login-slide.is-active{opacity:1;transform:scale(1)}
+    .login-slide[data-slide="0"]{background-image:url("foto%20asrama.jpg")}
+    .login-slide[data-slide="1"]{background-image:url("foto%202.jpg")}
+    .login-slide[data-slide="2"]{background-image:url("foto%203.jpg")}
+    .login-slide[data-slide="3"]{background-image:url("foto%204.jpg")}
+    .login-shade{z-index:0;background:linear-gradient(180deg,rgba(8,37,56,.45),rgba(13,39,58,.20) 45%,rgba(5,39,61,.55))}
+    .login-glass{border:1.5px solid rgba(255,255,255,.55);border-radius:22px;background:rgba(25,48,62,.42);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);box-shadow:0 18px 45px rgba(0,0,0,.24)}
+    .login-input{width:100%;border:0;border-bottom:1.5px solid rgba(255,255,255,.85);background:transparent;color:white;padding:.7rem .1rem;outline:none;font-size:.86rem}
+    .login-input::placeholder{color:rgba(255,255,255,.58)}
+    .login-input:focus{border-color:#f4c542}
+    .login-submit{background:#f4c542;color:#173b24;box-shadow:0 7px 18px rgba(0,0,0,.16)}
+    .login-submit:hover{background:#ffda68;transform:translateY(-1px)}
+    .login-mark{width:42px;height:42px;border:2px solid white;border-radius:50%;display:grid;place-items:center;color:white;font-size:23px;font-weight:800;background:rgba(255,255,255,.13)}
+    .login-online-dot{width:8px;height:8px;border-radius:50%;background:#f4c542;box-shadow:0 0 0 4px rgba(244,197,66,.18)}
+    .slide-dot{height:7px;width:7px;border-radius:99px;background:rgba(255,255,255,.55);transition:.25s}
+    .slide-dot.is-active{width:24px;background:#f4c542}
+    @media(max-width:640px){.login-stage{padding:12px}.login-shell{min-height:calc(100vh - 90px);border-radius:22px}.login-topbar{padding:15px}.login-glass{padding:22px}.login-shell>div:nth-child(4){min-height:calc(100vh - 190px)}}
+
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="app">
+    <header id="siteHeader" class="bg-usk-800 text-white no-print">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5" id="brandLogos">
+            <img data-logo="asrama" src="logo-asrama.png" onerror="this.style.display='none'" class="w-10 h-10 object-contain bg-white rounded-lg p-1" alt="Logo UPT Asrama">
+            <img data-logo="papk" src="logo-papk.png" onerror="this.style.display='none'" class="w-10 h-10 object-contain bg-white rounded-lg p-1" alt="Logo UPT PAPK">
+            <img data-logo="upkm" src="logo-upkm-kipk.png" onerror="this.style.display='none'" class="w-10 h-10 object-contain bg-white rounded-lg p-1" alt="Logo UPKM KIPK">
+          </div>
+          <div class="min-w-0"><p class="text-[10px] tracking-[.18em] text-green-200 font-bold uppercase">Universitas Syiah Kuala</p><h1 class="font-extrabold text-sm sm:text-base leading-tight truncate">Portal Layanan Terpadu Asrama KIPK</h1></div>
+        </div>
+        <div class="flex items-center gap-2"><span id="headerUser" class="hidden sm:block text-xs text-green-100"></span><button id="topLogout" class="hidden btn bg-white/10 hover:bg-white/20 text-white">Keluar</button></div>
+      </div>
+    </header>
+
+    <main id="authView" class="login-stage min-h-[calc(100vh-64px)] flex items-center justify-center p-3 sm:p-6">
+      <div class="login-shell relative w-full max-w-6xl min-h-[690px] sm:min-h-[650px] rounded-[30px] overflow-hidden">
+        <div class="login-slides" aria-hidden="true">
+          <div class="login-slide is-active" data-slide="0"></div>
+          <div class="login-slide" data-slide="1"></div>
+          <div class="login-slide" data-slide="2"></div>
+          <div class="login-slide" data-slide="3"></div>
+        </div>
+        <div class="login-shade"></div>
+        <div class="login-topbar relative z-10 flex items-center justify-between gap-3 px-5 sm:px-8 py-5">
+          <div class="flex items-center gap-2">
+            <div class="login-mark">A</div>
+            <div class="text-white"><p class="text-[9px] tracking-[.2em] font-extrabold text-green-100">UNIVERSITAS SYIAH KUALA</p><p class="font-extrabold text-xs sm:text-sm">PORTAL ASRAMA KIPK</p></div>
+          </div>
+          <div class="hidden md:flex items-center gap-8 text-white text-xs font-bold">
+            <a href="#home" class="hover:text-yellow-200">Beranda</a><a href="#layanan" class="hover:text-yellow-200">Layanan</a><a href="#kontak" class="hover:text-yellow-200">Kontak</a><a href="#tentang" class="hover:text-yellow-200">Tentang</a>
+          </div>
+          <div class="flex items-center gap-2 text-white text-xs font-bold"><span class="hidden sm:inline">Portal Terpadu</span><span class="login-online-dot"></span></div>
+        </div>
+        <div class="relative z-10 flex min-h-[570px] items-center justify-center px-4 py-5 sm:px-8">
+          <section class="login-glass w-full max-w-[430px] p-6 sm:p-8">
+            <div class="text-center mb-6">
+              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-2xl">⌂</div>
+              <p class="text-[10px] font-extrabold tracking-[.2em] text-green-50 uppercase">Layanan Pembinaan Asrama</p>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2" id="authHeading">Masuk Portal</h2>
+              <p class="text-xs text-white/80 mt-2">Sudah memiliki akun? Masuk untuk melanjutkan layanan.</p>
+            </div>
+            <div id="authNotice" class="hidden rounded-xl p-3 mb-4 text-sm"></div>
+            <form id="loginForm" class="space-y-4">
+              <label class="block text-xs font-bold text-white">Email<input required type="email" id="loginEmail" class="login-input mt-2" placeholder="nama@email.com"></label>
+              <label class="block text-xs font-bold text-white">Kata sandi<input required type="password" id="loginPassword" class="login-input mt-2" placeholder="Masukkan kata sandi"></label>
+              <button class="btn login-submit w-full mt-2" type="submit">Masuk ke Portal <span class="ml-2">→</span></button>
+            </form>
+            <div class="flex justify-between gap-3 mt-5 text-xs"><button id="forgotBtn" class="text-white font-bold hover:text-yellow-200">Lupa kata sandi?</button><button id="showRegister" class="text-yellow-200 font-extrabold hover:text-white">Daftar akun baru</button></div>
+            <div id="registerBox" class="hidden border-t border-white/30 mt-5 pt-5">
+              <h3 class="font-extrabold text-white mb-3">Pendaftaran akun</h3>
+              <div class="grid grid-cols-2 gap-2 mb-3"><button data-role="mahasiswa" class="rolePick btn btn-soft">🎓 Mahasiswa</button><button data-role="mentor" class="rolePick btn bg-white/20 text-white">🤝 Mentor</button></div>
+              <form id="registerForm" class="space-y-3">
+                <input id="regRole" type="hidden" value="mahasiswa">
+                <label class="block text-xs font-bold text-white">Nama lengkap<input required id="regName" class="login-input mt-1" placeholder="Nama sesuai identitas"></label>
+                <label class="block text-xs font-bold text-white">NPM<input required id="regNpm" class="login-input mt-1" placeholder="Nomor Pokok Mahasiswa"></label>
+                <label class="block text-xs font-bold text-white">Email<input required type="email" id="regEmail" class="login-input mt-1" placeholder="Email aktif"></label>
+                <label class="block text-xs font-bold text-white">Kata sandi<input required minlength="8" type="password" id="regPassword" class="login-input mt-1" placeholder="Minimal 8 karakter"></label>
+                <button class="btn login-submit w-full" type="submit">Daftar dan kirim konfirmasi email</button>
+              </form>
+              <p class="text-[10px] text-white/80 mt-3">Akun aktif setelah email dikonfirmasi. Pendaftaran mentor menunggu verifikasi administrator.</p>
+            </div>
+            <p class="text-[9px] text-white/70 mt-6 text-center">PORTAL LAYANAN TERPADU · ASRAMA MAHASISWA KIPK USK</p>
+          </section>
+        </div>
+        <div class="absolute bottom-4 left-0 right-0 z-10 flex justify-center gap-2" aria-label="Pilih foto latar">
+          <button class="slide-dot is-active" data-goto-slide="0" aria-label="Foto asrama 1"></button><button class="slide-dot" data-goto-slide="1" aria-label="Foto asrama 2"></button><button class="slide-dot" data-goto-slide="2" aria-label="Foto asrama 3"></button><button class="slide-dot" data-goto-slide="3" aria-label="Foto asrama 4"></button>
+        </div>
+      </div>
+    </main>
+
+    <div id="dashboardView" class="hidden dash-shell no-print">
+      <aside class="dash-sidebar">
+        <div class="sidebar-brand flex items-center gap-2 px-1 pb-4 border-b border-slate-100">
+          <img src="logo-asrama.png" class="dash-side-logo" alt="Logo UPT Asrama" onerror="this.style.display='none'">
+          <img src="logo-papk.png" class="dash-side-logo" alt="Logo UPT PAPK" onerror="this.style.display='none'">
+          <img src="logo-upkm-kipk.png" class="dash-side-logo" alt="Logo UPKM KIPK" onerror="this.style.display='none'">
+        </div>
+        <div class="sidebar-user flex items-center gap-3 px-1 py-5 border-b border-slate-100"><div id="avatarInitial" class="w-10 h-10 rounded-xl bg-usk-100 text-usk-700 font-extrabold grid place-items-center">U</div><div class="min-w-0"><p id="sideName" class="font-extrabold text-xs truncate">Pengguna</p><p id="sideRole" class="text-[9px] text-slate-500 uppercase tracking-wider mt-1">Peran</p></div></div>
+        <p class="text-[9px] font-extrabold tracking-[.16em] text-slate-400 px-3 mt-5 mb-2">MENU UTAMA</p>
+        <nav id="sideNav" class="space-y-1"></nav>
+        <div class="flex-1"></div><button id="sideLogout" class="navitem mt-5 text-red-600 hover:bg-red-50">↪ <span>Keluar</span></button>
+        <p class="sidebar-brand text-[9px] text-slate-400 mt-4 px-2">PORTAL ASRAMA KIPK · USK</p>
+      </aside>
+      <section class="dash-main">
+        <div class="dash-topbar">
+          <div class="dash-search"><span class="text-slate-400">⌕</span><input id="dashSearch" placeholder="Cari layanan atau menu..." aria-label="Cari menu"></div>
+          <div class="flex items-center gap-3"><button class="relative w-9 h-9 rounded-xl bg-green-50 text-usk-700" title="Notifikasi">♧<i class="absolute right-1 top-1 w-2 h-2 rounded-full bg-gold"></i></button><div class="hidden sm:block text-right"><p id="topUser" class="text-xs font-extrabold"></p><p class="text-[9px] text-slate-400">Portal Asrama KIPK</p></div><div id="topAvatar" class="w-9 h-9 rounded-full bg-gold text-usk-800 font-extrabold grid place-items-center">U</div></div>
+        </div>
+        <div class="flex flex-wrap justify-between items-end gap-3 mb-4"><div><p class="text-[10px] font-extrabold tracking-[.17em] text-usk-600 uppercase">Universitas Syiah Kuala</p><h2 id="pageTitle" class="text-2xl font-extrabold mt-1">Ringkasan</h2></div><div class="text-[10px] text-slate-500" id="todayLabel"></div></div>
+        <div id="pageContent"></div>
+      </section>
+      <aside class="dash-right">
+        <div class="panel p-4"><div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-sm">Informasi Terbaru</h3><span class="text-[10px] text-usk-700 font-bold">PORTAL</span></div><div id="rightAnnouncements" class="space-y-3"><div class="text-xs text-slate-400">Memuat informasi...</div></div><button id="rightAllInfo" class="btn btn-soft w-full mt-4 text-xs">Lihat semua informasi</button></div>
+        <div class="panel p-4"><h3 class="font-extrabold text-sm">Akses cepat</h3><div id="rightQuick" class="grid grid-cols-2 gap-2 mt-3"></div></div>
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-usk-800 to-green-600 text-white"><p class="text-[10px] tracking-widest font-bold text-green-100">LAYANAN ASRAMA</p><h3 class="font-extrabold mt-2">Bersama membangun karakter.</h3><p class="text-[10px] text-green-100 mt-2 leading-5">Portal terpadu pembinaan mahasiswa KIPK Universitas Syiah Kuala.</p></div>
+      </aside>
+    </div>
+    <div id="printArea" class="hidden"></div>
+  </div>
+
+<script>
+/* Isi dua nilai berikut dari Supabase: Project Settings > API. Gunakan anon/publishable key, JANGAN service_role key. */
+const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const configured = !SUPABASE_URL.includes("YOUR_PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const $ = (id)=>document.getElementById(id);
+const buildings = ["Kopma B","Kopma C","Kopma D","Kopma E","Rusunawa A","Rusunawa B","Kompas A","Kompas B","Kemenpera","Arun A","Arun B"];
+const state = {user:null,profile:null,role:null,page:"Ringkasan",data:[],selectedStudent:null};
+const navs = {
+ mahasiswa:[["Ringkasan","▦"],["Biodata","♙"],["Program","▤"],["Perizinan","✉"],["Kartu Tanda Asrama","▣"],["Sertifikat Kelulusan","🏅"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]],
+ mentor:[["Ringkasan","▦"],["Profil Mentor","♙"],["Data Mahasiswa","♧"],["Program","▤"],["Perizinan","✉"],["Kartu Tanda Mentor","▣"],["Informasi Gaji","Rp"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]],
+ admin:[["Ringkasan","▦"],["Data Mahasiswa","♧"],["Data Mentor","♙"],["Perizinan","✉"],["Program & Laporan","▤"],["Gaji Mentor","Rp"],["Terbitkan Sertifikat","🏅"],["Surat Pemanggilan","▤"],["Informasi","ⓘ"],["Pengaturan Akun","⚙"]]
+};
+function notice(msg,ok=false){const n=$("authNotice");n.textContent=msg;n.className=`rounded-xl p-3 mb-4 text-sm ${ok?'bg-green-50 text-green-800':'bg-red-50 text-red-700'}`;}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function val(id){return $(id)?.value?.trim()||""}
+function fmtDate(d){return d?new Date(d).toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"}):"-"}
+function statusPill(s){let c=s==="Disetujui"||s==="Aktif"?"bg-green-100 text-green-800":s==="Ditolak"?"bg-red-100 text-red-700":"bg-amber-100 text-amber-800";return `<span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${c}">${esc(s||"Menunggu")}</span>`}
+function showAuth(){ $("authView").classList.remove("hidden");$("dashboardView").classList.add("hidden");$("siteHeader").classList.remove("hidden");$("topLogout").classList.add("hidden");$("headerUser").classList.add("hidden"); }
+function showDashboard(){ $("authView").classList.add("hidden");$("siteHeader").classList.add("hidden");$("dashboardView").classList.remove("hidden");$("topLogout").classList.add("hidden");$("topUser").textContent=state.profile?.full_name||state.user.email;$("sideName").textContent=state.profile?.full_name||state.user.email;$("sideRole").textContent=state.role;$("avatarInitial").textContent=(state.profile?.full_name||"U").slice(0,1).toUpperCase();$("topAvatar").textContent=(state.profile?.full_name||"U").slice(0,1).toUpperCase();$("todayLabel").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});renderNav();renderPage();renderRightPanel();$("rightAllInfo").onclick=()=>{state.page="Informasi";renderNav();renderPage();};$("dashSearch").oninput=e=>{let q=e.target.value.toLowerCase();document.querySelectorAll("#sideNav [data-page]").forEach(b=>b.classList.toggle("hidden",!b.dataset.page.toLowerCase().includes(q)));};}
+async function renderRightPanel(){const quick=state.role==="admin"?[["♧","Mahasiswa","Data Mahasiswa"],["♙","Mentor","Data Mentor"],["✉","Perizinan","Perizinan"],["▤","Informasi","Informasi"]]:state.role==="mentor"?[["♧","Mahasiswa","Data Mahasiswa"],["▤","Program","Program"],["✉","Perizinan","Perizinan"],["Rp","Gaji","Informasi Gaji"]]:[["♙","Biodata","Biodata"],["▤","Program","Program"],["✉","Izin","Perizinan"],["▣","Kartu","Kartu Tanda Asrama"]];$("rightQuick").innerHTML=quick.map(([ic,t,p])=>`<button data-quick="${p}" class="rounded-xl bg-slate-50 hover:bg-green-50 p-3 text-left"><span class="text-usk-700 font-extrabold">${ic}</span><p class="text-[10px] font-bold mt-1">${t}</p></button>`).join("");document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{state.page=b.dataset.quick;renderNav();renderPage();});try{let rows=await load("announcements");$("rightAnnouncements").innerHTML=rows.slice(0,4).map(x=>`<button data-info="${x.id}" class="block w-full text-left border-b last:border-0 border-slate-100 pb-3"><span class="text-[9px] font-bold text-usk-600">${esc(x.category||"INFORMASI")}</span><p class="text-xs font-extrabold mt-1">${esc(x.title)}</p><p class="text-[9px] text-slate-400 mt-1">${fmtDate(x.created_at)}</p></button>`).join("")||`<p class="text-xs text-slate-400">Belum ada informasi terbaru.</p>`;document.querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>{state.page="Informasi";renderNav();renderPage();});}catch(e){$("rightAnnouncements").innerHTML=`<p class="text-xs text-slate-400">Informasi belum tersedia.</p>`;}}
+
+function renderNav(){ $("sideNav").innerHTML=navs[state.role].map(([n,i])=>`<button class="navitem ${state.page===n?'active':''}" data-page="${esc(n)}"><span class="w-5 text-center text-base">${i}</span><span>${esc(n)}</span></button>`).join("");document.querySelectorAll("#sideNav [data-page]").forEach(b=>b.onclick=()=>{state.page=b.dataset.page;renderNav();renderPage();});}
+async function getProfile(){let {data,error}=await db.from("profiles").select("*").eq("id",state.user.id).single();if(error)throw error;state.profile=data;state.role=data.role;}
+async function load(table,query){let q=db.from(table).select("*");if(query)q=query(q);let {data,error}=await q.order("created_at",{ascending:false});if(error)throw error;return data||[];}
+async function uploadFile(file,folder){if(!file)return null;let safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${state.user.id}/${Date.now()}-${safe}`;let {error}=await db.storage.from("portal-files").upload(`${folder}/${path}`,file,{upsert:false});if(error)throw error;let {data}=db.storage.from("portal-files").getPublicUrl(`${folder}/${path}`);return data.publicUrl;}
+function card(title,body,extra=""){return `<div class="panel p-5 ${extra}"><h3 class="font-extrabold">${title}</h3><div class="mt-4">${body}</div></div>`}
+function input(label,id,placeholder="",type="text",required=false){return `<label class="block text-xs font-bold text-slate-600">${label}<input id="${id}" type="${type}" ${required?"required":""} placeholder="${placeholder}" class="field mt-1"></label>`}
+function selectField(label,id,options,required=false){return `<label class="block text-xs font-bold text-slate-600">${label}<select id="${id}" class="field mt-1" ${required?"required":""}><option value="">Pilih ${label.toLowerCase()}</option>${options.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>`}
+function btn(text,id="actionBtn"){return `<button id="${id}" class="btn btn-primary">${text}</button>`}
+function table(headers,rows){return `<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[600px]"><thead><tr class="text-slate-500 bg-slate-50">${headers.map(h=>`<th class="p-3 font-extrabold">${h}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${headers.length}" class="p-5 text-center text-slate-400">Belum ada data.</td></tr>`}</tbody></table></div>`}
+function row(cells){return `<tr class="border-t border-slate-100">${cells.map(c=>`<td class="p-3 align-top">${c}</td>`).join("")}</tr>`}
+async function renderPage(){const p=state.page;$("pageTitle").textContent=p;const el=$("pageContent");el.innerHTML=`<div class="panel p-6 text-sm text-slate-500">Memuat data...</div>`;try{
+if(p==="Ringkasan"){let intro=state.role==="mahasiswa"?"Pantau aktivitas pembinaan, akses layanan asrama, dan kelola kebutuhan administrasi dalam satu tempat.":state.role==="mentor"?"Kelola kegiatan mentoring, pantau mahasiswa binaan, dan kirim laporan pembinaan dengan mudah.":"Pantau dan kelola seluruh layanan pembinaan, data penghuni, mentor, dan administrasi asrama.";let tiles=state.role==="mahasiswa"?[["♙","Biodata","Lengkapi data diri","Biodata"],["▤","Program","Laporan pembinaan","Program"],["✉","Perizinan","Ajukan izin online","Perizinan"],["▣","Kartu Asrama","Identitas digital","Kartu Tanda Asrama"],["🏅","Sertifikat","Sertifikat kelulusan","Sertifikat Kelulusan"],["ⓘ","Informasi","Pengumuman terbaru","Informasi"]]:state.role==="mentor"?[["♙","Profil Mentor","Data dan rekening","Profil Mentor"],["♧","Mahasiswa Binaan","Daftar mahasiswa","Data Mahasiswa"],["▤","Laporan Program","Kehadiran dan masalah","Program"],["✉","Perizinan","Layanan izin","Perizinan"],["▣","Kartu Mentor","Identitas mentor","Kartu Tanda Mentor"],["Rp","Informasi Gaji","Riwayat pencairan","Informasi Gaji"]]:[["♧","Data Mahasiswa","Kelola penghuni","Data Mahasiswa"],["♙","Data Mentor","Kelola mentor","Data Mentor"],["✉","Perizinan","Tinjau permohonan","Perizinan"],["▤","Program & Laporan","Pantau pembinaan","Program & Laporan"],["🏅","Sertifikat","Terbitkan sertifikat","Terbitkan Sertifikat"],["ⓘ","Informasi","Kelola pengumuman","Informasi"]];let body=`<div class="dash-hero mb-5"><div class="relative z-10 max-w-xl"><span class="inline-flex rounded-full bg-white/15 px-3 py-1 text-[9px] tracking-widest font-bold text-green-50">PORTAL LAYANAN TERPADU</span><h3 class="text-2xl sm:text-3xl font-extrabold mt-4">Selamat datang, ${esc((state.profile.full_name||"Pengguna").split(" ")[0])}!</h3><p class="text-xs sm:text-sm text-green-50/90 mt-2 leading-6">${intro}</p><button data-hero-go="${state.role==="mahasiswa"?"Biodata":state.role==="mentor"?"Data Mahasiswa":"Data Mahasiswa"}" class="btn btn-gold mt-5 text-xs">Mulai jelajahi layanan <span class="ml-2">→</span></button></div><div class="absolute right-7 bottom-5 text-6xl opacity-20">${state.role==="mahasiswa"?"🎓":state.role==="mentor"?"🤝":"🏛️"}</div></div><div class="flex items-center justify-between mb-3"><div><h3 class="font-extrabold text-sm">Layanan utama</h3><p class="text-[10px] text-slate-500 mt-1">Pilih layanan yang ingin kamu buka.</p></div><span class="text-[9px] font-bold text-usk-700 bg-green-50 px-3 py-1.5 rounded-full">${state.role.toUpperCase()}</span></div><div class="grid grid-cols-2 xl:grid-cols-3 gap-3">${tiles.map(([ic,t,desc,p])=>`<button data-tile="${p}" class="dash-tile"><div class="dash-icon">${ic}</div><p class="font-extrabold text-xs mt-3">${t}</p><p class="text-[10px] text-slate-500 mt-1 leading-4">${desc}</p><p class="text-[10px] text-usk-700 font-bold mt-3">Buka layanan →</p></button>`).join("")}</div><div class="panel p-4 mt-5"><div class="flex justify-between items-center"><div><h3 class="font-extrabold text-sm">Pusat aktivitas</h3><p class="text-[10px] text-slate-500 mt-1">Akses informasi dan layanan secara berkala.</p></div><span class="text-xl">✦</span></div><p class="text-xs text-slate-500 mt-3">Pastikan biodata dan informasi kontak selalu diperbarui agar proses pembinaan dan komunikasi berjalan lancar.</p></div>`;el.innerHTML=body;document.querySelectorAll("[data-tile]").forEach(b=>b.onclick=()=>{state.page=b.dataset.tile;renderNav();renderPage();});$("pageContent").querySelector("[data-hero-go]").onclick=e=>{state.page=e.currentTarget.dataset.heroGo;renderNav();renderPage();};}
+else if(p==="Biodata"||p==="Profil Mentor"){let d=state.profile;el.innerHTML=card("Lengkapi "+(p==="Biodata"?"biodata mahasiswa":"profil mentor"),`<form id="profileForm" class="grid sm:grid-cols-2 gap-3">
+${input("Nama lengkap","f_name","Nama lengkap","text",true)}${input("NPM","f_npm","NPM","text",true)}
+${input("Program studi","f_prodi","Program studi")}${p==="Biodata"?selectField("Gedung","f_building",buildings):input("Nomor rekening BSI","f_bsi","Nomor rekening")}
+${p==="Biodata"?`${input("Alamat","f_address","Alamat domisili")}${input("Nama ayah","f_father","Nama ayah")}${input("Kontak ayah","f_fatherphone","08...","tel")}${input("Nama ibu","f_mother","Nama ibu")}${input("Kontak ibu","f_motherphone","08...","tel")}`:input("Instagram","f_ig","@username")}
+<label class="text-xs font-bold text-slate-600">Foto profil<input id="f_photo" type="file" accept="image/*" class="field mt-1"></label><div class="sm:col-span-2">${btn("Simpan biodata","saveProfile")}</div></form>`);$("f_name").value=d.full_name||"";$("f_npm").value=d.npm||"";$("f_prodi").value=d.prodi||"";if(p==="Biodata"){for(let [id,k] of [["f_building","building"],["f_address","address"],["f_father","father_name"],["f_fatherphone","father_phone"],["f_mother","mother_name"],["f_motherphone","mother_phone"]])$(id).value=d[k]||"";}else{$("f_bsi").value=d.bsi_account||"";$("f_ig").value=d.instagram||"";}$("profileForm").onsubmit=async e=>{e.preventDefault();try{let photo=await uploadFile($("f_photo").files[0],"profiles");let patch={full_name:val("f_name"),npm:val("f_npm"),prodi:val("f_prodi")};if(p==="Biodata")Object.assign(patch,{building:val("f_building"),address:val("f_address"),father_name:val("f_father"),father_phone:val("f_fatherphone"),mother_name:val("f_mother"),mother_phone:val("f_motherphone")});else Object.assign(patch,{bsi_account:val("f_bsi"),instagram:val("f_ig")});if(photo)patch.photo_url=photo;let {error}=await db.from("profiles").update(patch).eq("id",state.user.id);if(error)throw error;await getProfile();alert("Data berhasil disimpan.");renderPage();}catch(x){alert(x.message)}};}
+else if(p==="Program"||p==="Program & Laporan"){let rows=await load("program_reports",q=>state.role==="mahasiswa"?q.eq("student_id",state.user.id):state.role==="mentor"?q.eq("mentor_id",state.user.id):q);let html=rows.map(x=>row([esc(x.month_label),esc(x.report_type),esc(x.title||"-"),esc(x.description||"-"),statusPill(x.status||"Terkirim"),x.file_url?`<a class="text-usk-700 underline" target="_blank" href="${esc(x.file_url)}">Lihat berkas</a>`:"-"])).join("");let form=state.role==="mentor"?`<form id="reportForm" class="grid sm:grid-cols-2 gap-3 border-b pb-5 mb-5">${input("Bulan/periode (bebas)","r_month","Contoh: Januari 2027 / Periode 1", "text",true)}${selectField("Jenis laporan","r_type",["Kehadiran","Permasalahan mahasiswa"],true)}${input("Judul","r_title","Judul laporan","text",true)}<label class="text-xs font-bold text-slate-600">Mahasiswa (NPM)<input id="r_student" class="field mt-1" placeholder="NPM mahasiswa"></label><label class="sm:col-span-2 text-xs font-bold text-slate-600">Uraian<textarea id="r_desc" class="field mt-1" rows="3"></textarea></label><label class="text-xs font-bold text-slate-600">Lampiran<input id="r_file" type="file" class="field mt-1"></label><div class="flex items-end">${btn("Kirim laporan","sendReport")}</div></form>`:"";el.innerHTML=card("Laporan program dan pembinaan",form+table(["Periode","Jenis","Judul","Uraian","Status","Lampiran"],html));if(state.role==="mentor")$("reportForm").onsubmit=async e=>{e.preventDefault();try{let students=await load("profiles",q=>q.eq("role","mahasiswa").eq("npm",val("r_student")));if(!students.length)throw Error("Mahasiswa dengan NPM tersebut tidak ditemukan.");let url=await uploadFile($("r_file").files[0],"reports");let {error}=await db.from("program_reports").insert({mentor_id:state.user.id,student_id:students[0].id,month_label:val("r_month"),report_type:val("r_type"),title:val("r_title"),description:val("r_desc"),file_url:url});if(error)throw error;alert("Laporan terkirim.");renderPage();}catch(x){alert(x.message)}};}
+else if(p==="Perizinan"){let rows=await load("permits",q=>state.role==="mahasiswa"?q.eq("student_id",state.user.id):state.role==="mentor"?q.eq("student_id",state.user.id):q);let form=state.role!=="admin"?`<form id="permitForm" class="grid sm:grid-cols-2 gap-3 border-b pb-5 mb-5">${input("Hari/tanggal berangkat","p_start","", "date",true)}${input("Hari/tanggal kembali","p_end","","date",true)}<label class="sm:col-span-2 text-xs font-bold text-slate-600">Keperluan<textarea id="p_reason" class="field mt-1" rows="3" required></textarea></label><label class="text-xs font-bold text-slate-600">Bukti pendukung<input id="p_file" type="file" class="field mt-1"></label><div class="flex items-end">${btn("Ajukan perizinan","sendPermit")}</div></form>`:"";let html=rows.map(x=>row([fmtDate(x.start_date),fmtDate(x.end_date),esc(x.reason),statusPill(x.status),x.proof_url?`<a target="_blank" class="underline text-usk-700" href="${esc(x.proof_url)}">Bukti</a>`:"-",state.role==="admin"?`<button class="text-green-700 font-bold" data-approve="${x.id}">Setujui</button> · <button class="text-red-600 font-bold" data-reject="${x.id}">Tolak</button>`:x.status==="Disetujui"?`<button class="text-usk-700 font-bold" data-printpermit="${x.id}">Cetak kartu</button>`:"-"])).join("");el.innerHTML=card("Layanan perizinan",form+table(["Berangkat","Kembali","Keperluan","Status","Bukti","Tindakan"],html));if(state.role!=="admin")$("permitForm").onsubmit=async e=>{e.preventDefault();try{let url=await uploadFile($("p_file").files[0],"permits");let {error}=await db.from("permits").insert({student_id:state.user.id,start_date:val("p_start"),end_date:val("p_end"),reason:val("p_reason"),proof_url:url});if(error)throw error;alert("Permohonan izin berhasil dikirim.");renderPage();}catch(x){alert(x.message)}};document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>permitStatus(b.dataset.approve,"Disetujui"));document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>permitStatus(b.dataset.reject,"Ditolak"));document.querySelectorAll("[data-printpermit]").forEach(b=>b.onclick=()=>printPermit(rows.find(x=>x.id===b.dataset.printpermit)));}
+else if(p==="Data Mahasiswa"||p==="Data Mentor"){let role=p==="Data Mahasiswa"?"mahasiswa":"mentor";let rows=await load("profiles",q=>q.eq("role",role));if(state.role==="mentor"&&role==="mahasiswa")rows=rows.filter(x=>x.building===state.profile.building);let html=rows.map(x=>row([esc(x.full_name),esc(x.npm),esc(x.prodi||"-"),esc(x.building||"-"),esc(x.email||"-"),state.role==="admin"?`<button class="text-red-600 font-bold" data-delete="${x.id}">Hapus</button>`:"Lihat"])).join("");let add=state.role==="admin"?`<p class="text-xs text-slate-500 mb-3">Akun dibuat melalui pendaftaran mandiri. Perubahan data profil dapat dilakukan pengguna atau administrator.</p>`:"";el.innerHTML=card(p,add+table(["Nama","NPM","Prodi","Gedung","Email","Aksi"],html));document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus/arsipkan profil ini?")){let {error}=await db.from("profiles").update({account_status:"nonaktif"}).eq("id",b.dataset.delete);if(error)alert(error.message);else renderPage();}});}
+else if(p==="Informasi"){let rows=await load("announcements");let html=rows.map(x=>`<div class="border-b last:border-0 py-4"><div class="flex justify-between gap-2">${statusPill(x.category||"Informasi")}<span class="text-[10px] text-slate-400">${fmtDate(x.created_at)}</span></div><h4 class="font-extrabold mt-2">${esc(x.title)}</h4><p class="text-sm text-slate-600 mt-1 whitespace-pre-wrap">${esc(x.body)}</p>${x.file_url?`<a class="text-usk-700 underline text-xs" target="_blank" href="${esc(x.file_url)}">Buka lampiran</a>`:""}</div>`).join("");let form=state.role==="admin"?`<form id="infoForm" class="grid gap-3 border-b pb-5 mb-4">${input("Judul","i_title","Judul informasi","text",true)}<label class="text-xs font-bold">Isi informasi<textarea id="i_body" class="field mt-1" rows="3" required></textarea></label>${selectField("Kategori","i_cat",["Informasi","Pengumuman","Surat Pemanggilan"])}<label class="text-xs font-bold">Lampiran<input type="file" id="i_file" class="field mt-1"></label>${btn("Terbitkan informasi","publishInfo")}</form>`:"";el.innerHTML=card("Pusat informasi",form+(html||`<p class="text-sm text-slate-400">Belum ada informasi diterbitkan.</p>`));if(state.role==="admin")$("infoForm").onsubmit=async e=>{e.preventDefault();try{let url=await uploadFile($("i_file").files[0],"announcements");let {error}=await db.from("announcements").insert({title:val("i_title"),body:val("i_body"),category:val("i_cat"),file_url:url,created_by:state.user.id});if(error)throw error;renderPage();}catch(x){alert(x.message)}};}
+else if(p==="Kartu Tanda Asrama"||p==="Kartu Tanda Mentor"){let d=state.profile;el.innerHTML=card("Kartu identitas digital",`<div class="print-card max-w-xl mx-auto border-2 border-usk-700 rounded-2xl p-5 bg-white"><div class="flex items-center gap-3 border-b pb-3"><div class="flex gap-1"><img src="logo-asrama.png" class="w-9 h-9 object-contain" onerror="this.style.display='none'"><img src="logo-upkm-kipk.png" class="w-9 h-9 object-contain" onerror="this.style.display='none'"></div><div><p class="text-[9px] font-bold text-usk-700">UNIVERSITAS SYIAH KUALA</p><p class="font-extrabold text-sm">KARTU TANDA ${state.role==="mentor"?"MENTOR":"ASRAMA"}</p></div></div><div class="flex gap-4 py-5"><div class="w-20 h-24 rounded-lg bg-slate-100 overflow-hidden">${d.photo_url?`<img src="${esc(d.photo_url)}" class="w-full h-full object-cover">`:"<div class='h-full grid place-items-center text-3xl'>♙</div>"}</div><div class="text-xs space-y-2"><p><b>Nama:</b> ${esc(d.full_name)}</p><p><b>NPM:</b> ${esc(d.npm)}</p><p><b>Prodi:</b> ${esc(d.prodi||"-")}</p><p><b>Gedung:</b> ${esc(d.building||"-")}</p><p><b>Kamar:</b> ${esc(d.room||"Belum diatur")}</p></div></div><div class="flex justify-center"><div id="idQr"></div></div><p class="text-[9px] text-center text-slate-500 mt-2">Pindai untuk memeriksa identitas melalui portal.</p></div><div class="text-center mt-4">${btn("Cetak / Simpan PDF","printId")}</div>`);new QRCode($("idQr"),{text:`${location.origin}${location.pathname}#verify=${state.user.id}`,width:105,height:105});$("printId").onclick=()=>window.print();}
+else if(p==="Sertifikat Kelulusan"){let c=await load("certificates",q=>q.eq("student_id",state.user.id));el.innerHTML=card("Sertifikat kelulusan asrama",c.length?c.map(x=>`<div class="p-4 bg-green-50 rounded-xl flex justify-between items-center gap-3"><div><b class="text-sm">${esc(x.title)}</b><p class="text-xs text-slate-500">${fmtDate(x.issued_at)}</p></div><a class="btn btn-soft" target="_blank" href="${esc(x.file_url)}">Unduh</a></div>`).join(""):`<p class="text-sm text-slate-500">Sertifikat belum diterbitkan oleh administrator.</p>`);}
+else if(p==="Terbitkan Sertifikat"){let students=await load("profiles",q=>q.eq("role","mahasiswa"));el.innerHTML=card("Terbitkan sertifikat kelulusan",`<form id="certForm" class="grid sm:grid-cols-2 gap-3">${selectField("Mahasiswa","c_student",students.map(s=>`${s.full_name} | ${s.npm}`),true)}${input("Judul sertifikat","c_title","Sertifikat Kelulusan Asrama","text",true)}<label class="text-xs font-bold">File sertifikat (PDF)<input id="c_file" type="file" accept="application/pdf,image/*" required class="field mt-1"></label><div class="flex items-end">${btn("Terbitkan sertifikat","issueCert")}</div></form>`);$("certForm").onsubmit=async e=>{e.preventDefault();try{let s=students.find(x=>`${x.full_name} | ${x.npm}`===val("c_student"));let url=await uploadFile($("c_file").files[0],"certificates");let {error}=await db.from("certificates").insert({student_id:s.id,title:val("c_title"),file_url:url,issued_by:state.user.id});if(error)throw error;alert("Sertifikat diterbitkan.");}catch(x){alert(x.message)}};}
+else if(p==="Gaji Mentor"||p==="Informasi Gaji"){let rows=await load("mentor_payments",q=>state.role==="mentor"?q.eq("mentor_id",state.user.id):q);let html=rows.map(x=>row([esc(x.period_label),`Rp ${Number(x.gross_amount||500000).toLocaleString("id-ID")}`,`Rp ${Number(x.tax_amount||0).toLocaleString("id-ID")}`,`Rp ${Number(x.net_amount||0).toLocaleString("id-ID")}`,statusPill(x.status)] )).join("");let form=state.role==="admin"?`<form id="payForm" class="grid sm:grid-cols-2 gap-3 mb-5 border-b pb-5">${selectField("Mentor","pay_mentor",(await load("profiles",q=>q.eq("role","mentor"))).map(x=>`${x.full_name} | ${x.npm}`),true)}${input("Periode","pay_period","Januari 2027","text",true)}${input("Potongan PPh (rupiah)","pay_tax","0","number",true)}${selectField("Status","pay_status",["Diproses","Dicairkan"],true)}<div class="sm:col-span-2">${btn("Simpan riwayat gaji","savePay")}</div></form>`:"";el.innerHTML=card("Riwayat informasi gaji",form+table(["Periode","Bruto","PPh","Diterima","Status"],html));if(state.role==="admin")$("payForm").onsubmit=async e=>{e.preventDefault();try{let mentors=await load("profiles",q=>q.eq("role","mentor"));let m=mentors.find(x=>`${x.full_name} | ${x.npm}`===val("pay_mentor"));let tax=Number(val("pay_tax")||0),gross=500000;let {error}=await db.from("mentor_payments").insert({mentor_id:m.id,period_label:val("pay_period"),gross_amount:gross,tax_amount:tax,net_amount:gross-tax,status:val("pay_status")});if(error)throw error;alert("Riwayat gaji tersimpan.");renderPage();}catch(x){alert(x.message)}};}
+else if(p==="Surat Pemanggilan"){let students=await load("profiles",q=>q.eq("role","mahasiswa"));let reports=await load("program_reports");let eligible=students.filter(s=>reports.some(r=>r.student_id===s.id&&r.report_type==="Permasalahan mahasiswa"));el.innerHTML=card("Terbitkan surat pemanggilan",`<p class="text-xs text-slate-500 mb-4">Daftar mahasiswa di bawah memiliki laporan permasalahan dari mentor.</p><form id="callForm" class="grid gap-3">${selectField("Mahasiswa","call_student",eligible.map(s=>`${s.full_name} | ${s.npm}`),true)}${input("Judul surat","call_title","Surat Pemanggilan","text",true)}<label class="text-xs font-bold">Isi/pesan<textarea id="call_body" class="field mt-1" rows="4" required></textarea></label>${btn("Terbitkan surat pemanggilan","publishCall")}</form>`);$("callForm").onsubmit=async e=>{e.preventDefault();try{let s=eligible.find(x=>`${x.full_name} | ${x.npm}`===val("call_student"));let {error}=await db.from("announcements").insert({title:val("call_title"),body:val("call_body"),category:"Surat Pemanggilan",created_by:state.user.id,target_student_id:s.id});if(error)throw error;alert("Surat pemanggilan tampil pada informasi mahasiswa.");}catch(x){alert(x.message)}};}
+else if(p==="Pengaturan Akun"){el.innerHTML=card("Keamanan akun",`<p class="text-sm text-slate-500 mb-4">Kirim tautan pengaturan ulang kata sandi ke email akun yang sedang digunakan.</p>${btn("Kirim tautan ubah kata sandi","resetPassword")}`);$("resetPassword").onclick=async()=>{let {error}=await db.auth.resetPasswordForEmail(state.user.email,{redirectTo:location.origin+location.pathname});alert(error?error.message:"Tautan pengaturan ulang dikirim ke email terdaftar.");};}
+}catch(e){el.innerHTML=card("Tidak dapat memuat data",`<p class="text-sm text-red-600">${esc(e.message)}</p><p class="text-xs text-slate-500 mt-2">Periksa konfigurasi Supabase, tabel, dan kebijakan RLS.</p>`);}}
+function stat(a,b,p){return `<button data-page="${p}" class="text-left rounded-xl bg-green-50 p-4 hover:bg-green-100"><p class="text-xs text-usk-700 font-bold">${a}</p><p class="text-[11px] text-slate-500 mt-1">${b}</p></button>`;}
+async function permitStatus(id,status){let {error}=await db.from("permits").update({status,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error)alert(error.message);else renderPage();}
+function printPermit(x){let html=`<div class="print-card border-2 border-usk-700 rounded-2xl p-8 max-w-2xl mx-auto"><h2 class="text-center font-extrabold text-xl text-usk-800">KARTU BUKTI PERIZINAN ASRAMA</h2><p class="text-center text-xs mt-1">Universitas Syiah Kuala · Asrama Mahasiswa KIPK</p><hr class="my-5"><p><b>Nama:</b> ${esc(state.profile.full_name)}</p><p><b>NPM:</b> ${esc(state.profile.npm)}</p><p><b>Hari/tanggal izin:</b> ${fmtDate(x.start_date)}</p><p><b>Hari/tanggal kembali:</b> ${fmtDate(x.end_date)}</p><p><b>Keperluan:</b> ${esc(x.reason)}</p><div class="flex justify-center my-5"><div id="permitQr"></div></div><p class="text-center text-xs">Disetujui secara elektronik oleh</p><p class="text-center font-bold mt-1">Aditya Rivaldi, S.H., L.Lm</p><p class="text-center text-xs">Kepala Unit Pembinaan Karakter Mahasiswa KIPK Asrama</p><p class="text-[9px] text-center text-slate-400 mt-5">Validasi melalui QR pada portal. Dokumen elektronik.</p></div>`;$("printArea").innerHTML=html;$("printArea").classList.remove("hidden");new QRCode($("permitQr"),{text:`${location.origin}${location.pathname}#permit=${x.id}`,width:110,height:110});window.print();setTimeout(()=>$("printArea").classList.add("hidden"),800);}
+$("loginForm").onsubmit=async e=>{e.preventDefault();if(!configured)return notice("Konfigurasikan SUPABASE_URL dan SUPABASE_ANON_KEY pada bagian JavaScript terlebih dahulu.");try{let {data,error}=await db.auth.signInWithPassword({email:val("loginEmail"),password:val("loginPassword")});if(error)throw error;state.user=data.user;await getProfile();if(state.profile.account_status!=="aktif")throw Error(state.profile.account_status==="menunggu_verifikasi"?"Pendaftaran mentor masih menunggu verifikasi administrator.":"Akun ini tidak aktif. Hubungi administrator.");state.page="Ringkasan";showDashboard();}catch(x){notice(x.message)}};
+$("registerForm").onsubmit=async e=>{e.preventDefault();if(!configured)return notice("Konfigurasikan Supabase terlebih dahulu.");try{let {data,error}=await db.auth.signUp({email:val("regEmail"),password:val("regPassword"),options:{data:{full_name:val("regName"),npm:val("regNpm"),role:val("regRole")},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.user){notice("Pendaftaran diterima. Buka email untuk konfirmasi. Setelah itu akun mentor perlu diverifikasi administrator.",true);$("registerBox").classList.add("hidden");}}catch(x){notice(x.message)}};
+$("forgotBtn").onclick=async()=>{if(!configured)return notice("Konfigurasikan Supabase terlebih dahulu.");let email=val("loginEmail");if(!email)return notice("Isi email akun pada kolom email terlebih dahulu.");let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});notice(error?error.message:"Tautan pemulihan kata sandi telah dikirim ke email.",!error);};
+$("showRegister").onclick=()=>$("registerBox").classList.toggle("hidden");
+document.querySelectorAll(".rolePick").forEach(b=>b.onclick=()=>{$("regRole").value=b.dataset.role;document.querySelectorAll(".rolePick").forEach(x=>x.className="rolePick btn bg-slate-100 text-slate-700");b.className="rolePick btn btn-soft";});
+
+// Rotasi otomatis foto latar login. Letakkan empat foto di folder yang sama dengan index.html.
+(function initLoginSlideshow(){
+  const slides=[...document.querySelectorAll(".login-slide")];
+  const dots=[...document.querySelectorAll(".slide-dot")];
+  if(!slides.length)return;
+  let active=0, timer=null;
+  function show(index){
+    active=(index+slides.length)%slides.length;
+    slides.forEach((el,i)=>el.classList.toggle("is-active",i===active));
+    dots.forEach((el,i)=>el.classList.toggle("is-active",i===active));
+  }
+  function restart(){if(timer)clearInterval(timer);timer=setInterval(()=>show(active+1),6000);}
+  dots.forEach(dot=>dot.addEventListener("click",()=>{show(Number(dot.dataset.gotoSlide));restart();}));
+  show(0);restart();
+})();
+
+async function logout(){await db.auth.signOut();state.user=null;state.profile=null;showAuth();}
+$("topLogout").onclick=logout;$("sideLogout").onclick=logout;
+window.addEventListener("load",async()=>{if(!configured){notice("Website siap dikonfigurasi. Masukkan URL dan anon key Supabase pada kode.");return;}try{let {data}=await db.auth.getSession();if(data.session){state.user=data.session.user;await getProfile();showDashboard();}}catch(e){console.warn(e.message)}});
+db?.auth.onAuthStateChange(async(event,session)=>{if(event==="PASSWORD_RECOVERY")notice("Silakan atur kata sandi baru melalui halaman pemulihan akun.");});
+</script>
+</body>
+</html>
