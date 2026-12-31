@@ -593,23 +593,23 @@ async function renderFormalLetterCanvas({ title, codeText, introText, rows = [],
   const W = 1240, H = 1754, M = 177;
   const contentW = W - M * 2;
   const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const ctx = c.getContext("2d");
-
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, W, H);
-
-  // Kop Surat Resmi
+  // Kop Surat Resmi (dengan fallback aman jika logo kop.jpg gagal dimuat / CORS)
   let logoDrawn = false;
   try {
     const img = new Image();
-    img.crossOrigin = "anonymous";
     img.src = "logo%20kop.jpg";
-    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = () => {
+        const fallback = new Image();
+        fallback.src = "logo%20asrama%20usk.jpg";
+        fallback.onload = () => { img.width = fallback.width; img.height = fallback.height; res(); };
+        fallback.onerror = rej;
+      };
+    });
     const size = 112;
-    const scale = Math.min(size / img.width, size / img.height);
-    const dw = img.width * scale, dh = img.height * scale;
+    const scale = Math.min(size / (img.width || size), size / (img.height || size));
+    const dw = (img.width || size) * scale, dh = (img.height || size) * scale;
     ctx.drawImage(img, M + (size - dw) / 2, M + (size - dh) / 2, dw, dh);
     logoDrawn = true;
   } catch (_) {}
@@ -1906,130 +1906,20 @@ async function renderPage(){
       $("pwForm").onsubmit = async e => {
         e.preventDefault();
         try {
-function buildFormalSignature(qrId = "signQr"){
-  const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-  return `
-    <div class="formal-sign" style="margin-top:42px;margin-left:auto;width:270px;font-size:12pt;line-height:1.45;font-family:'Times New Roman',Times,serif;text-align:left;">
-      <p style="margin:0;">Darussalam, ${tgl}</p>
-      <p style="margin:0 0 8px 0;">Kepala Unit Pembinaan Mahasiswa USK,</p>
-      <div id="${qrId}" style="margin:8px 0 10px 0;"></div>
-      <p style="margin:0;font-weight:700;text-decoration:underline;">Aditya Rivaldi, S.H., L.Lm</p>
-      <p style="margin:2px 0 0 0;font-size:11pt;">NIP. 199406262024061002</p>
-    </div>`;
-}
-
-function printPermit(x){
-  if (!x) return;
-  const html = `<div class="formal-sheet" style="font-family:'Times New Roman',Times,serif;color:#000;font-size:12pt;line-height:1.6;">
-    ${buildFormalHeader()}
-    <div style="text-align:center;margin:24px 0 18px 0;">
-      <p style="font-size:14pt;font-weight:700;text-decoration:underline;margin:0;letter-spacing:1px;">SURAT IZIN</p>
-    </div>
-    <p style="margin:0 0 12px 0;text-align:justify;">Yang bertanda tangan di bawah ini, Kepala Unit Pembinaan Mahasiswa USK, memberikan izin keluar asrama kepada:</p>
-    <table style="width:100%;font-size:12pt;border-collapse:collapse;margin:10px 0 16px 0;">
-      <tr><td style="width:190px;padding:3px 0;">Nama Lengkap</td><td style="width:16px;">:</td><td>${esc(state.profile.full_name || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">NPM</td><td>:</td><td>${esc(state.profile.npm || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">Program Studi</td><td>:</td><td>${esc(state.profile.prodi || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">Gedung / Kamar</td><td>:</td><td>${esc(state.profile.building || "-")} / ${esc(state.profile.room || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">Tanggal Berangkat</td><td>:</td><td>${fmtDate(x.start_date)}</td></tr>
-      <tr><td style="padding:3px 0;">Tanggal Kembali</td><td>:</td><td>${fmtDate(x.end_date)}</td></tr>
-      <tr><td style="padding:3px 0;vertical-align:top;">Keperluan</td><td style="vertical-align:top;">:</td><td>${esc(x.reason || "-")}</td></tr>
-    </table>
-    <p style="margin:14px 0;text-align:justify;">Demikian surat izin ini dibuat untuk dapat dipergunakan sebagaimana mestinya. Mahasiswa wajib kembali ke asrama tepat waktu sesuai jadwal yang telah ditetapkan.</p>
-    ${buildFormalSignature("permitQr")}
-  </div>`;
-  $("printArea").innerHTML = html;
-  $("printArea").classList.remove("hidden");
-  try { new QRCode($("permitQr"), { text: `${location.origin}${location.pathname}#permit=${x.id}`, width: 82, height: 82 }); } catch (_) {}
-  window.print();
-  setTimeout(() => $("printArea").classList.add("hidden"), 800);
-}
-
-function printInvoice(x, mentorName = ""){
-  if (!x) return;
-  const html = `<div class="formal-sheet" style="font-family:'Times New Roman',Times,serif;color:#000;font-size:12pt;line-height:1.6;">
-    ${buildFormalHeader()}
-    <div style="text-align:center;margin:24px 0 18px 0;">
-      <p style="font-size:14pt;font-weight:700;text-decoration:underline;margin:0;letter-spacing:1px;">INVOICE PEMBAYARAN GAJI MENTOR</p>
-    </div>
-    <table style="width:100%;font-size:12pt;border-collapse:collapse;margin:10px 0 16px 0;">
-      <tr><td style="width:190px;padding:3px 0;">Nama Mentor</td><td style="width:16px;">:</td><td>${esc(mentorName || state.profile?.full_name || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">Periode Pembayaran</td><td>:</td><td>${esc(x.period_label || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">Status Pencairan</td><td>:</td><td>${esc(x.status || "-")}</td></tr>
-    </table>
-    <table style="width:100%;font-size:12pt;border-collapse:collapse;margin:16px 0;border:1px solid #000;">
-      <thead>
-        <tr style="background:#f2f2f2;">
-          <th style="border:1px solid #000;padding:8px;text-align:left;">Keterangan</th>
-          <th style="border:1px solid #000;padding:8px;text-align:right;width:190px;">Nominal</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td style="border:1px solid #000;padding:8px;">Honorarium Bruto Mentor</td>
-          <td style="border:1px solid #000;padding:8px;text-align:right;">Rp ${Number(x.gross_amount || 500000).toLocaleString("id-ID")}</td>
-        </tr>
-        <tr>
-          <td style="border:1px solid #000;padding:8px;">Potongan PPh (5%)</td>
-          <td style="border:1px solid #000;padding:8px;text-align:right;">- Rp ${Number(x.tax_amount || 25000).toLocaleString("id-ID")}</td>
-        </tr>
-        <tr style="font-weight:700;">
-          <td style="border:1px solid #000;padding:8px;">Total Diterima (Neto)</td>
-          <td style="border:1px solid #000;padding:8px;text-align:right;">Rp ${Number(x.net_amount || 475000).toLocaleString("id-ID")}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p style="margin:14px 0;text-align:justify;">Demikian invoice pembayaran gaji ini diterbitkan secara resmi sebagai bukti administrasi pembayaran honorarium mentor Asrama Mahasiswa KIP-K Universitas Syiah Kuala.</p>
-    ${buildFormalSignature("invoiceQr")}
-  </div>`;
-  $("printArea").innerHTML = html;
-  $("printArea").classList.remove("hidden");
-  try { new QRCode($("invoiceQr"), { text: `${location.origin}${location.pathname}#invoice=${x.id}`, width: 82, height: 82 }); } catch (_) {}
-  window.print();
-  setTimeout(() => $("printArea").classList.add("hidden"), 800);
-}
-
-function printInvoice(x, mentorName = ""){
-  if (!x) return;
-  const html = `<div class="formal-sheet" style="font-family:'Times New Roman',Times,serif;color:#000;font-size:12pt;line-height:1.6;">
-    ${buildFormalHeader()}
-    <div style="text-align:center;margin:24px 0 18px 0;">
-      <p style="font-size:14pt;font-weight:700;text-decoration:underline;margin:0;letter-spacing:1px;">INVOICE PEMBAYARAN GAJI MENTOR</p>
-    </div>
-    <table style="width:100%;font-size:12pt;border-collapse:collapse;margin:10px 0 16px 0;">
-      <tr><td style="width:190px;padding:3px 0;">Nama Mentor</td><td style="width:16px;">:</td><td>${esc(mentorName || state.profile?.full_name || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">Periode Pembayaran</td><td>:</td><td>${esc(x.period_label || "-")}</td></tr>
-      <tr><td style="padding:3px 0;">Status Pencairan</td><td>:</td><td>${esc(x.status || "-")}</td></tr>
-    </table>
-    <table style="width:100%;font-size:12pt;border-collapse:collapse;margin:16px 0;border:1px solid #000;">
-      <thead>
-        <tr style="background:#f2f2f2;">
-          <th style="border:1px solid #000;padding:8px;text-align:left;">Keterangan</th>
-          <th style="border:1px solid #000;padding:8px;text-align:right;width:190px;">Nominal</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td style="border:1px solid #000;padding:8px;">Honorarium Bruto Mentor</td>
-          <td style="border:1px solid #000;padding:8px;text-align:right;">Rp ${Number(x.gross_amount || 500000).toLocaleString("id-ID")}</td>
-        </tr>
-        <tr>
-          <td style="border:1px solid #000;padding:8px;">Potongan PPh (5%)</td>
-          <td style="border:1px solid #000;padding:8px;text-align:right;">- Rp ${Number(x.tax_amount || 25000).toLocaleString("id-ID")}</td>
-        </tr>
-        <tr style="font-weight:700;">
-          <td style="border:1px solid #000;padding:8px;">Total Diterima (Neto)</td>
-          <td style="border:1px solid #000;padding:8px;text-align:right;">Rp ${Number(x.net_amount || 475000).toLocaleString("id-ID")}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p style="margin:14px 0;text-align:justify;">Demikian invoice pembayaran gaji ini diterbitkan secara resmi sebagai bukti administrasi pembayaran honorarium mentor Asrama Mahasiswa KIP-K Universitas Syiah Kuala.</p>
-    ${buildFormalSignature()}
-  </div>`;
-  $("printArea").innerHTML = html;
-  $("printArea").classList.remove("hidden");
-  window.print();
-  setTimeout(() => $("printArea").classList.add("hidden"), 800);
+          const newPassword = val("new_pw");
+          if (newPassword.length < 8) throw new Error("Kata sandi minimal 8 karakter.");
+          const { error } = await db.auth.updateUser({ password: newPassword });
+          if (error) throw error;
+          toast("Kata sandi berhasil diperbarui.", "ok");
+          $("pwForm").reset();
+        } catch (x) {
+          toast(x.message, "err");
+        }
+      };
+    }
+  } catch (err) {
+    el.innerHTML = `<div class="panel p-6 text-sm text-red-600 font-semibold">Gagal memuat halaman: ${esc(err.message)}</div>`;
+  }
 }
 
 /* ===== AUTENTIKASI (LOGIN, REGISTER, KONFIRMASI, LUPA PASSWORD) ===== */
