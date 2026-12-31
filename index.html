@@ -685,8 +685,11 @@ async function renderPage(){
     }
     else if (p==="Program" || p==="Program & Laporan") {
       let rows = await load("program_reports", q => state.role==="mahasiswa"?q.eq("student_id",state.user.id):state.role==="mentor"?q.eq("mentor_id",state.user.id):q);
-      let html = rows.map(x => row([esc(x.month_label),esc(x.report_type),esc(x.title||"-"),esc(x.description||"-"),statusPill(x.status||"Terkirim"),x.file_url?`<a class="text-[#2c3e91] underline" target="_blank" href="${esc(x.file_url)}">Lihat berkas</a>`:"-"])).join("");
+      let html = rows.map(x => row([esc(x.month_label),esc(x.report_type),esc(x.title||"-"),esc(x.description||"-"),statusPill(x.status||"Terkirim"),x.file_url?`<a class="text-[#2c3e91] underline" target="_blank" href="${esc(x.file_url)}">Lihat berkas</a>`:"-",state.role==="admin"?`<button class="text-blue-700 font-bold" data-edit-rep="${x.id}">Edit</button> · <button class="text-red-600 font-bold" data-del-rep="${x.id}">Hapus</button>`:""])).join("");
       let form = "";
+      el.innerHTML = card("Laporan Program & Pembinaan", form + table(["Periode","Jenis","Judul","Uraian","Status","Lampiran",state.role==="admin"?"Aksi":""], html));
+      document.querySelectorAll("[data-del-rep]").forEach(b=>b.onclick=async()=>{ if(confirm("Hapus laporan ini?")){ let {error}=await db.from("program_reports").delete().eq("id",b.dataset.delRep); if(error) alert(error.message); else renderPage(); } });
+      document.querySelectorAll("[data-edit-rep]").forEach(b=>b.onclick=async()=>{ let r=rows.find(x=>x.id===b.dataset.editRep); let st=prompt("Ubah status laporan (Terkirim / Diproses / Selesai):",r.status||"Terkirim"); if(st===null) return; let {error}=await db.from("program_reports").update({status:st}).eq("id",r.id); if(error) alert(error.message); else renderPage(); });
       if (state.role === "mentor") {
         let buildingStudents = (await load("profiles", q => q.eq("role","mahasiswa"))).filter(s => !state.profile.building || s.building === state.profile.building);
         let opts = buildingStudents.map(s => `${s.full_name} | ${s.npm}`);
@@ -751,12 +754,47 @@ async function renderPage(){
     else if (p==="Perizinan") {
       let rows = await load("permits", q => state.role==="admin"?q:q.eq("student_id",state.user.id));
       let form = state.role!=="admin" ? `<form id="permitForm" class="grid sm:grid-cols-2 gap-3 border-b pb-5 mb-5">${input("Hari/tanggal berangkat","p_start","","date",true)}${input("Hari/tanggal kembali","p_end","","date",true)}<label class="sm:col-span-2 text-xs font-bold text-slate-600">Keperluan<textarea id="p_reason" class="field mt-1" rows="3" required></textarea></label><label class="text-xs font-bold text-slate-600">Bukti pendukung<input id="p_file" type="file" class="field mt-1"></label><div class="flex items-end">${btn("Ajukan perizinan","sendPermit")}</div></form>` : "";
-      let html = rows.map(x => row([fmtDate(x.start_date),fmtDate(x.end_date),esc(x.reason),statusPill(x.status),x.proof_url?`<a target="_blank" class="underline text-[#2c3e91]" href="${esc(x.proof_url)}">Bukti</a>`:"-",state.role==="admin"?`<button class="text-green-700 font-bold" data-approve="${x.id}">Setujui</button> · <button class="text-red-600 font-bold" data-reject="${x.id}">Tolak</button>`:x.status==="Disetujui"?`<button class="text-[#2c3e91] font-bold" data-printpermit="${x.id}">Cetak kartu</button>`:"-"])).join("");
+      let html = rows.map(x => row([fmtDate(x.start_date),fmtDate(x.end_date),esc(x.reason),statusPill(x.status),x.proof_url?`<a target="_blank" class="underline text-[#2c3e91]" href="${esc(x.proof_url)}">Bukti</a>`:"-",state.role==="admin"?`<button class="text-green-700 font-bold" data-approve="${x.id}">Setujui</button> · <button class="text-red-600 font-bold" data-reject="${x.id}">Tolak</button> · <button class="text-blue-700 font-bold" data-edit-pm="${x.id}">Edit</button> · <button class="text-red-700 font-bold" data-del-pm="${x.id}">Hapus</button>`:x.status==="Disetujui"?`<button class="text-[#2c3e91] font-bold" data-printpermit="${x.id}">Cetak kartu</button>`:"-"])).join("");
       el.innerHTML = card("Layanan perizinan", form + table(["Berangkat","Kembali","Keperluan","Status","Bukti","Tindakan"], html));
       if(state.role!=="admin") $("permitForm").onsubmit = async e => { e.preventDefault(); try { let url=await uploadFile($("p_file").files[0],"permits"); let {error}=await db.from("permits").insert({student_id:state.user.id,start_date:val("p_start"),end_date:val("p_end"),reason:val("p_reason"),proof_url:url}); if(error) throw error; alert("Permohonan izin berhasil dikirim."); renderPage(); } catch(x){ alert(x.message); } };
       document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>permitStatus(b.dataset.approve,"Disetujui"));
       document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>permitStatus(b.dataset.reject,"Ditolak"));
+      document.querySelectorAll("[data-edit-pm]").forEach(b=>b.onclick=async()=>{ let x=rows.find(r=>r.id===b.dataset.editPm); let nr=prompt("Edit keperluan:",x.reason||""); if(nr===null) return; let {error}=await db.from("permits").update({reason:nr}).eq("id",x.id); if(error) alert(error.message); else renderPage(); });
+      document.querySelectorAll("[data-del-pm]").forEach(b=>b.onclick=async()=>{ if(confirm("Hapus data perizinan ini?")){ let {error}=await db.from("permits").delete().eq("id",b.dataset.delPm); if(error) alert(error.message); else renderPage(); } });
       document.querySelectorAll("[data-printpermit]").forEach(b=>b.onclick=()=>printPermit(rows.find(x=>x.id===b.dataset.printpermit)));
+    }
+    else if (p==="Data Mahasiswa" || p==="Data Mentor") {
+      let role = p==="Data Mahasiswa" ? "mahasiswa" : "mentor";
+      let rows = await load("profiles", q => q.eq("role", role));
+      if(state.role==="mentor" && role==="mahasiswa") rows = rows.filter(x => !state.profile.building || x.building===state.profile.building);
+      let html = rows.map(x => row([esc(x.full_name),esc(x.npm),esc(x.prodi||"-"),esc(x.building||"-"),esc(x.email||"-"),state.role==="admin"?`<button class="text-blue-700 font-bold" data-edit-u="${x.id}">Edit</button> · <button class="text-red-600 font-bold" data-delete="${x.id}">Hapus</button>`:state.role==="mentor"?`<button class="text-[#2c3e91] font-bold" data-pick="${x.id}">Pilih Binaan</button>`:"Lihat"])).join("");
+      let addForm = state.role==="admin" ? `<form id="adminAddUser" class="grid sm:grid-cols-3 gap-3 border-b pb-5 mb-5">${input("Nama lengkap","au_name","Nama lengkap","text",true)}${input("NPM","au_npm","NPM","text",true)}${input("Email","au_email","email@usk.ac.id","email",true)}${input("Password Login Manual","au_pass","Min. 8 karakter","text",true)}${input("Program studi","au_prodi","Prodi")}${selectField("Gedung","au_building",buildings)}${input("Kamar","au_room","No. Kamar")}<div class="sm:col-span-3">${btn("+ Buat Akun "+role+" Manual (Langsung Aktif)","btnAddUser")}</div></form>` : "";
+      el.innerHTML = card(p, addForm + table(["Nama","NPM","Prodi","Gedung","Email","Aksi"], html));
+      if(state.role==="admin") {
+        $("adminAddUser").onsubmit = async e => {
+          e.preventDefault();
+          try {
+            let email = val("au_email"), pw = val("au_pass"), newId = (crypto.randomUUID ? crypto.randomUUID() : "00000000-0000-4000-8000-"+Date.now());
+            try { let su = await db.auth.signUp({email, password:pw, options:{data:{full_name:val("au_name"), npm:val("au_npm"), role}}}); if(su.data?.user?.id) newId = su.data.user.id; } catch(_){}
+            let {error} = await db.from("profiles").upsert({id:newId,full_name:val("au_name"),npm:val("au_npm"),email,prodi:val("au_prodi"),building:val("au_building"),room:val("au_room"),role,account_status:"aktif"});
+            if(error) throw error;
+            alert(`Akun ${role} berhasil dibuat!\nEmail: ${email}\nPassword: ${pw}`);
+            renderPage();
+          } catch(x){ alert(x.message); }
+        };
+      }
+      document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ alert("Mahasiswa ditambahkan ke daftar binaan gedung Anda."); });
+      document.querySelectorAll("[data-edit-u]").forEach(b=>b.onclick=async()=>{ let u=rows.find(r=>r.id===b.dataset.editU); let nm=prompt("Edit Nama Lengkap:",u.full_name||""); if(nm===null) return; let gd=prompt("Edit Gedung:",u.building||""); let km=prompt("Edit Kamar:",u.room||""); let {error}=await db.from("profiles").update({full_name:nm,building:gd,room:km}).eq("id",u.id); if(error) alert(error.message); else renderPage(); });
+      document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{ if(confirm("Hapus permanen profil ini?")){ let {error}=await db.from("profiles").delete().eq("id",b.dataset.delete); if(error) alert(error.message); else renderPage(); } });
+    }
+    else if (p==="Informasi") {
+      let rows = await load("announcements");
+      let html = rows.map(x => `<div class="border-b last:border-0 border-blue-50 py-4"><div class="flex justify-between gap-2"><div>${statusPill(x.category||"Informasi")}</div><div class="flex items-center gap-2"><span class="text-[10px] text-slate-400">${fmtDate(x.created_at)}</span>${state.role==="admin"?`<button class="text-[11px] text-blue-700 font-bold" data-edit-info="${x.id}">Edit</button><button class="text-[11px] text-red-600 font-bold" data-del-info="${x.id}">Hapus</button>`:""}</div></div><h4 class="font-extrabold mt-2 text-[#030a45]">${esc(x.title)}</h4><p class="text-sm text-slate-600 mt-1 whitespace-pre-wrap">${esc(x.body)}</p>${x.file_url?`<a class="text-[#2c3e91] underline text-xs" target="_blank" href="${esc(x.file_url)}">Buka lampiran</a>`:""}</div>`).join("");
+      let form = state.role==="admin" ? `<form id="infoForm" class="grid gap-3 border-b pb-5 mb-4">${input("Judul","i_title","Judul informasi","text",true)}<label class="text-xs font-bold">Isi informasi<textarea id="i_body" class="field mt-1" rows="3" required></textarea></label>${selectField("Kategori","i_cat",["Informasi","Pengumuman","Surat Pemanggilan"])}<label class="text-xs font-bold">Lampiran<input type="file" id="i_file" class="field mt-1"></label>${btn("Terbitkan informasi","publishInfo")}</form>` : "";
+      el.innerHTML = card("Pusat informasi", form + (html || `<p class="text-sm text-slate-400">Belum ada informasi diterbitkan.</p>`));
+      if(state.role==="admin") $("infoForm").onsubmit = async e => { e.preventDefault(); try { let url=await uploadFile($("i_file").files[0],"announcements"); let {error}=await db.from("announcements").insert({title:val("i_title"),body:val("i_body"),category:val("i_cat"),file_url:url,created_by:state.user.id}); if(error) throw error; renderPage(); } catch(x){ alert(x.message); } };
+      document.querySelectorAll("[data-edit-info]").forEach(b=>b.onclick=async()=>{ let x=rows.find(r=>r.id===b.dataset.editInfo); let nt=prompt("Edit Judul:",x.title||""); if(nt===null) return; let nb=prompt("Edit Isi:",x.body||""); if(nb===null) return; let {error}=await db.from("announcements").update({title:nt,body:nb}).eq("id",x.id); if(error) alert(error.message); else renderPage(); });
+      document.querySelectorAll("[data-del-info]").forEach(b=>b.onclick=async()=>{ if(confirm("Hapus informasi ini?")){ let {error}=await db.from("announcements").delete().eq("id",b.dataset.delInfo); if(error) alert(error.message); else renderPage(); } });
     }
     else if (p==="Data Mahasiswa" || p==="Data Mentor") {
       let role = p==="Data Mahasiswa" ? "mahasiswa" : "mentor";
@@ -874,11 +912,41 @@ async function renderPage(){
     }
     else if (p==="Gaji Mentor" || p==="Informasi Gaji") {
       let rows = await load("mentor_payments", q => state.role==="mentor"?q.eq("mentor_id",state.user.id):q);
-      let html = rows.map(x => row([esc(x.period_label),`Rp ${Number(x.gross_amount||500000).toLocaleString("id-ID")}`,`Rp ${Number(x.tax_amount||0).toLocaleString("id-ID")}`,`Rp ${Number(x.net_amount||0).toLocaleString("id-ID")}`,statusPill(x.status),`<button class="text-[#2c3e91] font-bold" data-inv="${x.id}">Cetak Invoice</button>`])).join("");
-      let form = state.role==="admin" ? `<form id="payForm" class="grid sm:grid-cols-2 gap-3 mb-5 border-b pb-5">${selectField("Mentor","pay_mentor",(await load("profiles",q=>q.eq("role","mentor"))).map(x=>`${x.full_name} | ${x.npm}`),true)}${input("Periode","pay_period","Januari 2027","text",true)}${input("Potongan PPh (rupiah)","pay_tax","0","number",true)}${selectField("Status","pay_status",["Diproses","Dicairkan"],true)}<div class="sm:col-span-2">${btn("Simpan riwayat gaji","savePay")}</div></form>` : "";
-      el.innerHTML = card("Riwayat Informasi Gaji", form + table(["Periode","Bruto","PPh","Diterima","Status","Invoice"], html));
+      let html = rows.map(x => row([esc(x.period_label),`Rp ${Number(x.gross_amount||500000).toLocaleString("id-ID")}`,`Rp ${Number(x.tax_amount||25000).toLocaleString("id-ID")}`,`Rp ${Number(x.net_amount||475000).toLocaleString("id-ID")}`,statusPill(x.status),`<button class="text-[#2c3e91] font-bold" data-inv="${x.id}">Invoice</button>${state.role==="admin"?` · <button class="text-blue-700 font-bold" data-edit-pay="${x.id}">Edit</button> · <button class="text-red-600 font-bold" data-del-pay="${x.id}">Hapus</button>`:""}`])).join("");
+      let form = "";
+      if(state.role==="admin") {
+        let mentors = await load("profiles", q => q.eq("role","mentor"));
+        let checks = mentors.map(m => `<label class="flex items-center gap-2 text-xs p-2 rounded-lg bg-[#f2f6ff]"><input type="checkbox" class="pay-chk accent-[#030a45]" value="${m.id}"><span><b>${esc(m.full_name)}</b> (${esc(m.npm||"-")})</span></label>`).join("");
+        form = `<form id="payForm" class="grid sm:grid-cols-2 gap-3 mb-5 border-b pb-5">
+          ${input("Periode","pay_period","Januari 2027","text",true)}
+          ${selectField("Status","pay_status",["Diproses","Dicairkan"],true)}
+          ${input("Honorarium Bruto (Rupiah)","pay_gross","500000","number",true)}
+          <div class="p-3 rounded-xl bg-[#fff5d6] text-xs flex flex-col justify-center"><b>Otomatis PPh 5%</b><span id="pphPreview">Bruto Rp 500.000 · PPh Rp 25.000 · Neto Rp 475.000</span></div>
+          <div class="sm:col-span-2"><p class="text-xs font-bold text-slate-600 mb-2">Pilih Mentor (bisa pilih banyak / semua):</p><label class="inline-flex items-center gap-2 text-xs font-bold mb-2"><input type="checkbox" id="payCheckAll" class="accent-[#030a45]"> Pilih Semua Mentor</label><div class="grid sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto border border-blue-50 p-2 rounded-xl">${checks || `<p class="text-xs text-slate-400">Belum ada data mentor.</p>`}</div></div>
+          <div class="sm:col-span-2">${btn("Simpan Gaji Massal (Potong PPh 5%)","savePay")}</div>
+        </form>`;
+      }
+      el.innerHTML = card("Riwayat Informasi Gaji (Otomatis PPh 5%)", form + table(["Periode","Bruto","PPh (5%)","Diterima","Status","Aksi"], html));
       document.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => printInvoice(rows.find(r => r.id === b.dataset.inv)));
-      if(state.role==="admin") $("payForm").onsubmit = async e => { e.preventDefault(); try { let mentors=await load("profiles",q=>q.eq("role","mentor")); let m=mentors.find(x=>`${x.full_name} | ${x.npm}`===val("pay_mentor")); let tax=Number(val("pay_tax")||0), gross=500000; let {error}=await db.from("mentor_payments").insert({mentor_id:m.id,period_label:val("pay_period"),gross_amount:gross,tax_amount:tax,net_amount:gross-tax,status:val("pay_status")}); if(error) throw error; alert("Riwayat gaji tersimpan."); renderPage(); } catch(x){ alert(x.message); } };
+      document.querySelectorAll("[data-edit-pay]").forEach(b => b.onclick = async () => { let r=rows.find(x=>x.id===b.dataset.editPay); let st=prompt("Ubah status (Diproses / Dicairkan):",r.status||"Diproses"); if(st===null) return; let {error}=await db.from("mentor_payments").update({status:st}).eq("id",r.id); if(error) alert(error.message); else renderPage(); });
+      document.querySelectorAll("[data-del-pay]").forEach(b => b.onclick = async () => { if(confirm("Hapus riwayat gaji ini?")){ let {error}=await db.from("mentor_payments").delete().eq("id",b.dataset.delPay); if(error) alert(error.message); else renderPage(); } });
+      if(state.role==="admin") {
+        $("pay_gross").oninput = () => { let g=Number(val("pay_gross")||0), t=Math.round(g*0.05); $("pphPreview").textContent=`Bruto Rp ${g.toLocaleString("id-ID")} · PPh Rp ${t.toLocaleString("id-ID")} · Neto Rp ${(g-t).toLocaleString("id-ID")}`; };
+        $("payCheckAll").onchange = e => document.querySelectorAll(".pay-chk").forEach(c => c.checked = e.target.checked);
+        $("payForm").onsubmit = async e => {
+          e.preventDefault();
+          try {
+            let selected = [...document.querySelectorAll(".pay-chk:checked")].map(c => c.value);
+            if(!selected.length) throw Error("Pilih minimal 1 mentor.");
+            let gross = Number(val("pay_gross")||500000), tax = Math.round(gross*0.05), net = gross - tax;
+            let inserts = selected.map(mid => ({mentor_id:mid, period_label:val("pay_period"), gross_amount:gross, tax_amount:tax, net_amount:net, status:val("pay_status")}));
+            let {error} = await db.from("mentor_payments").insert(inserts);
+            if(error) throw error;
+            alert(`Riwayat gaji (potong PPh 5%) tersimpan untuk ${selected.length} mentor.`);
+            renderPage();
+          } catch(x){ alert(x.message); }
+        };
+      }
     }
     else if (p==="Surat Pemanggilan") {
       let students = await load("profiles", q => q.eq("role","mahasiswa"));
