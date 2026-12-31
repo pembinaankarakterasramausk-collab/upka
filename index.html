@@ -883,6 +883,7 @@ async function renderFormalLetterCanvas({ title, codeText, introText, rows = [],
   } catch (_) {}
 
   const nameY = qrY + qrSize + 34;
+  ctx.fillStyle = "#000000";
   ctx.font = "bold 18px 'Times New Roman', Times, serif";
   ctx.fillText("Aditya Rivaldi, S.H., L.Lm", signX, nameY);
   ctx.beginPath();
