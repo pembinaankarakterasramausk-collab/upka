@@ -626,7 +626,7 @@
     /* ===== KONFIGURASI SUPABASE & STATE ===== */
     const SUPABASE_URL = window.SUPABASE_URL || "https://dnpkkoredridwrjxfepd.supabase.co";
     const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_KMf9T4BevTH8Id_xCZEd5A_5umwtOsE";
-    const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase?.createClient);
+    const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && typeof window.supabase?.createClient === "function");
     const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     const state = { user: null, profile: null, role: "mahasiswa", page: "Ringkasan" };
